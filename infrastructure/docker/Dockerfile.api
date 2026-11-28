@@ -1,0 +1,23 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN groupadd -r drivebank && useradd -r -g drivebank -d /app drivebank \
+    && mkdir -p /var/lib/drivebank/staging /var/lib/drivebank/cache /var/lib/drivebank/releases \
+    && chown -R drivebank:drivebank /var/lib/drivebank /app
+
+COPY pyproject.toml README.md alembic.ini ./
+COPY services ./services
+COPY packages/python-sdk ./packages/python-sdk
+COPY packages/cli ./packages/cli
+COPY packages/muse-bridge ./packages/muse-bridge
+COPY migrations ./migrations
+
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .
+
+USER drivebank
+EXPOSE 8000
+CMD ["sh", "-c", "alembic upgrade head && uvicorn drivebank_api.main:app --host 0.0.0.0 --port 8000 --workers 2 --timeout-keep-alive 120"]

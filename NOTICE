@@ -1,0 +1,10 @@
+DriveBank — Liquid Glass Open Source Edition
+Copyright 2026 DriveBank Contributors
+
+This product includes original software, brand assets, and synthesized audio
+developed for the DriveBank Open Source Project (https://github.com/lucky-kuntal/DriveBank),
+licensed under the Apache License, Version 2.0.
+
+Bundled variable web fonts (`InterVariable.woff2` and `ManropeVariable.woff2`) are
+distributed under the SIL Open Font License, Version 1.1; see `assets/fonts/OFL-Inter.txt`,
+`assets/fonts/OFL-Manrope.txt`, and `THIRD_PARTY_NOTICES.md` for complete attributions.

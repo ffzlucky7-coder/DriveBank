@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to **DriveBank** are documented in this file.
+This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [3.0.0] — 2026-11-28 — Liquid Glass Open Source Edition
+
+### Highlights
+- **Liquid Glass ("Cloud Crystal") Design System**: Complete visual and interaction overhaul across Web and Windows 10/11 Desktop with Light (`Pearl` / `Crystal` / `Glacier`) and Dark (`Midnight` / `Deep Glass` / `Ice Blue`) palettes, bundled SIL-OFL `Inter Variable` + `Manrope Variable` typography, tabular telemetry numerals, and reduced-transparency / reduced-motion accessibility modes.
+- **Physical & Virtual Google Drive Folder Routing**:
+  - Added explicit `PHYSICAL_PROVIDER_FOLDER` and `VIRTUAL_POOLED_FOLDER` destination types across VFS, allocator, REST API, MCP, SDKs, CLI, and UI.
+  - Fixed subfolder creation and direct uploads inside existing connected Google Drive folders (`/DriveBank/All Drives/<Account>/...`) so files are created with the real Google Drive folder ID as parent, verified against Google Drive `parents` metadata, and never silently pooled to another account.
+  - Added Google Drive shortcut (`application/vnd.google-apps.shortcut`) resolution and `canAddChildren` capability enforcement with actionable `507` insufficient-capacity diagnostics.
+- **Granular AI Agent & Muse Folder Access (`Grant agent access`)**:
+  - Added `ConnectorFolderGrant` model, migration `0004_v3_liquid_glass_platform`, right-click `Grant agent access` Liquid Glass permissions dialog in File Explorer, immediate grant revocation, and `Authorized Folders` management table in Connector Settings.
+  - Added support for both `dbk_muse_...` and generic `dbk_agent_...` scoped connector credentials.
+- **27-Tool Remote MCP, REST, Python/TS SDK & CLI Suite**:
+  - Added 6 folder-discovery and routing tools (`drivebank_list_authorized_folders`, `drivebank_get_folder_info`, `drivebank_list_folder_contents`, `drivebank_search_folders`, `drivebank_resolve_folder`, `drivebank_get_authorized_destinations`) alongside all 21 preserved V2 tools.
+- **Full-Window Cloud Crystal File Explorer**:
+  - Rebuilt File Explorer into a resizable 3-pane desktop-grade workspace with tree navigation, back/forward history, breadcrumbs, global search (`Ctrl+F`), recursive folder upload, Grid / virtualized List (5,000+ items) / Miller Column views, multi-select, keyboard shortcuts (`Ctrl+A/C/X/V`, `F2`, `Delete`, `Escape`), drag-and-drop, context menus, inline previews, and right-hand Inspector.
+- **Non-Destructive Clear Transfer History & Clear Agent Activity**:
+  - Added toolbar `Clear History` (Transfer Center) and `Clear Activity` (Agent Activity) with Liquid Glass confirmation modals supporting status, connector, selection, date-range, and configurable retention clearing while preserving Google Drive files, active sessions, idempotency keys, and tamper-evident `AuditEvent` hash chains.
+- **Floating Transfer Island, Accurate Stall Telemetry & Polyphonic Chimes**:
+  - Added interactive header `Transfer Island` (`Idle`, `Active`, `Verified` states) and 12-second live speed expiry so stalled transfers never display contradictory non-zero live speeds.
+  - Synthesized 5 original polyphonic 44.1 kHz `.wav` notification chimes with SSE-reconnect deduplication and `Settings -> Notifications` controls.
+- **Animated Splash, 7-Screen Onboarding & Ed25519-Signed Windows Auto-Updater**:
+  - Added real-stage `SplashScreen` and 7-screen `OnboardingWizard` with zero hardcoded personal URLs or emails.
+  - Implemented detached **Ed25519 + SHA-256** verification in the Windows Electron updater (`apps/desktop/src/main/updater.ts`) with active-transfer deferral and `DriveBank-Setup-v3.0.0-x64.exe`, `DriveBank-v3.0.0-x64.msi`, and `DriveBank-Portable-v3.0.0-x64.exe` packaging.
+- **Open-Source Self-Hosting & Governance**:
+  - Published under **Apache License 2.0** with portable Docker Compose, interactive `scripts/install.sh`, `backup.sh`, `restore.sh`, SPDX SBOM generation, GitHub Actions CI/Release workflows, and comprehensive documentation under `docs/`.
+
+---
+
+## [2.0.0] — Prior Internal Release
+- Introduced zero-staging Turbo streaming transfer engine, persistent HTTP connection pooling, Server-Sent Events (`/api/v1/events/stream`), Windows Electron shell with DPAPI vault and WebDAV/WinFsp virtual drive (`Z:`), and 21-tool MCP server.

@@ -1,0 +1,49 @@
+{$DRIVEBANK_DOMAIN:localhost} {
+    @compressible {
+        not path /api/v1/files/*/download /api/v1/files/upload-sessions/* /api/v1/events/* /webdav /webdav/*
+    }
+    encode @compressible zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+
+    request_body {
+        max_size 5TB
+    }
+
+    @mcp_routes {
+        path /mcp /mcp/*
+    }
+    handle @mcp_routes {
+        reverse_proxy drivebank-mcp:8001 {
+            flush_interval -1
+            transport http {
+                read_timeout 600s
+                write_timeout 600s
+            }
+        }
+    }
+
+    @api_routes {
+        path /api/* /health /downloads/* /webdav /webdav/*
+    }
+    handle @api_routes {
+        reverse_proxy drivebank-api:8000 {
+            flush_interval -1
+            transport http {
+                read_timeout 3600s
+                write_timeout 3600s
+            }
+        }
+    }
+
+    handle {
+        reverse_proxy drivebank-web:3000
+    }
+}

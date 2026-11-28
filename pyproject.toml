@@ -1,0 +1,74 @@
+[project]
+name = "drivebank"
+version = "3.0.0"
+description = "DriveBank V3 (Liquid Glass Open Source Edition) — Multi-Account Cloud Storage Platform, Windows Virtual Drive & AI Agent Workspace"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "aiosqlite>=0.20.0",
+    "alembic>=1.14.0",
+    "pydantic>=2.10.0",
+    "email-validator>=2.2.0",
+    "pydantic-settings>=2.6.0",
+    "cryptography>=44.0.0",
+    "pyjwt>=2.10.0",
+    "pyotp>=2.9.0",
+    "httpx>=0.28.0",
+    "aiofiles>=24.1.0",
+    "python-multipart>=0.0.18",
+    "redis>=5.2.0",
+    "google-auth>=2.36.0",
+    "google-auth-oauthlib>=1.2.1",
+    "google-api-python-client>=2.154.0",
+    "mcp>=1.2.0",
+    "typer>=0.15.0",
+    "rich>=13.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "asgi-lifespan>=2.1.0",
+]
+
+[project.scripts]
+drivebank = "drivebank_cli.main:app"
+drivebank-api = "drivebank_api.main:run"
+drivebank-mcp = "drivebank_mcp.server:run"
+drivebank-worker = "drivebank_worker.runner:run"
+drivebank-scheduler = "drivebank_scheduler.runner:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "services/api/drivebank_api",
+    "services/mcp/drivebank_mcp",
+    "services/worker/drivebank_worker",
+    "services/scheduler/drivebank_scheduler",
+    "packages/python-sdk/drivebank_sdk",
+    "packages/cli/drivebank_cli",
+    "packages/muse-bridge/drivebank_muse_bridge",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = [
+    "services/api",
+    "services/mcp",
+    "services/worker",
+    "services/scheduler",
+    "packages/python-sdk",
+    "packages/cli",
+    "packages/muse-bridge",
+]

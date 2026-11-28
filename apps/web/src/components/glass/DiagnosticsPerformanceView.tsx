@@ -1,0 +1,281 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Activity,
+  CheckCircle2,
+  Cpu,
+  Download,
+  Gauge,
+  RefreshCw,
+  Zap,
+} from "lucide-react";
+import type { DriveBankClient } from "@drivebank/sdk";
+import type { BenchmarkResultDTO, PerformanceTelemetryDTO } from "@drivebank/shared";
+import { formatBytes, formatSpeed } from "@/lib/format";
+import type { DesktopBridgeHandle } from "./SyncAndDriveView";
+import { useTransferStore } from "./TransferStoreProvider";
+
+export function DiagnosticsPerformanceView({
+  client,
+  desktopBridge,
+  onBanner,
+}: {
+  client: DriveBankClient;
+  desktopBridge?: DesktopBridgeHandle;
+  onBanner: (kind: "info" | "error" | "success", text: string) => void;
+}) {
+  const { aggregateUploadBps, aggregateDownloadBps, activeTransfers } = useTransferStore();
+  const [perf, setPerf] = useState<PerformanceTelemetryDTO | null>(null);
+  const [diag, setDiag] = useState<Record<string, unknown> | null>(null);
+  const [desktopDiag, setDesktopDiag] = useState<Record<string, unknown> | null>(null);
+  const [benchSizeMb, setBenchSizeMb] = useState<number>(16);
+  const [benchRunning, setBenchRunning] = useState(false);
+  const [benchResult, setBenchResult] = useState<BenchmarkResultDTO | null>(null);
+
+  const loadTelemetry = useCallback(async (retryOnErr = true) => {
+    try {
+      const [p, d] = await Promise.all([client.getPerformanceTelemetry(), client.getDiagnostics()]);
+      setPerf(p);
+      setDiag(d);
+      if (desktopBridge?.getDiagnostics) {
+        const dd = await desktopBridge.getDiagnostics();
+        setDesktopDiag(dd);
+      }
+    } catch {
+      if (retryOnErr) {
+        setTimeout(() => void loadTelemetry(false), 900);
+      }
+    }
+  }, [client, desktopBridge]);
+
+  useEffect(() => {
+    void loadTelemetry();
+    const timer = setInterval(() => void loadTelemetry(), 5000);
+    return () => clearInterval(timer);
+  }, [loadTelemetry]);
+
+  const handleRunBenchmark = async () => {
+    setBenchRunning(true);
+    try {
+      const res = await client.runControlledBenchmark(benchSizeMb);
+      setBenchResult(res);
+      onBanner(
+        "success",
+        `Live Google Drive benchmark complete: ${res.upload_speed_mbps} MiB/s upload, ${res.download_speed_mbps} MiB/s download (probe cleaned up).`
+      );
+      await loadTelemetry();
+    } catch (err) {
+      onBanner("error", err instanceof Error ? err.message : "Live benchmark failed");
+    } finally {
+      setBenchRunning(false);
+    }
+  };
+
+  const handleExportBundle = () => {
+    const bundle = {
+      exported_at: new Date().toISOString(),
+      performance: perf,
+      last_benchmark: benchResult,
+      cloud_diagnostics: diag,
+      desktop_diagnostics: desktopDiag,
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `drivebank-v3-diagnostics-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* Bottleneck Classifier Hero */}
+      <div className="db-glass-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-glacier-500/15 text-glacier-600 dark:text-sky-300">
+            <Gauge className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-ink dark:text-white">
+                {perf?.bottleneck.label || "Evaluating Turbo Pipeline..."}
+              </h3>
+              {perf?.bottleneck.code && (
+                <span className="rounded-full bg-ice px-2.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-night-700 dark:text-slate-300">
+                  {perf.bottleneck.code}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {perf?.bottleneck.detail || "Inspecting persistent HTTP pool, Caddy stream rules, and VM resources."}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => void loadTelemetry()} className="db-btn-secondary">
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </button>
+          <button type="button" onClick={handleExportBundle} className="db-btn-primary">
+            <Download className="h-3.5 w-3.5" />
+            Export Sanitized Bundle
+          </button>
+        </div>
+      </div>
+
+      {/* Live Resource & Latency Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="db-glass-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Cloud VM CPU & RAM</span>
+            <Cpu className="h-4 w-4 text-glacier-500" />
+          </div>
+          <div className="mt-1.5 tabular-nums text-xl font-extrabold text-ink dark:text-white">
+            {perf ? `${perf.host.cpu_percent}% CPU` : "—"}
+          </div>
+          <div className="mt-0.5 tabular-nums text-[11px] text-slate-400">
+            RAM {perf?.host.system_used_percent ?? 0}% ({perf?.host.system_available_mb ?? 0} MB free)
+          </div>
+        </div>
+
+        <div className="db-glass-card rounded-2xl p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>DB & Redis Stream Latency</span>
+            <Activity className="h-4 w-4 text-emerald-500" />
+          </div>
+          <div className="mt-1.5 tabular-nums text-xl font-extrabold text-ink dark:text-white">
+            {perf ? `${perf.latencies.database_query_ms} ms` : "—"}
+          </div>
+          <div className="mt-0.5 tabular-nums text-[11px] text-slate-400">
+            Redis: {perf?.latencies.redis_ping_ms != null ? `${perf.latencies.redis_ping_ms} ms` : "In-Memory"} •{" "}
+            {perf?.throughput.sse_subscribers_count ?? 0} SSE client(s)
+          </div>
+        </div>
+
+        <div className="db-glass-card rounded-2xl p-4">
+          <div className="text-xs text-slate-500">Active Stream Throughput</div>
+          <div className="mt-1.5 tabular-nums text-xl font-extrabold text-ink dark:text-white">
+            {formatSpeed(
+              Math.max(
+                (perf?.throughput.upload_speed_bps ?? 0) + (perf?.throughput.download_speed_bps ?? 0),
+                aggregateUploadBps + aggregateDownloadBps
+              )
+            )}
+          </div>
+          <div className="mt-0.5 tabular-nums text-[11px] text-slate-400">
+            {Math.max(perf?.throughput.active_uploads_count ?? 0, activeTransfers.filter((t) => t.job_type === "upload").length)} up •{" "}
+            {Math.max(perf?.throughput.active_downloads_count ?? 0, activeTransfers.filter((t) => t.job_type === "download").length)} down •{" "}
+            {perf?.throughput.recent_retry_count ?? 0} retries
+          </div>
+        </div>
+
+        <div className="db-glass-card rounded-2xl p-4">
+          <div className="text-xs text-slate-500">Zero-Staging Buffer Footprint</div>
+          <div className="mt-1.5 tabular-nums text-xl font-extrabold text-ink dark:text-white">
+            {formatBytes(perf?.storage_buffers.staging_bytes ?? 0)}
+          </div>
+          <div className="mt-0.5 tabular-nums text-[11px] text-slate-400">
+            Adaptive chunks: {perf?.storage_buffers.adaptive_chunk_small_mb ?? 16}–
+            {perf?.storage_buffers.adaptive_chunk_large_mb ?? 32} MiB
+          </div>
+        </div>
+      </div>
+
+      {/* Controlled Live Google Drive Speed Benchmark */}
+      <div className="db-glass-card rounded-3xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-bold text-ink dark:text-white">
+              Controlled Cloud-to-Google-Drive Speed Benchmark
+            </h3>
+            <p className="text-xs text-slate-500">
+              Streams incompressible random bytes directly to your connected Google Drive, verifies SHA-256 on download, and immediately deletes the probe file.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Benchmark payload size"
+              value={benchSizeMb}
+              onChange={(e) => setBenchSizeMb(Number(e.target.value))}
+              className="db-input"
+            >
+              <option value={8}>8 MiB Probe</option>
+              <option value={16}>16 MiB Probe</option>
+              <option value={32}>32 MiB Probe</option>
+            </select>
+            <button
+              type="button"
+              disabled={benchRunning}
+              onClick={() => void handleRunBenchmark()}
+              className="db-btn-primary"
+            >
+              <Zap className="h-3.5 w-3.5" />
+              {benchRunning ? "Running Live Probe..." : "Run Live Benchmark"}
+            </button>
+          </div>
+        </div>
+
+        {benchResult && (
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-pearl/80 p-4 tabular-nums text-xs sm:grid-cols-5 dark:border-slate-800 dark:bg-night-900/70">
+            <div>
+              <div className="text-[10px] text-slate-400">Upload Speed</div>
+              <div className="mt-0.5 text-sm font-extrabold text-glacier-600 dark:text-sky-300">
+                {benchResult.upload_speed_mbps} MiB/s
+              </div>
+              <div className="text-[10px] text-slate-400">{benchResult.upload_duration_seconds}s</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400">Download Speed</div>
+              <div className="mt-0.5 text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                {benchResult.download_speed_mbps} MiB/s
+              </div>
+              <div className="text-[10px] text-slate-400">TTFB {benchResult.download_ttfb_ms} ms</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400">Session Init</div>
+              <div className="mt-0.5 text-sm font-bold text-ink dark:text-white">
+                {benchResult.upload_init_latency_ms} ms
+              </div>
+              <div className="text-[10px] text-slate-400">Chunk {formatBytes(benchResult.chunk_size_bytes)}</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400">Target Account</div>
+              <div className="mt-0.5 truncate font-semibold text-ink dark:text-white">{benchResult.account_email}</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-slate-400">Integrity & Cleanup</div>
+              <div className="mt-0.5 inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {benchResult.sha256_verified ? "SHA-256 OK • Cleaned" : "Mismatch"}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Sanitized Raw Telemetry Inspector */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="db-glass-card rounded-3xl p-5">
+          <h4 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+            Cloud Infrastructure Snapshot (Redacted)
+          </h4>
+          <pre className="max-h-80 overflow-auto rounded-2xl bg-night-950 p-4 font-mono text-[11px] text-slate-200">
+            {JSON.stringify(diag, null, 2)}
+          </pre>
+        </div>
+
+        <div className="db-glass-card rounded-3xl p-5">
+          <h4 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+            {desktopDiag ? "Windows Desktop Process & Runtime Log" : "Live Pipeline Telemetry"}
+          </h4>
+          <pre className="max-h-80 overflow-auto rounded-2xl bg-night-950 p-4 font-mono text-[11px] text-slate-200">
+            {JSON.stringify(desktopDiag || perf, null, 2)}
+          </pre>
+        </div>
+      </div>
+    </div>
+  );
+}

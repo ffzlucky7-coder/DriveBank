@@ -1,0 +1,56 @@
+# Secrets, Keys & Private Environment
+.env
+.env.*
+!.env.example
+*.local.*
+*CREDENTIALS*
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secret*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.db
+*.sqlite
+*.sqlite3
+.drivebank_data/
+
+# Node / TypeScript / Next.js / Electron
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
+apps/desktop/release-build/
+apps/desktop/bundle-app/
+apps/desktop/dist-electron/
+apps/desktop/dist-renderer/
+apps/desktop/public/
+releases/*.exe
+releases/*.msi
+releases/archive/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,104 @@
+{
+  "name": "@drivebank/desktop",
+  "productName": "DriveBank",
+  "version": "3.0.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "description": "DriveBank V3 (Liquid Glass Edition) — All your drives. One intelligent workspace.",
+  "main": "dist-electron/main.cjs",
+  "author": "DriveBank Open Source Contributors",
+  "scripts": {
+    "build:renderer": "vite build",
+    "build:electron": "tsup",
+    "prepare:bundle": "node ../../infrastructure/scripts/prepare_desktop_bundle.mjs",
+    "build": "npm run build:renderer && npm run build:electron && npm run prepare:bundle",
+    "start": "electron .",
+    "dist:win": "npm run build && electron-builder --win nsis portable --x64",
+    "dist:msi": "npm run prepare:bundle && electron-builder --win msi --x64",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@drivebank/sdk": "3.0.0",
+    "@drivebank/shared": "3.0.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8",
+    "lucide-react": "^0.468.0",
+    "postcss": "^8.4.49",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "tailwindcss": "^3.4.17",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  },
+  "build": {
+    "appId": "org.drivebank.desktop",
+    "productName": "DriveBank",
+    "copyright": "Copyright © 2026 DriveBank Contributors (Apache-2.0)",
+    "electronVersion": "33.4.11",
+    "electronDist": "../../node_modules/electron/dist",
+    "directories": {
+      "app": "bundle-app",
+      "output": "release-build"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "dist-renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "assets/**/*"
+    ],
+    "protocols": [
+      {
+        "name": "DriveBank Protocol",
+        "schemes": ["drivebank"]
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "requestedExecutionLevel": "asInvoker",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "installerSidebar": "assets/installerSidebar.bmp",
+      "installerHeader": "assets/installerHeader.bmp",
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "DriveBank",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "DriveBank-Setup-v3.0.0-x64.exe"
+    },
+    "portable": {
+      "artifactName": "DriveBank-Portable-v3.0.0-x64.exe"
+    },
+    "msi": {
+      "artifactName": "DriveBank-v3.0.0-x64.msi",
+      "perMachine": false,
+      "oneClick": false
+    }
+  }
+}

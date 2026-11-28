@@ -1,0 +1,21 @@
+# Local evaluation override — exposes API (:8000), MCP (:8001), and Web (:3000) on localhost without requiring public DNS/TLS.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  drivebank-api:
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DRIVEBANK_ENV: development
+      DRIVEBANK_SESSION_COOKIE_SECURE: "false"
+      DRIVEBANK_PUBLIC_URL: http://localhost:8000
+      DRIVEBANK_CORS_ORIGINS: http://localhost:3000,http://localhost:8000,http://127.0.0.1:3000,app://drivebank
+
+  drivebank-mcp:
+    ports:
+      - "127.0.0.1:8001:8001"
+
+  drivebank-web:
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NEXT_PUBLIC_DRIVEBANK_URL: http://localhost:8000

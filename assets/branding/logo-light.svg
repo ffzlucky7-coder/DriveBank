@@ -1,0 +1,38 @@
+<svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dbShell" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2C2C2E"/>
+      <stop offset="52%" stop-color="#1C1C1E"/>
+      <stop offset="100%" stop-color="#0D0D0F"/>
+    </linearGradient>
+    <linearGradient id="dbSpecular" x1="14" y1="10" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="dbPlateTop" x1="30" y1="30" x2="98" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#64D2FF"/>
+      <stop offset="55%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#0055D4"/>
+    </linearGradient>
+    <linearGradient id="dbPlateBot" x1="28" y1="68" x2="100" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.97"/>
+      <stop offset="100%" stop-color="#D1D1D6" stop-opacity="0.9"/>
+    </linearGradient>
+    <radialGradient id="dbAura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 32) rotate(48) scale(72)">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="31" fill="url(#dbShell)"/>
+  <rect x="6" y="6" width="116" height="116" rx="31" fill="url(#dbAura)"/>
+  <rect x="7" y="7" width="114" height="114" rx="30" stroke="url(#dbSpecular)" stroke-width="1.8"/>
+  <rect x="28" y="34" width="72" height="25" rx="12.5" fill="url(#dbPlateTop)"/>
+  <rect x="28.75" y="34.75" width="70.5" height="23.5" rx="11.75" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.2"/>
+  <circle cx="84" cy="46.5" r="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="28" y="69" width="72" height="25" rx="12.5" fill="url(#dbPlateBot)"/>
+  <rect x="28.75" y="69.75" width="70.5" height="23.5" rx="11.75" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.2"/>
+  <circle cx="84" cy="81.5" r="4.5" fill="#30D158"/>
+  <path d="M40 81.5H68" stroke="#1C1C1E" stroke-opacity="0.22" stroke-width="3.2" stroke-linecap="round"/>
+  
+</svg>

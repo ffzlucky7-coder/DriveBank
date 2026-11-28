@@ -1,0 +1,60 @@
+name: Release Windows Installers
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64-release:
+    name: Build Windows x64 Installers & SBOM
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies & build packages
+        run: |
+          npm ci
+          npm run build:shared
+          npm run build:sdk
+          npm run typecheck
+          npm run build:web
+          npm run dist:win
+          npm run dist:msi
+
+      - name: Collect installers, SBOM & SHA256SUMS
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path releases | Out-Null
+          Copy-Item apps/desktop/release-build/*.exe releases/ -Force
+          Copy-Item apps/desktop/release-build/*.msi releases/ -Force
+          python scripts/generate_sbom.py
+          Get-ChildItem releases -File | Where-Object { $_.Extension -in '.exe','.msi','.json' } | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          } | Set-Content -Encoding utf8 releases/SHA256SUMS.txt
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: drivebank-windows-x64
+          path: |
+            releases/*.exe
+            releases/*.msi
+            releases/SHA256SUMS.txt
+            releases/sbom-*.spdx.json

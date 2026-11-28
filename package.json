@@ -1,0 +1,25 @@
+{
+  "name": "drivebank",
+  "version": "3.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "DriveBank V3 (Liquid Glass Edition) — All your drives. One intelligent workspace.",
+  "workspaces": [
+    "apps/web",
+    "apps/desktop",
+    "packages/shared",
+    "packages/typescript-sdk"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@drivebank/shared run build",
+    "build:sdk": "npm --workspace=@drivebank/sdk run build",
+    "build:web": "npm --workspace=@drivebank/web run build",
+    "build:desktop": "npm --workspace=@drivebank/desktop run build",
+    "dist:win": "npm --workspace=@drivebank/desktop run dist:win",
+    "dist:msi": "npm --workspace=@drivebank/desktop run dist:msi",
+    "typecheck": "npm --workspaces --if-present run typecheck"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
