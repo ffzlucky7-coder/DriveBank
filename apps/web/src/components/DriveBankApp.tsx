@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
@@ -37,7 +38,16 @@ import type {
 import { formatBytes } from "@/lib/format";
 import { saveNotificationPrefs } from "@/lib/sound";
 import { BrandMark } from "./glass/BrandMark";
-import { AppleMotionProvider, CapsuleButton, useGlassQuality, type GlassQuality } from "./apple/LiquidPrimitives";
+import {
+  AmbientMesh,
+  AppleMotionProvider,
+  AppleSprings,
+  CapsuleButton,
+  CapsuleProgress,
+  FloatingGlassToast,
+  useGlassQuality,
+  type GlassQuality,
+} from "./apple/LiquidPrimitives";
 import { DiagnosticsPerformanceView } from "./glass/DiagnosticsPerformanceView";
 import { GlassErrorBoundary } from "./glass/ErrorBoundary";
 import { ExplorerView } from "./glass/ExplorerView";
@@ -496,44 +506,53 @@ export function DriveBankApp({
             }}
           />
         ) : authState === "login" ? (
-          <div className="db-ambient-bg flex min-h-screen flex-col justify-center px-4 py-12">
+          <div className="apple-canvas relative flex min-h-screen flex-col justify-center overflow-hidden px-4 py-12">
+            <AmbientMesh />
             {isDesktop && <div className="app-drag-region fixed inset-x-0 top-0 h-11" />}
-            <div className="db-glass-panel db-animate-enter mx-auto w-full max-w-md rounded-[28px] p-8">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={AppleSprings.glass}
+              className="db-glass-panel relative z-10 mx-auto w-full max-w-md rounded-[30px] p-8"
+            >
               <div className="mb-6 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <BrandMark className="h-11 w-11 shrink-0" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] border border-black/[0.06] bg-black/[0.03] p-1 dark:border-white/[0.1] dark:bg-white/[0.05]">
+                    <BrandMark className="h-10 w-10" />
+                  </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h1 className="font-display text-xl font-extrabold tracking-tight text-ink dark:text-white">
+                      <h1 className="font-display text-xl font-bold tracking-tight text-[#111113] dark:text-white">
                         DriveBank
                       </h1>
-                      <span className="rounded-full bg-glacier-500/12 px-2 py-0.5 text-[10px] font-bold text-glacier-600 dark:text-glacier-300">
+                      <span className="rounded-full bg-[#0A84FF]/12 px-2 py-0.5 text-[10px] font-bold text-[#0A84FF]">
                         V3.0
                       </span>
                     </div>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93]">
                       All your drives. One intelligent workspace.
                     </p>
                   </div>
                 </div>
-                <button
+                <CapsuleButton
                   type="button"
+                  variant="ghost"
                   onClick={() =>
                     handleChangeAppearance(effectiveDark ? "light" : "dark")
                   }
-                  className="db-btn-ghost p-2"
+                  className="p-2"
                   title="Toggle appearance"
                 >
                   {effectiveDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                </button>
+                </CapsuleButton>
               </div>
 
               {banner && (
                 <div
-                  className={`mb-4 rounded-2xl border px-4 py-2.5 text-xs font-medium ${
+                  className={`mb-4 rounded-[18px] border px-4 py-2.5 text-xs font-medium ${
                     banner.kind === "error"
-                      ? "border-red-200 bg-red-50/90 text-red-700 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300"
-                      : "border-glacier-400/30 bg-glacier-50/90 text-glacier-700 dark:bg-night-800 dark:text-glacier-300"
+                      ? "border-[#FF453A]/30 bg-[#FF453A]/10 text-[#C62828] dark:text-[#FF8A80]"
+                      : "border-[#0A84FF]/25 bg-[#0A84FF]/10 text-[#0A84FF]"
                   }`}
                 >
                   {banner.text}
@@ -542,7 +561,7 @@ export function DriveBankApp({
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#545458] dark:text-[#D1D1D6]">
                     DriveBank Server URL
                   </label>
                   <input
@@ -556,7 +575,7 @@ export function DriveBankApp({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#545458] dark:text-[#D1D1D6]">
                     Administrator Email
                   </label>
                   <input
@@ -571,7 +590,7 @@ export function DriveBankApp({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#545458] dark:text-[#D1D1D6]">
                     Password
                   </label>
                   <input
@@ -586,7 +605,7 @@ export function DriveBankApp({
 
                 {mfaPromptNeeded && (
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#545458] dark:text-[#D1D1D6]">
                       Authenticator 2FA Code
                     </label>
                     <input
@@ -599,13 +618,13 @@ export function DriveBankApp({
                   </div>
                 )}
 
-                <button type="submit" className="db-btn-primary w-full py-2.5 text-sm">
+                <CapsuleButton type="submit" variant="primary" className="w-full py-2.5 text-sm">
                   <Lock className="h-4 w-4" />
                   Sign In to DriveBank
-                </button>
+                </CapsuleButton>
               </form>
 
-              <div className="mt-5 flex items-center justify-between border-t border-slate-200/75 pt-4 text-xs text-slate-500 dark:border-slate-800">
+              <div className="mt-5 flex items-center justify-between border-t border-black/[0.06] pt-4 text-xs text-[#6E6E73] dark:border-white/[0.08] dark:text-[#8E8E93]">
                 <span>Setting up a new instance?</span>
                 <button
                   type="button"
@@ -613,12 +632,12 @@ export function DriveBankApp({
                     setOnboardingInitialStep(0);
                     setAuthState("onboarding");
                   }}
-                  className="font-semibold text-glacier-600 hover:underline dark:text-glacier-300"
+                  className="font-semibold text-[#0A84FF] hover:underline"
                 >
                   Open Setup Wizard
                 </button>
               </div>
-            </div>
+            </motion.div>
           </div>
         ) : (
           <AuthenticatedGlassWorkspace
@@ -903,12 +922,13 @@ function AuthenticatedGlassWorkspace({
     Boolean(desktopState?.transfers?.some((t) => t.status === "active" || t.status === "queued"));
 
   return (
-    <div className="apple-canvas flex h-screen overflow-hidden text-black dark:text-white">
+    <div className="apple-canvas relative flex h-screen overflow-hidden text-[#111113] dark:text-white">
+      <AmbientMesh />
       {/* Left Apple Liquid Glass Sidebar */}
-      <aside
-        className={`db-glass-sidebar flex shrink-0 flex-col transition-all duration-200 ${
-          sidebarCollapsed ? "w-[68px]" : "w-[228px]"
-        }`}
+      <motion.aside
+        animate={{ width: sidebarCollapsed ? 68 : 228 }}
+        transition={AppleSprings.glass}
+        className="db-glass-sidebar relative z-20 flex shrink-0 flex-col overflow-hidden"
       >
         <div className="app-drag-region flex h-14 items-center justify-between gap-2 px-3.5">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -916,7 +936,7 @@ function AuthenticatedGlassWorkspace({
             {!sidebarCollapsed && (
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate font-display text-sm font-bold tracking-tight text-black dark:text-white">
+                  <span className="truncate font-display text-sm font-bold tracking-tight text-[#111113] dark:text-white">
                     DriveBank
                   </span>
                   <span className="rounded-full bg-[#0A84FF]/12 px-1.5 py-0.5 text-[9px] font-bold text-[#0A84FF]">
@@ -949,7 +969,7 @@ function AuthenticatedGlassWorkspace({
           {PRIMARY_NAV.map((group) => (
             <div key={group.section}>
               {!sidebarCollapsed && (
-                <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#AEAEB2] dark:text-[#636366]">
+                <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9A9AA0] dark:text-[#636366]">
                   {group.section}
                 </div>
               )}
@@ -963,20 +983,27 @@ function AuthenticatedGlassWorkspace({
                       type="button"
                       onClick={() => setActiveModule(item.key)}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`flex w-full items-center ${
+                      className={`relative flex w-full items-center ${
                         sidebarCollapsed ? "justify-center px-2" : "justify-between px-3"
-                      } rounded-full py-[7px] text-left text-[12.5px] transition-all duration-150 ${
+                      } rounded-full py-[7px] text-left text-[12.5px] transition-colors duration-150 ${
                         active
-                          ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/22 dark:text-[#389CFF]"
-                          : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-black dark:text-[#AEAEB2] dark:hover:bg-white/[0.07] dark:hover:text-white"
+                          ? "font-semibold text-[#0A84FF] dark:text-[#409CFF]"
+                          : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
                       }`}
                     >
-                      <span className="flex items-center gap-2.5">
+                      {active && (
+                        <motion.span
+                          layoutId="drivebank-nav-pill"
+                          transition={AppleSprings.glass}
+                          className="pointer-events-none absolute inset-0 rounded-full bg-[#0A84FF]/[0.13] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:bg-[#0A84FF]/[0.20] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center gap-2.5">
                         <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#0A84FF]" : "text-[#8E8E93]"}`} />
                         {!sidebarCollapsed && <span>{item.label}</span>}
                       </span>
                       {!sidebarCollapsed && item.key === "transfers" && activeTransfers.length > 0 && (
-                        <span className="rounded-full bg-[#0A84FF] px-1.5 py-0.5 tabular-nums text-[10px] font-bold text-white">
+                        <span className="relative z-10 rounded-full bg-[#0A84FF] px-1.5 py-0.5 tabular-nums text-[10px] font-bold text-white">
                           {activeTransfers.length}
                         </span>
                       )}
@@ -997,22 +1024,21 @@ function AuthenticatedGlassWorkspace({
                 {formatBytes(summary?.available_bytes ?? 0)} free
               </span>
             </div>
-            <div className="mb-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
-              <div
-                className="h-full rounded-full bg-[#0A84FF] transition-all duration-300"
-                style={{ width: `${Math.max(utilPct, (summary?.used_bytes ?? 0) > 0 ? 2 : 0)}%` }}
-              />
-            </div>
+            <CapsuleProgress
+              className="mb-1.5"
+              percent={Math.max(utilPct, (summary?.used_bytes ?? 0) > 0 ? 2 : 0)}
+              tone="blue"
+            />
             <div className="tabular-nums text-[10.5px] text-[#6E6E73] dark:text-[#8E8E93]">
               {formatBytes(summary?.used_bytes ?? 0)} of {formatBytes(summary?.verified_aggregate_bytes ?? 0)} ({accounts.length}{" "}
               {accounts.length === 1 ? "drive" : "drives"})
             </div>
           </div>
         )}
-      </aside>
+      </motion.aside>
 
       {/* Right Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Clean Single Apple Liquid Top Chrome Header */}
         <header
           className={`app-drag-region liquid-top-blur flex h-14 shrink-0 items-center justify-between px-5 ${
@@ -1020,7 +1046,7 @@ function AuthenticatedGlassWorkspace({
           }`}
         >
           <div className="flex items-center gap-3">
-            <h2 className="font-display text-[15px] font-bold tracking-tight text-black dark:text-white">
+            <h2 className="font-display text-[15px] font-bold tracking-tight text-[#111113] dark:text-white">
               {activeNavLabel}
             </h2>
             <span className="hidden rounded-full border border-black/[0.08] bg-black/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-[#6E6E73] lg:inline-block dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#8E8E93]">
@@ -1095,16 +1121,16 @@ function AuthenticatedGlassWorkspace({
         </header>
 
         {compatibilityWarning && (
-          <div className="flex items-center justify-between border-b border-amber-300/70 bg-amber-50/90 px-6 py-2 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-200">
+          <div className="flex items-center justify-between border-b border-[#FF9F0A]/25 bg-[#FF9F0A]/10 px-6 py-2 text-xs font-medium text-[#8A5300] backdrop-blur-md dark:text-[#FFD48A]">
             <span className="flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FF9F0A]" />
               <span>{compatibilityWarning}</span>
             </span>
             {desktopBridge && (
               <button
                 type="button"
                 onClick={() => void onManualCheckUpdates()}
-                className="font-bold underline"
+                className="font-semibold text-[#0A84FF] hover:underline"
               >
                 Check for Updates
               </button>
@@ -1112,24 +1138,18 @@ function AuthenticatedGlassWorkspace({
           </div>
         )}
 
-        {banner && (
-          <div
-            className={`flex items-center justify-between border-b px-6 py-2 text-xs font-medium ${
-              banner.kind === "error"
-                ? "border-red-200 bg-red-50/90 text-red-800 dark:border-red-900/50 dark:bg-red-950/60 dark:text-red-200"
-                : banner.kind === "success"
-                ? "border-emerald-200 bg-emerald-50/90 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/60 dark:text-emerald-200"
-                : "border-glacier-400/30 bg-glacier-50/90 text-glacier-800 dark:bg-night-800 dark:text-glacier-200"
-            }`}
-          >
-            <span>{banner.text}</span>
-            <button type="button" onClick={() => setBanner(null)} className="font-bold underline">
-              Dismiss
-            </button>
-          </div>
-        )}
+        <FloatingGlassToast banner={banner} onDismiss={() => setBanner(null)} />
 
         <main className={`flex-1 overflow-y-auto ${activeModule === "explorer" ? "p-3" : "p-6"}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeModule}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.32, 0.72, 0, 1] }}
+              className={activeModule === "explorer" ? "h-full" : undefined}
+            >
           {activeModule === "overview" && (
             <OverviewView
               summary={summary}
@@ -1296,6 +1316,8 @@ function AuthenticatedGlassWorkspace({
               onBanner={showBanner}
             />
           )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

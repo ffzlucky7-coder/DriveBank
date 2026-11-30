@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,7 +34,9 @@ import {
   Image as ImageIcon,
   Layers,
   List,
+  MoreHorizontal,
   Music,
+  PanelLeft,
   PanelRight,
   Pencil,
   Plus,
@@ -50,7 +52,15 @@ import {
 import type { DriveBankClient } from "@drivebank/sdk";
 import type { GoogleAccountDTO, VirtualFileDTO, VirtualFolderDTO } from "@drivebank/shared";
 import { formatBytes, formatRelativeDate, formatSpeed } from "@/lib/format";
-import { AppleSprings, CapsuleButton, IconTile, PillSegmentedControl } from "../apple/LiquidPrimitives";
+import {
+  AppleFolderEmblem,
+  AppleSprings,
+  CapsuleButton,
+  GlassCheckbox,
+  GlassModal,
+  IconTile,
+  PillSegmentedControl,
+} from "../apple/LiquidPrimitives";
 import { FolderAccessDialog } from "./FolderAccessDialog";
 import { useTransferStore } from "./TransferStoreProvider";
 
@@ -92,7 +102,7 @@ interface ExplorerViewProps {
   onBanner: (kind: "info" | "error" | "success", text: string) => void;
 }
 
-const VIRTUAL_ROW_HEIGHT = 56;
+const VIRTUAL_ROW_HEIGHT = 64;
 const OVERSCAN_ROWS = 10;
 
 export function ExplorerView({
@@ -126,8 +136,9 @@ export function ExplorerView({
 
   const [viewMode, setViewMode] = useState<"grid" | "list" | "columns">("list");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [locationsOpen, setLocationsOpen] = useState<boolean>(true);
   const [detailsOpen, setDetailsOpen] = useState<boolean>(false);
-  const [leftWidth, setLeftWidth] = useState<number>(216);
+  const [leftWidth, setLeftWidth] = useState<number>(204);
   const [rightWidth, setRightWidth] = useState<number>(308);
 
   // Navigation history stack (Back / Forward)
@@ -190,6 +201,8 @@ export function ExplorerView({
       if (savedRw >= 260 && savedRw <= 420) setRightWidth(savedRw);
       const savedDet = window.localStorage.getItem("db_explorer_details_v3");
       if (savedDet === "1") setDetailsOpen(true);
+      const savedLoc = window.localStorage.getItem("db_explorer_loc_v3");
+      if (savedLoc === "0") setLocationsOpen(false);
     } catch {
       // Ignore storage access error
     }
@@ -680,210 +693,240 @@ export function ExplorerView({
         }}
       />
 
-      {/* LEFT RESIZABLE EXPLORER SIDEBAR */}
-      <div
-        style={{ width: `${leftWidth}px` }}
-        className="db-glass-card hidden shrink-0 flex-col overflow-hidden rounded-[24px] p-3 lg:flex"
-      >
-        {/* Prominent + New Menu */}
-        <div className="relative mb-3">
-          <CapsuleButton
-            type="button"
-            variant="primary"
-            onClick={(e) => {
-              e.stopPropagation();
-              setNewMenuOpen((v) => !v);
-            }}
-            className="w-full justify-center py-2 text-[13px]"
+      {/* LEFT RESIZABLE FINDER LOCATIONS SIDEBAR */}
+      {locationsOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={AppleSprings.glass}
+            style={{ width: `${leftWidth}px` }}
+            className="db-glass-card hidden shrink-0 flex-col overflow-hidden rounded-[26px] p-3 lg:flex"
           >
-            <Plus className="h-4 w-4" />
-            <span>New</span>
-          </CapsuleButton>
+            {/* Prominent + New Menu */}
+            <div className="relative mb-3">
+              <CapsuleButton
+                type="button"
+                variant="primary"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setNewMenuOpen((v) => !v);
+                }}
+                className="w-full justify-center py-2 text-[13px]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>New</span>
+              </CapsuleButton>
 
-          {newMenuOpen && (
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="db-glass-panel db-animate-modal absolute inset-x-0 top-11 z-40 rounded-2xl p-1.5 text-xs"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setNewMenuOpen(false);
-                  if (onNativeDesktopUpload) void onNativeDesktopUpload(currentPath);
-                  else fileInputRef.current?.click();
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-semibold hover:bg-[#0A84FF] hover:text-white"
-              >
-                <Upload className="h-3.5 w-3.5" /> Upload Files
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewMenuOpen(false);
-                  dirInputRef.current?.click();
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-semibold hover:bg-[#0A84FF] hover:text-white"
-              >
-                <FolderUp className="h-3.5 w-3.5" /> Upload Folder
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewMenuOpen(false);
-                  setCreateTextModal({
-                    open: true,
-                    filename: "notes.md",
-                    content: "",
-                    mimeType: "text/markdown; charset=utf-8",
-                    saving: false,
-                  });
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-semibold hover:bg-[#0A84FF] hover:text-white"
-              >
-                <FilePlus2 className="h-3.5 w-3.5" /> New Text / Code File
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewMenuOpen(false);
-                  setNewFolderName("");
-                  setNewFolderModal(true);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-semibold hover:bg-[#0A84FF] hover:text-white"
-              >
-                <FolderPlus className="h-3.5 w-3.5" /> New Folder
-              </button>
+              <AnimatePresence>
+                {newMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                    transition={AppleSprings.menuOpen}
+                    style={{ transformOrigin: "top center" }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="db-glass-panel absolute inset-x-0 top-11 z-40 rounded-[20px] p-1.5 text-xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewMenuOpen(false);
+                        if (onNativeDesktopUpload) void onNativeDesktopUpload(currentPath);
+                        else fileInputRef.current?.click();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                    >
+                      <Upload className="h-3.5 w-3.5" /> Upload Files
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewMenuOpen(false);
+                        dirInputRef.current?.click();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                    >
+                      <FolderUp className="h-3.5 w-3.5" /> Upload Folder
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewMenuOpen(false);
+                        setCreateTextModal({
+                          open: true,
+                          filename: "notes.md",
+                          content: "",
+                          mimeType: "text/markdown; charset=utf-8",
+                          saving: false,
+                        });
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                    >
+                      <FilePlus2 className="h-3.5 w-3.5" /> New Text / Code File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewMenuOpen(false);
+                        setNewFolderName("");
+                        setNewFolderModal(true);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                    >
+                      <FolderPlus className="h-3.5 w-3.5" /> New Folder
+                    </button>
+                    {onNavigateModule && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewMenuOpen(false);
+                          onNavigateModule("projects");
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" /> New Muse Project
+                      </button>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Favorites */}
+            <div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9A9AA0] dark:text-[#636366]">
+              Favorites
+            </div>
+            <div className="space-y-0.5 border-b border-black/[0.06] pb-2.5 text-xs dark:border-white/[0.08]">
+              {[
+                { label: "Home", icon: Home, active: specialMode === "home", run: () => void loadSpecialView("home") },
+                {
+                  label: "My DriveBank",
+                  icon: Layers,
+                  active: specialMode === "folder" && currentPath === "/DriveBank",
+                  run: () => navigateToPath("/DriveBank"),
+                },
+                {
+                  label: "All Drives",
+                  icon: Cloud,
+                  active: specialMode === "folder" && currentPath.startsWith("/DriveBank/All Drives"),
+                  run: () => navigateToPath("/DriveBank/All Drives"),
+                },
+                {
+                  label: "Muse Projects",
+                  icon: Sparkles,
+                  active: specialMode === "folder" && currentPath.startsWith("/DriveBank/Projects"),
+                  run: () => navigateToPath("/DriveBank/Projects"),
+                },
+                { label: "Shared Items", icon: Share2, active: specialMode === "shared", run: () => void loadSpecialView("shared", sharedScope) },
+                { label: "Recent", icon: Clock, active: specialMode === "recent", run: () => void loadSpecialView("recent") },
+                { label: "Starred", icon: Star, active: specialMode === "starred", run: () => void loadSpecialView("starred") },
+              ].map((nav) => {
+                const Icon = nav.icon;
+                return (
+                  <button
+                    key={nav.label}
+                    type="button"
+                    onClick={nav.run}
+                    className={`relative flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left transition-colors ${
+                      nav.active
+                        ? "font-semibold text-[#0A84FF] dark:text-[#409CFF]"
+                        : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                    }`}
+                  >
+                    {nav.active && (
+                      <motion.span
+                        layoutId="explorer-quick-pill"
+                        transition={AppleSprings.glass}
+                        className="pointer-events-none absolute inset-0 rounded-full bg-[#0A84FF]/[0.13] dark:bg-[#0A84FF]/[0.20]"
+                      />
+                    )}
+                    <Icon className={`relative z-10 h-3.5 w-3.5 shrink-0 ${nav.active ? "text-[#0A84FF]" : "text-[#8E8E93]"}`} />
+                    <span className="relative z-10 truncate">{nav.label}</span>
+                  </button>
+                );
+              })}
+
               {onNavigateModule && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNewMenuOpen(false);
-                    onNavigateModule("projects");
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 font-semibold hover:bg-[#0A84FF] hover:text-white"
-                >
-                  <Sparkles className="h-3.5 w-3.5" /> New Muse Project
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateModule("sync")}
+                    className="flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left font-medium text-[#545458] transition hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                  >
+                    <HardDrive className="h-3.5 w-3.5 text-[#8E8E93]" />
+                    <span>Offline &amp; Z: Sync</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateModule("trash")}
+                    className="flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left font-medium text-[#545458] transition hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-[#8E8E93]" />
+                    <span>Trash</span>
+                  </button>
+                </>
               )}
             </div>
-          )}
-        </div>
 
-        {/* Quick Views */}
-        <div className="space-y-0.5 border-b border-black/[0.06] pb-2.5 text-xs dark:border-white/[0.08]">
-          {[
-            { label: "Home", icon: Home, active: specialMode === "home", run: () => void loadSpecialView("home") },
-            {
-              label: "My DriveBank",
-              icon: Layers,
-              active: specialMode === "folder" && currentPath === "/DriveBank",
-              run: () => navigateToPath("/DriveBank"),
-            },
-            {
-              label: "All Drives",
-              icon: Cloud,
-              active: specialMode === "folder" && currentPath.startsWith("/DriveBank/All Drives"),
-              run: () => navigateToPath("/DriveBank/All Drives"),
-            },
-            {
-              label: "Muse Projects",
-              icon: Sparkles,
-              active: specialMode === "folder" && currentPath.startsWith("/DriveBank/Projects"),
-              run: () => navigateToPath("/DriveBank/Projects"),
-            },
-            { label: "Shared Drives & Files", icon: Share2, active: specialMode === "shared", run: () => void loadSpecialView("shared", sharedScope) },
-            { label: "Recent", icon: Clock, active: specialMode === "recent", run: () => void loadSpecialView("recent") },
-            { label: "Starred", icon: Star, active: specialMode === "starred", run: () => void loadSpecialView("starred") },
-          ].map((nav) => {
-            const Icon = nav.icon;
-            return (
-              <button
-                key={nav.label}
-                type="button"
-                onClick={nav.run}
-                className={`flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left transition ${
-                  nav.active
-                    ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/22 dark:text-[#389CFF]"
-                    : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-black dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 shrink-0 ${nav.active ? "text-[#0A84FF]" : "text-[#8E8E93]"}`} />
-                <span className="truncate">{nav.label}</span>
-              </button>
-            );
-          })}
+            {/* Connected Account & Folder Tree */}
+            <div className="mt-2.5 mb-1 flex items-center justify-between px-2.5">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9A9AA0] dark:text-[#636366]">
+                Drives &amp; Folders
+              </span>
+              <span className="tabular-nums text-[10px] font-semibold text-[#8E8E93]">{folderTree.length}</span>
+            </div>
 
-          {onNavigateModule && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigateModule("sync")}
-                className="flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left font-medium text-[#545458] transition hover:bg-black/[0.045] hover:text-black dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
-              >
-                <HardDrive className="h-3.5 w-3.5 text-[#8E8E93]" />
-                <span>Offline &amp; Z: Sync</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateModule("trash")}
-                className="flex w-full items-center gap-2.5 rounded-full px-3 py-1.5 text-left font-medium text-[#545458] transition hover:bg-black/[0.045] hover:text-black dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
-              >
-                <Trash2 className="h-3.5 w-3.5 text-[#8E8E93]" />
-                <span>Trash</span>
-              </button>
-            </>
-          )}
-        </div>
+            <div className="flex-1 space-y-0.5 overflow-y-auto pr-0.5">
+              {folderTree.slice(0, 140).map((f) => {
+                const depth = Math.max(0, f.virtual_path.split("/").filter(Boolean).length - 1);
+                const isSelected = specialMode === "folder" && f.virtual_path === currentPath;
+                const isPhysical = f.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(f.google_account_id);
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => navigateToPath(f.virtual_path)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setContextMenu({ x: e.clientX, y: e.clientY, kind: "folder", folder: f });
+                    }}
+                    style={{ paddingLeft: `${8 + Math.min(depth, 4) * 10}px` }}
+                    className={`flex w-full items-center gap-2 truncate rounded-full py-1.5 pr-2.5 text-left text-xs transition ${
+                      isSelected
+                        ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/22 dark:text-[#409CFF]"
+                        : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                    }`}
+                  >
+                    <AppleFolderEmblem
+                      size="sm"
+                      variant={
+                        f.is_shared_with_me
+                          ? "shared"
+                          : isPhysical
+                          ? "physical"
+                          : f.is_system_root
+                          ? "system"
+                          : "pooled"
+                      }
+                      className="!h-4 !w-[18px]"
+                    />
+                    <span className="truncate">{f.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
 
-        {/* Connected Account & Folder Tree */}
-        <div className="mt-2.5 mb-1 flex items-center justify-between px-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#AEAEB2] dark:text-[#636366]">
-            Drives &amp; Folders
-          </span>
-          <span className="tabular-nums text-[10px] font-semibold text-[#8E8E93]">{folderTree.length}</span>
-        </div>
-
-        <div className="flex-1 space-y-0.5 overflow-y-auto pr-0.5">
-          {folderTree.slice(0, 140).map((f) => {
-            const depth = Math.max(0, f.virtual_path.split("/").filter(Boolean).length - 1);
-            const isSelected = specialMode === "folder" && f.virtual_path === currentPath;
-            const isPhysical = f.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(f.google_account_id);
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => navigateToPath(f.virtual_path)}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  setContextMenu({ x: e.clientX, y: e.clientY, kind: "folder", folder: f });
-                }}
-                style={{ paddingLeft: `${10 + Math.min(depth, 5) * 10}px` }}
-                className={`flex w-full items-center gap-2 truncate rounded-full py-1.5 pr-2.5 text-left text-xs transition ${
-                  isSelected
-                    ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/22 dark:text-[#389CFF]"
-                    : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-black dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
-                }`}
-              >
-                {f.is_shared_with_me ? (
-                  <Share2 className={`h-3.5 w-3.5 shrink-0 ${isSelected ? "text-[#0A84FF]" : "text-[#30D158]"}`} />
-                ) : isPhysical ? (
-                  <Cloud className={`h-3.5 w-3.5 shrink-0 ${isSelected ? "text-[#0A84FF]" : "text-[#64D2FF]"}`} />
-                ) : (
-                  <Folder className={`h-3.5 w-3.5 shrink-0 ${isSelected ? "text-[#0A84FF]" : "text-[#8E8E93]"}`} />
-                )}
-                <span className="truncate">{f.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Left Resize Handle */}
-      <div
-        onMouseDown={startResizeLeft}
-        className="hidden w-1.5 cursor-col-resize rounded-full transition hover:bg-glacier-500/35 lg:block"
-        title="Drag to resize navigation sidebar"
-      />
+          {/* Left Resize Handle */}
+          <div
+            onMouseDown={startResizeLeft}
+            className="hidden w-1.5 cursor-col-resize rounded-full transition hover:bg-[#0A84FF]/35 lg:block"
+            title="Drag to resize navigation sidebar"
+          />
+        </>
+      )}
 
       {/* MAIN EXPLORER WORKSPACE */}
       <div
@@ -899,14 +942,36 @@ export function ExplorerView({
             void onUploadBrowserFiles(e.dataTransfer.files, currentPath, listing?.folder.id);
           }
         }}
-        className={`db-glass-card flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl transition ${
-          dragActive ? "ring-2 ring-glacier-500" : ""
+        className={`db-glass-card flex min-w-0 flex-1 flex-col overflow-hidden rounded-[26px] transition ${
+          dragActive ? "ring-2 ring-[#0A84FF]" : ""
         }`}
       >
-        {/* Top Command Bar: Back/Forward + Breadcrumbs + Primary Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/75 px-4 py-3 dark:border-slate-800">
-          <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
-            <div className="mr-1 inline-flex items-center gap-0.5 rounded-xl border border-slate-200/80 bg-white/85 p-0.5 dark:border-slate-700 dark:bg-night-800">
+        {/* Top Apple Finder Command Bar: Locations Toggle + Back/Forward + Breadcrumbs + Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-4 py-3 dark:border-white/[0.08]">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setLocationsOpen((prev) => {
+                  const next = !prev;
+                  try {
+                    window.localStorage.setItem("db_explorer_loc_v3", next ? "1" : "0");
+                  } catch {}
+                  return next;
+                });
+              }}
+              className={`hidden rounded-full border p-1.5 transition lg:inline-flex ${
+                locationsOpen
+                  ? "border-[#0A84FF]/35 bg-[#0A84FF]/10 text-[#0A84FF]"
+                  : "border-black/[0.08] bg-black/[0.03] text-[#6E6E73] hover:text-[#111113] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#8E8E93] dark:hover:text-white"
+              }`}
+              title={locationsOpen ? "Hide Locations sidebar" : "Show Locations sidebar"}
+              aria-label="Toggle Locations sidebar"
+            >
+              <PanelLeft className="h-3.5 w-3.5" />
+            </button>
+
+            <div className="mr-0.5 inline-flex items-center gap-0.5 rounded-full border border-black/[0.08] bg-black/[0.03] p-0.5 dark:border-white/[0.1] dark:bg-white/[0.05]">
               <button
                 type="button"
                 disabled={historyIdx <= 0}
@@ -916,7 +981,7 @@ export function ExplorerView({
                   setSpecialMode("folder");
                   setCurrentPath(history[nextIdx]);
                 }}
-                className="rounded-lg p-1 text-slate-500 hover:bg-crystal hover:text-ink disabled:opacity-35 dark:hover:bg-night-700"
+                className="rounded-full p-1 text-[#545458] transition hover:bg-black/[0.06] hover:text-[#111113] disabled:opacity-30 dark:text-[#AEAEB2] dark:hover:bg-white/[0.1] dark:hover:text-white"
                 title="Back"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -930,7 +995,7 @@ export function ExplorerView({
                   setSpecialMode("folder");
                   setCurrentPath(history[nextIdx]);
                 }}
-                className="rounded-lg p-1 text-slate-500 hover:bg-crystal hover:text-ink disabled:opacity-35 dark:hover:bg-night-700"
+                className="rounded-full p-1 text-[#545458] transition hover:bg-black/[0.06] hover:text-[#111113] disabled:opacity-30 dark:text-[#AEAEB2] dark:hover:bg-white/[0.1] dark:hover:text-white"
                 title="Forward"
               >
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -961,14 +1026,14 @@ export function ExplorerView({
             ) : (
               (listing?.breadcrumbs || []).map((crumb, idx) => (
                 <React.Fragment key={crumb.virtual_path}>
-                  {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-[#AEAEB2]" />}
+                  {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-[#9A9AA0] dark:text-[#636366]" />}
                   <button
                     type="button"
                     onClick={() => navigateToPath(crumb.virtual_path)}
                     className={`rounded-full px-2.5 py-1 transition ${
                       idx === (listing?.breadcrumbs.length ?? 1) - 1
-                        ? "bg-black/[0.06] font-semibold text-black dark:bg-white/[0.11] dark:text-white"
-                        : "font-medium text-[#6E6E73] hover:bg-black/[0.04] hover:text-black dark:text-[#8E8E93] dark:hover:bg-white/[0.06] dark:hover:text-white"
+                        ? "bg-black/[0.065] font-semibold text-[#111113] dark:bg-white/[0.12] dark:text-white"
+                        : "font-medium text-[#6E6E73] hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#8E8E93] dark:hover:bg-white/[0.07] dark:hover:text-white"
                     }`}
                   >
                     {crumb.name}
@@ -995,7 +1060,7 @@ export function ExplorerView({
             )}
 
             {searchResults !== null && (
-              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-glacier-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-glacier-600 dark:text-glacier-300">
+              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#0A84FF]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A84FF]">
                 Search: “{searchQuery}” ({searchResults.folders.length + searchResults.files.length})
                 <button
                   type="button"
@@ -1012,33 +1077,34 @@ export function ExplorerView({
 
           <div className="flex flex-wrap items-center gap-1.5">
             {clipboardItem && (
-              <button type="button" onClick={() => void handlePasteClipboard()} className="db-btn-secondary">
-                <ClipboardPaste className="h-3.5 w-3.5 text-glacier-500" />
+              <CapsuleButton type="button" variant="secondary" onClick={() => void handlePasteClipboard()}>
+                <ClipboardPaste className="h-3.5 w-3.5 text-[#0A84FF]" />
                 Paste ({clipboardItem.mode === "cut" ? "Move" : "Copy"})
-              </button>
+              </CapsuleButton>
             )}
 
-            <button
+            <CapsuleButton
               type="button"
+              variant="primary"
               onClick={() => {
                 if (onNativeDesktopUpload) void onNativeDesktopUpload(currentPath);
                 else fileInputRef.current?.click();
               }}
-              className="db-btn-primary"
             >
               <Upload className="h-3.5 w-3.5" />
               Upload
-            </button>
+            </CapsuleButton>
 
-            <button
+            <CapsuleButton
               type="button"
+              variant="secondary"
               onClick={() => dirInputRef.current?.click()}
-              className="db-btn-secondary hidden sm:inline-flex"
+              className="hidden sm:inline-flex"
               title="Upload entire folder recursively"
             >
               <FolderUp className="h-3.5 w-3.5" />
               Folder
-            </button>
+            </CapsuleButton>
 
             <CapsuleButton
               type="button"
@@ -1094,7 +1160,7 @@ export function ExplorerView({
               className={`rounded-full border p-2 transition ${
                 detailsOpen
                   ? "border-[#0A84FF]/40 bg-[#0A84FF]/12 text-[#0A84FF]"
-                  : "border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:text-black dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#8E8E93] dark:hover:text-white"
+                  : "border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:text-[#111113] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#8E8E93] dark:hover:text-white"
               }`}
               title="Toggle Inspector"
               aria-label="Toggle Inspector"
@@ -1105,10 +1171,10 @@ export function ExplorerView({
         </div>
 
         {/* Filter, Search & Apple Segmented View Mode Bar */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-black/[0.06] bg-black/[0.015] px-4 py-2 text-xs dark:border-white/[0.08] dark:bg-white/[0.02]">
+        <div className="flex flex-wrap items-center gap-2 border-b border-black/[0.06] bg-black/[0.015] px-4 py-2 text-xs dark:border-white/[0.08] dark:bg-white/[0.015]">
           <form
             onSubmit={handleSearch}
-            className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full border border-black/[0.08] bg-white/95 px-3.5 py-1.5 dark:border-white/[0.1] dark:bg-[#1C1C1E]"
+            className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full border border-black/[0.08] bg-white/90 px-3.5 py-1.5 dark:border-white/[0.10] dark:bg-[#1C1C1E]/90"
           >
             <Search className="h-3.5 w-3.5 text-[#8E8E93]" />
             <input
@@ -1120,7 +1186,7 @@ export function ExplorerView({
                 if (!e.target.value.trim()) setSearchResults(null);
               }}
               placeholder="Search folders, shared items & files across all drives (Ctrl+F)…"
-              className="w-full bg-transparent text-xs font-medium text-black placeholder-[#AEAEB2] focus:outline-none dark:text-white dark:placeholder-[#636366]"
+              className="w-full bg-transparent text-xs font-medium text-[#111113] placeholder-[#9A9AA0] focus:outline-none dark:text-white dark:placeholder-[#636366]"
             />
           </form>
 
@@ -1167,7 +1233,7 @@ export function ExplorerView({
           />
         </div>
 
-        {/* VIEWPORT 1: SPACIOUS CRYSTAL GRID VIEW */}
+        {/* VIEWPORT 1: MACOS LIQUID GLASS GRID VIEW */}
         {viewMode === "grid" && (
           <div className="flex-1 overflow-y-auto p-5">
             {displayedFolders.length === 0 && displayedFiles.length === 0 ? (
@@ -1176,8 +1242,8 @@ export function ExplorerView({
               <div className="space-y-6">
                 {displayedFolders.length > 0 && (
                   <div>
-                    <div className="mb-2.5 flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="mb-3 flex items-center justify-between px-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
                         {specialMode === "home" ? "Suggested & Active Folders" : `Folders (${displayedFolders.length})`}
                       </span>
                     </div>
@@ -1186,8 +1252,11 @@ export function ExplorerView({
                         const isPhysical = sf.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(sf.google_account_id);
                         const isSelected = selectedFolder?.id === sf.id;
                         return (
-                          <div
+                          <motion.div
                             key={sf.id}
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.985 }}
+                            transition={AppleSprings.tap}
                             onClick={() => {
                               setSelectedFolder(sf);
                               setPreviewFile(null);
@@ -1214,25 +1283,31 @@ export function ExplorerView({
                                 void onUploadBrowserFiles(e.dataTransfer.files, sf.virtual_path, sf.id);
                               }
                             }}
-                            className={`group flex cursor-pointer flex-col justify-between gap-3 rounded-[22px] border p-4 text-left text-xs transition hover:-translate-y-0.5 ${
+                            className={`group flex cursor-pointer flex-col justify-between gap-3 rounded-[22px] border p-4 text-left text-xs transition-colors ${
                               isSelected
-                                ? "border-[#0A84FF] bg-[#0A84FF]/[0.08] shadow-sm dark:border-[#0A84FF] dark:bg-[#0A84FF]/15"
-                                : "border-black/[0.06] bg-[#F2F2F7]/85 hover:border-[#0A84FF]/35 dark:border-white/[0.08] dark:bg-[#1C1C1E]/85"
+                                ? "border-[#0A84FF] bg-[#0A84FF]/[0.09] shadow-[0_6px_20px_-6px_rgba(10,132,255,0.28)] dark:border-[#0A84FF] dark:bg-[#0A84FF]/[0.16]"
+                                : "border-black/[0.06] bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:border-black/[0.12] hover:bg-white/95 dark:border-white/[0.09] dark:bg-white/[0.045] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/[0.075]"
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <IconTile tone={sf.is_shared_with_me ? "green" : isPhysical ? "blue" : "neutral"} size="lg">
-                                {sf.is_shared_with_me ? (
-                                  <Share2 className="h-5 w-5" />
-                                ) : isPhysical ? (
-                                  <Cloud className="h-5 w-5" />
-                                ) : (
-                                  <Folder className="h-5 w-5" />
-                                )}
-                              </IconTile>
+                              <AppleFolderEmblem
+                                size="lg"
+                                selected={isSelected}
+                                variant={
+                                  sf.is_shared_with_me
+                                    ? "shared"
+                                    : isPhysical
+                                    ? "physical"
+                                    : sf.is_starred
+                                    ? "starred"
+                                    : sf.is_system_root
+                                    ? "system"
+                                    : "pooled"
+                                }
+                              />
                               <div className="flex items-center gap-1">
                                 {(sf.is_shared_with_me || sf.is_shared) && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#30D158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1E9E43] dark:text-[#30D158]">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#30D158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
                                     Shared
                                   </span>
                                 )}
@@ -1245,7 +1320,7 @@ export function ExplorerView({
                                 <button
                                   type="button"
                                   onClick={(e) => void handleToggleFolderStar(sf, e)}
-                                  className={`rounded-lg p-1 transition ${
+                                  className={`rounded-full p-1 transition ${
                                     sf.is_starred
                                       ? "text-[#FF9F0A]"
                                       : "text-[#AEAEB2] opacity-0 group-hover:opacity-100 hover:text-[#FF9F0A]"
@@ -1258,7 +1333,7 @@ export function ExplorerView({
                             </div>
 
                             <div>
-                              <div className="truncate font-semibold text-black dark:text-white" title={sf.name}>
+                              <div className="truncate text-[13.5px] font-semibold text-[#111113] dark:text-white" title={sf.name}>
                                 {sf.name}
                               </div>
                               <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
@@ -1283,7 +1358,7 @@ export function ExplorerView({
                                 </button>
                               </div>
                             </div>
-                          </div>
+                          </motion.div>
                         );
                       })}
                     </div>
@@ -1292,7 +1367,7 @@ export function ExplorerView({
 
                 {displayedFiles.length > 0 && (
                   <div>
-                    <div className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="mb-3 px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
                       Files ({displayedFiles.length})
                     </div>
                     <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
@@ -1323,27 +1398,27 @@ export function ExplorerView({
                             }}
                             className={`group flex cursor-pointer flex-col justify-between gap-3 rounded-[22px] border p-3.5 text-xs transition hover:-translate-y-0.5 ${
                               isSelected
-                                ? "border-[#0A84FF] bg-[#0A84FF]/[0.08] shadow-sm dark:border-[#0A84FF] dark:bg-[#0A84FF]/15"
-                                : "border-black/[0.06] bg-[#F2F2F7]/85 hover:border-[#0A84FF]/35 dark:border-white/[0.08] dark:bg-[#1C1C1E]/85"
+                                ? "border-[#0A84FF] bg-[#0A84FF]/[0.09] shadow-[0_6px_20px_-6px_rgba(10,132,255,0.28)] dark:border-[#0A84FF] dark:bg-[#0A84FF]/[0.16]"
+                                : "border-black/[0.06] bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] hover:border-black/[0.12] hover:bg-white/95 dark:border-white/[0.09] dark:bg-white/[0.045] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/[0.075]"
                             }`}
                           >
                             {vf.thumbnail_link ? (
-                              <div className="relative h-24 w-full overflow-hidden rounded-xl bg-black/[0.05] dark:bg-[#2C2C2E]">
+                              <div className="relative h-24 w-full overflow-hidden rounded-[14px] bg-black/[0.05] dark:bg-[#2C2C2E]">
                                 <img
                                   src={vf.thumbnail_link}
                                   alt=""
                                   loading="lazy"
                                   referrerPolicy="no-referrer"
-                                  className="h-full w-full object-cover"
+                                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                                 />
                               </div>
                             ) : (
-                              <div className="flex h-20 items-center justify-between rounded-xl bg-white/80 px-3.5 dark:bg-[#2C2C2E]/70">
+                              <div className="flex h-20 items-center justify-between rounded-[14px] bg-black/[0.03] px-3.5 dark:bg-white/[0.04]">
                                 <FileTypeIcon mime={vf.mime_type} name={vf.name} large />
                                 <button
                                   type="button"
                                   onClick={(e) => void handleToggleFileStar(vf, e)}
-                                  className={`rounded-lg p-1 ${
+                                  className={`rounded-full p-1 ${
                                     vf.is_starred
                                       ? "text-[#FF9F0A]"
                                       : "text-[#AEAEB2] opacity-0 group-hover:opacity-100 hover:text-[#FF9F0A]"
@@ -1355,7 +1430,7 @@ export function ExplorerView({
                             )}
 
                             <div>
-                              <div className="truncate font-semibold text-black dark:text-white" title={vf.name}>
+                              <div className="truncate font-semibold text-[#111113] dark:text-white" title={vf.name}>
                                 {vf.name}
                               </div>
                               <div className="mt-1 flex items-center justify-between tabular-nums text-[11px] font-medium text-[#6E6E73] dark:text-[#8E8E93]">
@@ -1371,7 +1446,7 @@ export function ExplorerView({
                                       e.stopPropagation();
                                       void onDownloadFile(vf);
                                     }}
-                                    className="rounded p-0.5 text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:text-[#0A84FF]"
+                                    className="rounded-full p-0.5 text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:text-[#0A84FF]"
                                     title="Download"
                                   >
                                     <Download className="h-3.5 w-3.5" />
@@ -1393,7 +1468,7 @@ export function ExplorerView({
         {/* VIEWPORT 2: APPLE FINDER VIRTUALIZED LIST VIEW */}
         {viewMode === "list" && (
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="grid grid-cols-12 items-center border-b border-black/[0.06] px-5 py-2.5 text-[11px] font-semibold tracking-[0.02em] text-[#6E6E73] dark:border-white/[0.08] dark:text-[#8E8E93]">
+            <div className="apple-finder-grid border-b border-black/[0.06] bg-black/[0.015] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#8E8E93] dark:border-white/[0.08] dark:bg-white/[0.015]">
               <button
                 type="button"
                 onClick={() => {
@@ -1403,12 +1478,12 @@ export function ExplorerView({
                     setSortDir("asc");
                   }
                 }}
-                className="col-span-5 flex items-center gap-1.5 text-left transition hover:text-black dark:hover:text-white"
+                className="flex items-center gap-1.5 pl-7 text-left transition hover:text-[#111113] dark:hover:text-white"
               >
                 <span>Name</span>
                 {sortBy === "name" && (sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
               </button>
-              <div className="col-span-3 hidden sm:block">Origin &amp; Sharing</div>
+              <div className="hidden md:block">Origin &amp; Sharing</div>
               <button
                 type="button"
                 onClick={() => {
@@ -1418,7 +1493,7 @@ export function ExplorerView({
                     setSortDir("desc");
                   }
                 }}
-                className="col-span-2 hidden items-center gap-1 text-left transition hover:text-black md:flex dark:hover:text-white"
+                className="hidden items-center gap-1 text-left transition hover:text-[#111113] md:flex dark:hover:text-white"
               >
                 <span>Modified</span>
                 {sortBy === "modified_at" && (sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
@@ -1432,25 +1507,28 @@ export function ExplorerView({
                     setSortDir("desc");
                   }
                 }}
-                className="col-span-1 flex items-center justify-end gap-1 transition hover:text-black dark:hover:text-white"
+                className="flex items-center justify-end gap-1 transition hover:text-[#111113] dark:hover:text-white"
               >
                 <span>Size</span>
                 {sortBy === "size_bytes" && (sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />)}
               </button>
-              <div className="col-span-1 text-right">Actions</div>
+              <div className="pr-1 text-right">Actions</div>
             </div>
 
             <div
               ref={listViewportRef}
               onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-              className="relative flex-1 overflow-y-auto px-2 py-1"
+              className="relative flex-1 overflow-y-auto px-2 py-1.5"
             >
               {combinedItems.length === 0 ? (
                 <EmptyFolderState currentPath={currentPath} onOpenUpload={() => fileInputRef.current?.click()} />
               ) : (
                 <div style={{ height: `${totalListHeight}px`, position: "relative" }}>
                   {visibleSlice.map((entry, idx) => {
-                    const rowTop = (startIdx + idx) * VIRTUAL_ROW_HEIGHT;
+                    const absIdx = startIdx + idx;
+                    const rowTop = absIdx * VIRTUAL_ROW_HEIGHT + 2;
+                    const rowHeight = VIRTUAL_ROW_HEIGHT - 4;
+                    const isLastRow = absIdx === combinedItems.length - 1;
                     if (entry.kind === "folder") {
                       const sf = entry.folder;
                       const isPhysical = sf.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(sf.google_account_id);
@@ -1464,10 +1542,17 @@ export function ExplorerView({
                         : isPhysical
                         ? sf.account_email || "Google Drive"
                         : "Pooled Workspace";
+                      const subline = sf.is_shared_with_me
+                        ? "Shared Google Drive Folder"
+                        : isPhysical
+                        ? "Physical Google Drive Folder"
+                        : sf.is_system_root
+                        ? "DriveBank System Space"
+                        : "Smart Pooled Folder";
                       return (
                         <div
                           key={`folder-${sf.id}`}
-                          style={{ top: `${rowTop}px`, height: `${VIRTUAL_ROW_HEIGHT}px` }}
+                          style={{ top: `${rowTop}px`, height: `${rowHeight}px` }}
                           onClick={() => {
                             setSelectedFolder(sf);
                             setPreviewFile(null);
@@ -1477,65 +1562,106 @@ export function ExplorerView({
                             e.preventDefault();
                             setContextMenu({ x: e.clientX, y: e.clientY, kind: "folder", folder: sf });
                           }}
-                          className={`group absolute inset-x-0 grid cursor-pointer grid-cols-12 items-center rounded-[14px] px-3 text-[13px] transition ${
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={async (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const draggedFileId = e.dataTransfer.getData("application/x-drivebank-file-id");
+                            if (draggedFileId) {
+                              try {
+                                await client.renameOrMoveFile(draggedFileId, { destination_folder_id: sf.id });
+                                await onRefresh();
+                                onBanner("success", `Moved file into '${sf.name}'.`);
+                              } catch (err) {
+                                onBanner("error", err instanceof Error ? err.message : "Move failed");
+                              }
+                            } else if (e.dataTransfer.files?.length) {
+                              void onUploadBrowserFiles(e.dataTransfer.files, sf.virtual_path, sf.id);
+                            }
+                          }}
+                          className={`group apple-finder-grid absolute inset-x-0 cursor-pointer rounded-[16px] px-3 text-[13px] transition-all duration-150 ${
                             isSel
-                              ? "bg-[#0A84FF]/12 dark:bg-[#0A84FF]/20"
+                              ? "bg-[#0A84FF]/[0.11] ring-1 ring-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.19]"
                               : "hover:bg-black/[0.035] dark:hover:bg-white/[0.05]"
                           }`}
                         >
-                          <div className="pointer-events-none absolute bottom-0 left-[62px] right-3 h-px bg-black/[0.05] dark:bg-white/[0.06]" />
-                          <div className="col-span-5 flex min-w-0 items-center gap-3">
-                            <span className="inline-block h-4 w-4 shrink-0" aria-hidden="true" />
-                            <IconTile
-                              tone={sf.is_shared_with_me ? "green" : isPhysical ? "blue" : "neutral"}
+                          {!isLastRow && !isSel && (
+                            <div className="pointer-events-none absolute -bottom-[2px] left-[84px] right-4 h-px bg-black/[0.045] transition-opacity group-hover:opacity-0 dark:bg-white/[0.055]" />
+                          )}
+
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full transition ${
+                                  isSel
+                                    ? "bg-[#0A84FF]"
+                                    : "bg-black/15 opacity-0 group-hover:opacity-100 dark:bg-white/25"
+                                }`}
+                              />
+                            </span>
+                            <AppleFolderEmblem
                               size="md"
-                            >
-                              {sf.is_shared_with_me ? (
-                                <Share2 className="h-4 w-4" />
-                              ) : isPhysical ? (
-                                <Cloud className="h-4 w-4" />
-                              ) : (
-                                <Folder className="h-4 w-4" />
-                              )}
-                            </IconTile>
-                            <div className="flex min-w-0 flex-1 items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigateToPath(sf.virtual_path);
-                                }}
-                                className="truncate text-left font-semibold text-black hover:text-[#0A84FF] dark:text-white dark:hover:text-[#389CFF]"
-                                title={sf.name}
-                              >
-                                {sf.name}
-                              </button>
-                              {sf.is_shared_with_me && (
-                                <span className="shrink-0 rounded-full bg-[#30D158]/14 px-2 py-0.5 text-[10px] font-semibold text-[#1E9E43] dark:text-[#30D158]">
-                                  Shared
-                                </span>
-                              )}
-                              {(sf.authorized_connectors_count ?? 0) > 0 && (
-                                <span className="shrink-0 rounded-full bg-[#BF5AF2]/14 px-2 py-0.5 text-[10px] font-semibold text-[#BF5AF2]">
-                                  Muse · {sf.authorized_connectors_count}
-                                </span>
-                              )}
+                              selected={isSel}
+                              variant={
+                                sf.is_shared_with_me
+                                  ? "shared"
+                                  : isPhysical
+                                  ? "physical"
+                                  : sf.is_starred
+                                  ? "starred"
+                                  : sf.is_system_root
+                                  ? "system"
+                                  : "pooled"
+                              }
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex min-w-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigateToPath(sf.virtual_path);
+                                  }}
+                                  className="truncate text-left text-[13.5px] font-semibold tracking-[-0.01em] text-[#111113] transition-colors hover:text-[#0A84FF] dark:text-white dark:hover:text-[#409CFF]"
+                                  title={sf.name}
+                                >
+                                  {sf.name}
+                                </button>
+                                {(sf.is_shared_with_me || sf.is_shared) && (
+                                  <span className="shrink-0 rounded-full bg-[#30D158]/14 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
+                                    Shared
+                                  </span>
+                                )}
+                                {(sf.authorized_connectors_count ?? 0) > 0 && (
+                                  <span className="shrink-0 rounded-full bg-[#BF5AF2]/14 px-2 py-0.5 text-[10px] font-semibold text-[#BF5AF2]">
+                                    Muse · {sf.authorized_connectors_count}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-0.5 truncate text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+                                {subline}
+                              </div>
                             </div>
                           </div>
 
-                          <div className="col-span-3 hidden truncate pr-2 text-[12px] text-[#6E6E73] sm:block dark:text-[#8E8E93]">
-                            {originText}
+                          <div className="hidden min-w-0 items-center gap-1.5 pr-2 text-[12px] text-[#6E6E73] md:flex dark:text-[#8E8E93]">
+                            {isPhysical ? (
+                              <Cloud className="h-3.5 w-3.5 shrink-0 text-[#32ADE6]" />
+                            ) : (
+                              <Layers className="h-3.5 w-3.5 shrink-0 text-[#0A84FF]" />
+                            )}
+                            <span className="truncate">{originText}</span>
                           </div>
 
-                          <div className="col-span-2 hidden tabular-nums text-[12px] text-[#6E6E73] md:block dark:text-[#8E8E93]">
+                          <div className="hidden tabular-nums text-[12px] text-[#6E6E73] md:block dark:text-[#8E8E93]">
                             {formatRelativeDate(sf.updated_at)}
                           </div>
 
-                          <div className="col-span-1 text-right tabular-nums text-[12px] text-[#AEAEB2] dark:text-[#636366]">
-                            —
+                          <div className="text-right tabular-nums text-[11.5px] font-medium text-[#9A9AA0] dark:text-[#636366]">
+                            Folder
                           </div>
 
-                          <div className="col-span-1 flex items-center justify-end gap-0.5">
+                          <div className="flex items-center justify-end gap-1">
                             {!sf.is_system_root && (
                               <button
                                 type="button"
@@ -1544,7 +1670,7 @@ export function ExplorerView({
                                   setGrantDialogFolder(sf);
                                 }}
                                 title="Grant agent access"
-                                className="rounded-full p-1.5 text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#0A84FF] dark:hover:bg-white/[0.1]"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#0A84FF] dark:hover:bg-white/[0.1]"
                               >
                                 <FolderLock className="h-3.5 w-3.5" />
                               </button>
@@ -1552,14 +1678,37 @@ export function ExplorerView({
                             <button
                               type="button"
                               onClick={(e) => void handleToggleFolderStar(sf, e)}
-                              className={`rounded-full p-1.5 transition ${
+                              className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
                                 sf.is_starred
                                   ? "text-[#FF9F0A]"
-                                  : "text-[#8E8E93] opacity-0 group-hover:opacity-100 hover:text-[#FF9F0A]"
+                                  : "text-[#8E8E93] opacity-0 group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#FF9F0A] dark:hover:bg-white/[0.1]"
                               }`}
                               title="Star folder"
                             >
                               <Star className="h-3.5 w-3.5" fill={sf.is_starred ? "currentColor" : "none"} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                setContextMenu({ x: rect.left - 180, y: rect.bottom + 4, kind: "folder", folder: sf });
+                              }}
+                              title="Folder options"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#111113] dark:hover:bg-white/[0.1] dark:hover:text-white"
+                            >
+                              <MoreHorizontal className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateToPath(sf.virtual_path);
+                              }}
+                              title="Open folder"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#AEAEB2] transition group-hover:translate-x-0.5 group-hover:text-[#0A84FF] dark:text-[#636366]"
+                            >
+                              <ChevronRight className="h-4 w-4" />
                             </button>
                           </div>
                         </div>
@@ -1581,7 +1730,7 @@ export function ExplorerView({
                     return (
                       <div
                         key={`file-${vf.id}`}
-                        style={{ top: `${rowTop}px`, height: `${VIRTUAL_ROW_HEIGHT}px` }}
+                        style={{ top: `${rowTop}px`, height: `${rowHeight}px` }}
                         onDoubleClick={() => {
                           if (editable) void handleOpenEditor(vf);
                           else void onDownloadFile(vf);
@@ -1590,25 +1739,26 @@ export function ExplorerView({
                           e.preventDefault();
                           setContextMenu({ x: e.clientX, y: e.clientY, kind: "file", file: vf });
                         }}
-                        className={`group absolute inset-x-0 grid grid-cols-12 items-center rounded-[14px] px-3 text-[13px] transition ${
+                        className={`group apple-finder-grid absolute inset-x-0 cursor-pointer rounded-[16px] px-3 text-[13px] transition-all duration-150 ${
                           isSelected
-                            ? "bg-[#0A84FF]/12 dark:bg-[#0A84FF]/20"
+                            ? "bg-[#0A84FF]/[0.11] ring-1 ring-[#0A84FF]/35 dark:bg-[#0A84FF]/[0.19]"
                             : "hover:bg-black/[0.035] dark:hover:bg-white/[0.05]"
                         }`}
                       >
-                        <div className="pointer-events-none absolute bottom-0 left-[62px] right-3 h-px bg-black/[0.05] dark:bg-white/[0.06]" />
-                        <div className="col-span-5 flex min-w-0 items-center gap-3">
-                          <input
-                            type="checkbox"
-                            aria-label={`Select ${vf.name}`}
+                        {!isLastRow && !isSelected && (
+                          <div className="pointer-events-none absolute -bottom-[2px] left-[84px] right-4 h-px bg-black/[0.045] transition-opacity group-hover:opacity-0 dark:bg-white/[0.055]" />
+                        )}
+
+                        <div className="flex min-w-0 items-center gap-3">
+                          <GlassCheckbox
                             checked={isSelected}
-                            onChange={(e) => {
+                            ariaLabel={`Select ${vf.name}`}
+                            onChange={(checked) => {
                               const next = new Set(selectedFileIds);
-                              if (e.target.checked) next.add(vf.id);
+                              if (checked) next.add(vf.id);
                               else next.delete(vf.id);
                               setSelectedFileIds(next);
                             }}
-                            className="h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-black/20 bg-white/80 transition checked:border-[#0A84FF] checked:bg-[#0A84FF] dark:border-white/25 dark:bg-white/[0.06] dark:checked:border-[#0A84FF] dark:checked:bg-[#0A84FF]"
                           />
                           <button
                             type="button"
@@ -1616,38 +1766,50 @@ export function ExplorerView({
                             className="flex min-w-0 flex-1 items-center gap-3 text-left"
                           >
                             <FileTypeIconTile mime={vf.mime_type} name={vf.name} />
-                            <span className="truncate font-semibold text-black dark:text-white" title={vf.name}>
-                              {vf.name}
-                            </span>
-                            {vf.is_shared_with_me && (
-                              <span className="shrink-0 rounded-full bg-[#30D158]/14 px-2 py-0.5 text-[10px] font-semibold text-[#1E9E43] dark:text-[#30D158]">
-                                Shared
-                              </span>
-                            )}
-                            {vf.sha256_checksum && (
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#30D158]" aria-label="SHA-256 Verified" />
-                            )}
-                            {liveXfer && (
-                              <span className="shrink-0 rounded-full bg-[#0A84FF] px-2 py-0.5 tabular-nums text-[10px] font-semibold text-white">
-                                {liveXfer.pct}%{liveXfer.speedBps > 0 ? ` • ${formatSpeed(liveXfer.speedBps)}` : ""}
-                              </span>
-                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                <span
+                                  className="truncate text-[13.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-white"
+                                  title={vf.name}
+                                >
+                                  {vf.name}
+                                </span>
+                                {vf.is_shared_with_me && (
+                                  <span className="shrink-0 rounded-full bg-[#30D158]/14 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
+                                    Shared
+                                  </span>
+                                )}
+                                {vf.sha256_checksum && (
+                                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#30D158]" aria-label="SHA-256 Verified" />
+                                )}
+                                {liveXfer && (
+                                  <span className="shrink-0 rounded-full bg-[#0A84FF] px-2 py-0.5 tabular-nums text-[10px] font-semibold text-white">
+                                    {liveXfer.pct}%{liveXfer.speedBps > 0 ? ` • ${formatSpeed(liveXfer.speedBps)}` : ""}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+                                <span className="tabular-nums">v{vf.version_number}</span>
+                                <span>•</span>
+                                <span className="truncate">{vf.mime_type || "Binary File"}</span>
+                              </div>
+                            </div>
                           </button>
                         </div>
 
-                        <div className="col-span-3 hidden truncate pr-2 text-[12px] text-[#6E6E73] sm:block dark:text-[#8E8E93]">
+                        <div className="hidden truncate pr-2 text-[12px] text-[#6E6E73] md:block dark:text-[#8E8E93]">
                           {fileOrigin}
                         </div>
 
-                        <div className="col-span-2 hidden tabular-nums text-[12px] text-[#6E6E73] md:block dark:text-[#8E8E93]">
+                        <div className="hidden tabular-nums text-[12px] text-[#6E6E73] md:block dark:text-[#8E8E93]">
                           {formatRelativeDate(vf.modified_at)}
                         </div>
 
-                        <div className="col-span-1 text-right tabular-nums text-[12px] font-medium text-[#6E6E73] dark:text-[#AEAEB2]">
+                        <div className="text-right tabular-nums text-[12px] font-semibold text-[#545458] dark:text-[#AEAEB2]">
                           {formatBytes(vf.size_bytes)}
                         </div>
 
-                        <div className="col-span-1 flex items-center justify-end gap-0.5">
+                        <div className="flex items-center justify-end gap-1">
                           {editable && (
                             <button
                               type="button"
@@ -1656,7 +1818,7 @@ export function ExplorerView({
                                 void handleOpenEditor(vf);
                               }}
                               title="Edit text/code file"
-                              className="rounded-full p-1.5 text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#0A84FF] dark:hover:bg-white/[0.1]"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#0A84FF] dark:hover:bg-white/[0.1]"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -1664,32 +1826,38 @@ export function ExplorerView({
                           <button
                             type="button"
                             onClick={(e) => void handleToggleFileStar(vf, e)}
-                            className={`rounded-full p-1.5 transition ${
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition ${
                               vf.is_starred
                                 ? "text-[#FF9F0A]"
-                                : "text-[#8E8E93] opacity-0 group-hover:opacity-100 hover:text-[#FF9F0A]"
+                                : "text-[#8E8E93] opacity-0 group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#FF9F0A] dark:hover:bg-white/[0.1]"
                             }`}
+                            title="Star file"
                           >
                             <Star className="h-3.5 w-3.5" fill={vf.is_starred ? "currentColor" : "none"} />
                           </button>
                           <button
                             type="button"
-                            onClick={() => void onDownloadFile(vf)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void onDownloadFile(vf);
+                            }}
                             title="Download file"
-                            className="rounded-full p-1.5 text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#0A84FF] dark:hover:bg-white/[0.1]"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#0A84FF] dark:hover:bg-white/[0.1]"
                           >
                             <Download className="h-3.5 w-3.5" />
                           </button>
-                          {vf.write_authorized && (
-                            <button
-                              type="button"
-                              onClick={() => void handleTrashFiles([vf.id])}
-                              title="Move to Recycle Bin"
-                              className="rounded-full p-1.5 text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-[#FF453A]/12 hover:text-[#FF453A]"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setContextMenu({ x: rect.left - 180, y: rect.bottom + 4, kind: "file", file: vf });
+                            }}
+                            title="More actions"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E93] opacity-0 transition group-hover:opacity-100 hover:bg-black/[0.06] hover:text-[#111113] dark:hover:bg-white/[0.1] dark:hover:text-white"
+                          >
+                            <MoreHorizontal className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                       </div>
                     );
@@ -1702,14 +1870,15 @@ export function ExplorerView({
 
         {/* VIEWPORT 3: MILLER COLUMNS VIEW */}
         {viewMode === "columns" && (
-          <div className="flex flex-1 divide-x divide-slate-200/80 overflow-x-auto dark:divide-slate-800">
+          <div className="flex flex-1 divide-x divide-black/[0.06] overflow-x-auto dark:divide-white/[0.08]">
             {columnLevels.map((col) => (
-              <div key={col.parentPath} className="w-56 shrink-0 overflow-y-auto p-2.5">
-                <div className="mb-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div key={col.parentPath} className="w-60 shrink-0 space-y-0.5 overflow-y-auto p-2.5">
+                <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
                   {col.parentPath.split("/").pop() || "Root"}
                 </div>
                 {col.folders.map((sub) => {
                   const active = sub.virtual_path === col.selectedChildPath || sub.virtual_path === currentPath;
+                  const isPhys = sub.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(sub.google_account_id);
                   return (
                     <button
                       key={sub.id}
@@ -1719,24 +1888,28 @@ export function ExplorerView({
                         e.preventDefault();
                         setContextMenu({ x: e.clientX, y: e.clientY, kind: "folder", folder: sub });
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs ${
+                      className={`flex w-full items-center justify-between rounded-[12px] px-2.5 py-2 text-left text-xs transition ${
                         active
-                          ? "bg-glacier-500 font-semibold text-white"
-                          : "text-ink hover:bg-crystal dark:text-slate-200 dark:hover:bg-night-800"
+                          ? "bg-[#0A84FF] font-semibold text-white shadow-sm"
+                          : "font-medium text-[#111113] hover:bg-black/[0.045] dark:text-white dark:hover:bg-white/[0.07]"
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2 truncate">
-                        <Folder className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-glacier-500"}`} />
+                        <AppleFolderEmblem
+                          size="sm"
+                          variant={sub.is_shared_with_me ? "shared" : isPhys ? "physical" : "pooled"}
+                          className="!h-4 !w-[18px]"
+                        />
                         <span className="truncate">{sub.name}</span>
                       </span>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      <ChevronRight className={`h-3.5 w-3.5 shrink-0 ${active ? "text-white" : "text-[#8E8E93]"}`} />
                     </button>
                   );
                 })}
               </div>
             ))}
-            <div className="min-w-[260px] flex-1 overflow-y-auto p-2.5">
-              <div className="mb-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="min-w-[260px] flex-1 space-y-0.5 overflow-y-auto p-2.5">
+              <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
                 Files ({displayedFiles.length})
               </div>
               {displayedFiles.map((vf) => (
@@ -1748,17 +1921,17 @@ export function ExplorerView({
                     e.preventDefault();
                     setContextMenu({ x: e.clientX, y: e.clientY, kind: "file", file: vf });
                   }}
-                  className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs ${
+                  className={`flex w-full items-center justify-between rounded-[12px] px-2.5 py-2 text-left text-xs transition ${
                     previewFile?.file.id === vf.id
-                      ? "bg-glacier-500/15 font-bold text-glacier-600 dark:text-glacier-300"
-                      : "hover:bg-crystal dark:hover:bg-night-800"
+                      ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]"
+                      : "font-medium text-[#111113] hover:bg-black/[0.045] dark:text-white dark:hover:bg-white/[0.07]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2 truncate">
                     <FileTypeIcon mime={vf.mime_type} name={vf.name} />
                     <span className="truncate">{vf.name}</span>
                   </span>
-                  <span className="ml-2 shrink-0 tabular-nums text-[11px] text-slate-400">
+                  <span className="ml-2 shrink-0 tabular-nums text-[11px] text-[#8E8E93]">
                     {formatBytes(vf.size_bytes)}
                   </span>
                 </button>
@@ -1768,22 +1941,22 @@ export function ExplorerView({
         )}
       </div>
 
-      {/* Right Resize Handle + Details Panel (Section 12) */}
+      {/* Right Resize Handle + Apple Liquid Glass Inspector */}
       {detailsOpen && (previewFile || activeDetailsFolder) && (
         <>
           <div
             onMouseDown={startResizeRight}
-            className="hidden w-1.5 cursor-col-resize rounded-full transition hover:bg-glacier-500/35 xl:block"
+            className="hidden w-1.5 cursor-col-resize rounded-full transition hover:bg-[#0A84FF]/35 xl:block"
             title="Drag to resize details panel"
           />
 
           <div
             style={{ width: `${rightWidth}px` }}
-            className="db-glass-card hidden shrink-0 flex-col overflow-y-auto rounded-3xl p-5 text-xs xl:flex"
+            className="db-glass-card hidden shrink-0 flex-col overflow-y-auto rounded-[26px] p-5 text-xs xl:flex"
           >
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-sm font-bold text-ink dark:text-white">
-                {previewFile ? "File Details" : "Folder Details"}
+              <span className="font-display text-sm font-bold text-[#111113] dark:text-white">
+                {previewFile ? "File Inspector" : "Folder Inspector"}
               </span>
               <button
                 type="button"
@@ -1792,7 +1965,7 @@ export function ExplorerView({
                   setSelectedFolder(null);
                   setDetailsOpen(false);
                 }}
-                className="rounded-lg p-1 text-slate-400 hover:bg-crystal hover:text-ink dark:hover:bg-night-700"
+                className="rounded-full p-1 text-[#8E8E93] transition hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/[0.1] dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1801,7 +1974,7 @@ export function ExplorerView({
             {previewFile ? (
               <>
                 {previewFile.file.thumbnail_link && (
-                  <div className="mb-4 overflow-hidden rounded-2xl border border-slate-200/75 bg-crystal dark:border-slate-800 dark:bg-night-900">
+                  <div className="mb-4 overflow-hidden rounded-[18px] border border-black/[0.06] bg-black/[0.03] dark:border-white/[0.08] dark:bg-white/[0.04]">
                     <img
                       src={previewFile.file.thumbnail_link}
                       alt=""
@@ -1811,12 +1984,12 @@ export function ExplorerView({
                   </div>
                 )}
 
-                <div className="space-y-3 border-b border-slate-200/75 pb-4 dark:border-slate-800">
+                <div className="space-y-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
                   <div className="flex items-center gap-3">
-                    <FileTypeIcon mime={previewFile.file.mime_type} name={previewFile.file.name} large />
+                    <FileTypeIconTile mime={previewFile.file.mime_type} name={previewFile.file.name} />
                     <div className="min-w-0">
-                      <div className="break-all font-bold text-ink dark:text-white">{previewFile.file.name}</div>
-                      <div className="tabular-nums text-[11px] text-slate-500">
+                      <div className="break-all font-bold text-[#111113] dark:text-white">{previewFile.file.name}</div>
+                      <div className="tabular-nums text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                         {formatBytes(previewFile.file.size_bytes)} • v{previewFile.file.version_number}
                       </div>
                     </div>
@@ -1856,24 +2029,24 @@ export function ExplorerView({
 
                 <div className="mt-4 space-y-2.5 text-[11px]">
                   <div>
-                    <div className="text-slate-400">Location</div>
-                    <div className="break-all font-mono text-ink dark:text-slate-200">{previewFile.file.virtual_path}</div>
+                    <div className="text-[#8E8E93]">Location</div>
+                    <div className="break-all font-mono text-[#111113] dark:text-[#D1D1D6]">{previewFile.file.virtual_path}</div>
                   </div>
                   <div>
-                    <div className="text-slate-400">Storage Account</div>
-                    <div className="font-semibold text-ink dark:text-slate-200">
+                    <div className="text-[#8E8E93]">Storage Account</div>
+                    <div className="font-semibold text-[#111113] dark:text-white">
                       {previewFile.file.account_email || "DriveBank Pooled Storage"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-400">Write Access</div>
-                    <div className="text-ink dark:text-slate-200">
+                    <div className="text-[#8E8E93]">Write Access</div>
+                    <div className="text-[#111113] dark:text-[#D1D1D6]">
                       {previewFile.file.write_authorized ? "Read & Write" : "Read-Only (Pre-existing Drive item)"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-400">SHA-256 Verification</div>
-                    <div className="mt-0.5 break-all rounded-xl bg-crystal p-2 font-mono text-[10px] text-slate-600 dark:bg-night-900 dark:text-slate-300">
+                    <div className="text-[#8E8E93]">SHA-256 Verification</div>
+                    <div className="mt-1 break-all rounded-[12px] border border-black/[0.06] bg-black/[0.03] p-2 font-mono text-[10px] text-[#545458] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-[#AEAEB2]">
                       {previewFile.file.sha256_checksum || "Provider-managed"}
                     </div>
                   </div>
@@ -1881,8 +2054,8 @@ export function ExplorerView({
 
                 {previewFile.text !== undefined && (
                   <div className="mt-4">
-                    <div className="mb-1.5 text-[11px] font-semibold text-slate-400">Text Preview</div>
-                    <pre className="max-h-56 overflow-auto rounded-2xl border border-slate-200/75 bg-crystal p-3 font-mono text-[11px] text-ink dark:border-slate-800 dark:bg-night-900 dark:text-slate-200">
+                    <div className="mb-1.5 text-[11px] font-semibold text-[#8E8E93]">Text Preview</div>
+                    <pre className="max-h-56 overflow-auto rounded-[16px] border border-black/[0.06] bg-black/[0.03] p-3 font-mono text-[11px] text-[#111113] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-[#D1D1D6]">
                       {previewFile.text}
                     </pre>
                   </div>
@@ -1890,17 +2063,22 @@ export function ExplorerView({
               </>
             ) : activeDetailsFolder ? (
               <div className="space-y-4">
-                <div className="flex items-start gap-3 border-b border-slate-200/75 pb-4 dark:border-slate-800">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-glacier-500/12 text-glacier-500">
-                    {activeDetailsFolder.destination_type === "PHYSICAL_PROVIDER_FOLDER" || activeDetailsFolder.google_account_id ? (
-                      <Cloud className="h-5 w-5" />
-                    ) : (
-                      <Folder className="h-5 w-5" />
-                    )}
-                  </div>
+                <div className="flex items-start gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
+                  <AppleFolderEmblem
+                    size="md"
+                    variant={
+                      activeDetailsFolder.is_shared_with_me
+                        ? "shared"
+                        : activeDetailsFolder.destination_type === "PHYSICAL_PROVIDER_FOLDER" || activeDetailsFolder.google_account_id
+                        ? "physical"
+                        : activeDetailsFolder.is_system_root
+                        ? "system"
+                        : "pooled"
+                    }
+                  />
                   <div className="min-w-0">
-                    <div className="break-all font-bold text-ink dark:text-white">{activeDetailsFolder.name}</div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">
+                    <div className="break-all font-bold text-[#111113] dark:text-white">{activeDetailsFolder.name}</div>
+                    <div className="mt-0.5 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                       {activeDetailsFolder.destination_type === "PHYSICAL_PROVIDER_FOLDER" || activeDetailsFolder.google_account_id
                         ? "Physical Google Drive Folder"
                         : "Virtual Pooled Folder"}
@@ -1910,36 +2088,37 @@ export function ExplorerView({
 
                 <div className="space-y-2.5 text-[11px]">
                   <div>
-                    <div className="text-slate-400">Virtual Path</div>
-                    <div className="break-all font-mono text-ink dark:text-slate-200">
+                    <div className="text-[#8E8E93]">Virtual Path</div>
+                    <div className="break-all font-mono text-[#111113] dark:text-[#D1D1D6]">
                       {activeDetailsFolder.virtual_path}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-400">Routing Mode</div>
-                    <div className="font-semibold text-ink dark:text-slate-200">
+                    <div className="text-[#8E8E93]">Routing Mode</div>
+                    <div className="font-semibold text-[#111113] dark:text-white">
                       {activeDetailsFolder.destination_type === "PHYSICAL_PROVIDER_FOLDER" || activeDetailsFolder.google_account_id
                         ? `Direct Provider Folder (${activeDetailsFolder.account_email || "Connected Drive"})`
                         : "Smart Multi-Account Storage Pool"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-slate-400">Authorized Agents</div>
-                    <div className="font-semibold text-ink dark:text-slate-200">
+                    <div className="text-[#8E8E93]">Authorized Agents</div>
+                    <div className="font-semibold text-[#111113] dark:text-white">
                       {activeDetailsFolder.authorized_connectors_count ?? 0} explicit connector grant(s)
                     </div>
                   </div>
                 </div>
 
                 {!activeDetailsFolder.is_system_root && (
-                  <button
+                  <CapsuleButton
                     type="button"
+                    variant="primary"
                     onClick={() => setGrantDialogFolder(activeDetailsFolder)}
-                    className="db-btn-primary w-full py-2.5"
+                    className="w-full py-2.5"
                   >
                     <FolderLock className="h-4 w-4" />
                     Grant Agent Access
-                  </button>
+                  </CapsuleButton>
                 )}
               </div>
             ) : null}
@@ -1947,215 +2126,221 @@ export function ExplorerView({
         </>
       )}
 
-      {/* FULL CONTEXT MENU FOR FILES & FOLDERS (Sections 09 & 12) */}
-      {contextMenu && (
-        <div
-          style={{
-            top: `${Math.min(contextMenu.y, typeof window !== "undefined" ? window.innerHeight - 310 : contextMenu.y)}px`,
-            left: `${Math.min(contextMenu.x, typeof window !== "undefined" ? window.innerWidth - 235 : contextMenu.x)}px`,
-          }}
-          onClick={(e) => e.stopPropagation()}
-          className="db-glass-panel fixed z-50 w-56 rounded-2xl p-1.5 text-xs shadow-island dark:shadow-island-dark"
-        >
-          {contextMenu.kind === "folder" ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  const p = contextMenu.folder.virtual_path;
-                  setContextMenu(null);
-                  navigateToPath(p);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold hover:bg-glacier-500 hover:text-white"
-              >
-                <Folder className="h-3.5 w-3.5" /> Open Folder
-              </button>
-              {!contextMenu.folder.is_system_root && (
+      {/* FULL CONTEXT MENU FOR FILES & FOLDERS (Apple Liquid Glass) */}
+      <AnimatePresence>
+        {contextMenu && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -2 }}
+            transition={AppleSprings.menuOpen}
+            style={{
+              top: `${Math.min(contextMenu.y, typeof window !== "undefined" ? window.innerHeight - 320 : contextMenu.y)}px`,
+              left: `${Math.min(contextMenu.x, typeof window !== "undefined" ? window.innerWidth - 240 : contextMenu.x)}px`,
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="db-glass-panel fixed z-50 w-56 rounded-[20px] p-1.5 text-xs"
+          >
+            {contextMenu.kind === "folder" ? (
+              <>
                 <button
                   type="button"
                   onClick={() => {
-                    const f = contextMenu.folder;
+                    const p = contextMenu.folder.virtual_path;
                     setContextMenu(null);
-                    setGrantDialogFolder(f);
+                    navigateToPath(p);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-glacier-600 hover:bg-glacier-500 hover:text-white dark:text-glacier-300"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
                 >
-                  <FolderLock className="h-3.5 w-3.5" /> Grant agent access
+                  <Folder className="h-3.5 w-3.5" /> Open Folder
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  const f = contextMenu.folder;
-                  setContextMenu(null);
-                  void handleToggleFolderStar(f);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white"
-              >
-                <Star className="h-3.5 w-3.5" /> {contextMenu.folder.is_starred ? "Remove Star" : "Add to Starred"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  void navigator.clipboard.writeText(contextMenu.folder.virtual_path);
-                  setContextMenu(null);
-                  onBanner("info", "Copied folder path to clipboard.");
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white"
-              >
-                <Copy className="h-3.5 w-3.5" /> Copy Virtual Path
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedFolder(contextMenu.folder);
-                  setPreviewFile(null);
-                  setDetailsOpen(true);
-                  setContextMenu(null);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white"
-              >
-                <Eye className="h-3.5 w-3.5" /> View Details
-              </button>
-              {!contextMenu.folder.is_system_root && (
-                <>
-                  <div className="my-1 border-t border-slate-200/70 dark:border-slate-700/70" />
+                {!contextMenu.folder.is_system_root && (
                   <button
                     type="button"
                     onClick={() => {
                       const f = contextMenu.folder;
                       setContextMenu(null);
-                      void handleDeleteFolder(f);
+                      setGrantDialogFolder(f);
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-red-600 hover:bg-red-500 hover:text-white dark:text-red-400"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[#0A84FF] transition hover:bg-[#0A84FF] hover:text-white"
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> Delete / Move to Trash
+                    <FolderLock className="h-3.5 w-3.5" /> Grant agent access
                   </button>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setDetailsOpen(true);
-                  void handleInspectFile(contextMenu.file);
-                  setContextMenu(null);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold hover:bg-[#0A84FF] hover:text-white"
-              >
-                <Eye className="h-3.5 w-3.5" /> Preview &amp; Details
-              </button>
-              {isEditableTextFile(contextMenu.file) && (
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const f = contextMenu.folder;
+                    setContextMenu(null);
+                    void handleToggleFolderStar(f);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                >
+                  <Star className="h-3.5 w-3.5" /> {contextMenu.folder.is_starred ? "Remove Star" : "Add to Starred"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(contextMenu.folder.virtual_path);
+                    setContextMenu(null);
+                    onBanner("info", "Copied folder path to clipboard.");
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy Virtual Path
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFolder(contextMenu.folder);
+                    setPreviewFile(null);
+                    setDetailsOpen(true);
+                    setContextMenu(null);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                >
+                  <Eye className="h-3.5 w-3.5" /> View Details
+                </button>
+                {!contextMenu.folder.is_system_root && (
+                  <>
+                    <div className="my-1 border-t border-black/[0.08] dark:border-white/[0.1]" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const f = contextMenu.folder;
+                        setContextMenu(null);
+                        void handleDeleteFolder(f);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#FF453A] transition hover:bg-[#FF453A] hover:text-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete / Move to Trash
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDetailsOpen(true);
+                    void handleInspectFile(contextMenu.file);
+                    setContextMenu(null);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                >
+                  <Eye className="h-3.5 w-3.5" /> Preview &amp; Details
+                </button>
+                {isEditableTextFile(contextMenu.file) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const vf = contextMenu.file;
+                      setContextMenu(null);
+                      void handleOpenEditor(vf);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[#0A84FF] transition hover:bg-[#0A84FF] hover:text-white"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit File Content
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    void onDownloadFile(contextMenu.file);
+                    setContextMenu(null);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     const vf = contextMenu.file;
                     setContextMenu(null);
-                    void handleOpenEditor(vf);
+                    void handleToggleFileStar(vf);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[#0A84FF] hover:bg-[#0A84FF] hover:text-white"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
                 >
-                  <Pencil className="h-3.5 w-3.5" /> Edit File Content
+                  <Star className="h-3.5 w-3.5" /> {contextMenu.file.is_starred ? "Remove Star" : "Add to Starred"}
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  void onDownloadFile(contextMenu.file);
-                  setContextMenu(null);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white"
-              >
-                <Download className="h-3.5 w-3.5" /> Download
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const vf = contextMenu.file;
-                  setContextMenu(null);
-                  void handleToggleFileStar(vf);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white"
-              >
-                <Star className="h-3.5 w-3.5" /> {contextMenu.file.is_starred ? "Remove Star" : "Add to Starred"}
-              </button>
-              <button
-                type="button"
-                disabled={!contextMenu.file.write_authorized}
-                onClick={() => {
-                  setRenameTarget({ file: contextMenu.file, value: contextMenu.file.name });
-                  setContextMenu(null);
-                }}
-                title={!contextMenu.file.write_authorized ? "Read-only pre-existing Google Drive file" : undefined}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white disabled:opacity-45"
-              >
-                <Edit3 className="h-3.5 w-3.5" /> Rename (F2)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setClipboardItem({ mode: "copy", file: contextMenu.file });
-                  setContextMenu(null);
-                  onBanner("info", `Copied '${contextMenu.file.name}' (Ctrl+V to paste).`);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white"
-              >
-                <Copy className="h-3.5 w-3.5" /> Copy (Ctrl+C)
-              </button>
-              <button
-                type="button"
-                disabled={!contextMenu.file.write_authorized}
-                onClick={() => {
-                  setClipboardItem({ mode: "cut", file: contextMenu.file });
-                  setContextMenu(null);
-                  onBanner("info", `Cut '${contextMenu.file.name}' (Ctrl+V to move).`);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white disabled:opacity-45"
-              >
-                <Scissors className="h-3.5 w-3.5" /> Cut (Ctrl+X)
-              </button>
-              <button
-                type="button"
-                disabled={!contextMenu.file.write_authorized}
-                onClick={() => {
-                  setMoveTarget({ file: contextMenu.file, destPath: currentPath });
-                  setContextMenu(null);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium hover:bg-glacier-500 hover:text-white disabled:opacity-45"
-              >
-                <FolderInput className="h-3.5 w-3.5" /> Move to Folder…
-              </button>
-              <div className="my-1 border-t border-black/[0.08] dark:border-white/[0.1]" />
-              <button
-                type="button"
-                disabled={!contextMenu.file.write_authorized}
-                onClick={() => {
-                  const fid = contextMenu.file.id;
-                  setContextMenu(null);
-                  void handleTrashFiles([fid]);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#FF453A] hover:bg-[#FF453A] hover:text-white disabled:opacity-40"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Move to Trash (Del)
-              </button>
-              <button
-                type="button"
-                disabled={!contextMenu.file.write_authorized}
-                onClick={() => {
-                  const vf = contextMenu.file;
-                  setContextMenu(null);
-                  setPermanentDeleteTarget(vf);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#FF453A] hover:bg-[#FF453A] hover:text-white disabled:opacity-40"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Delete Permanently…
-              </button>
-            </>
-          )}
-        </div>
-      )}
+                <button
+                  type="button"
+                  disabled={!contextMenu.file.write_authorized}
+                  onClick={() => {
+                    setRenameTarget({ file: contextMenu.file, value: contextMenu.file.name });
+                    setContextMenu(null);
+                  }}
+                  title={!contextMenu.file.write_authorized ? "Read-only pre-existing Google Drive file" : undefined}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white disabled:opacity-45 dark:text-white"
+                >
+                  <Edit3 className="h-3.5 w-3.5" /> Rename (F2)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setClipboardItem({ mode: "copy", file: contextMenu.file });
+                    setContextMenu(null);
+                    onBanner("info", `Copied '${contextMenu.file.name}' (Ctrl+V to paste).`);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white dark:text-white"
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy (Ctrl+C)
+                </button>
+                <button
+                  type="button"
+                  disabled={!contextMenu.file.write_authorized}
+                  onClick={() => {
+                    setClipboardItem({ mode: "cut", file: contextMenu.file });
+                    setContextMenu(null);
+                    onBanner("info", `Cut '${contextMenu.file.name}' (Ctrl+V to move).`);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white disabled:opacity-45 dark:text-white"
+                >
+                  <Scissors className="h-3.5 w-3.5" /> Cut (Ctrl+X)
+                </button>
+                <button
+                  type="button"
+                  disabled={!contextMenu.file.write_authorized}
+                  onClick={() => {
+                    setMoveTarget({ file: contextMenu.file, destPath: currentPath });
+                    setContextMenu(null);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#111113] transition hover:bg-[#0A84FF] hover:text-white disabled:opacity-45 dark:text-white"
+                >
+                  <FolderInput className="h-3.5 w-3.5" /> Move to Folder…
+                </button>
+                <div className="my-1 border-t border-black/[0.08] dark:border-white/[0.1]" />
+                <button
+                  type="button"
+                  disabled={!contextMenu.file.write_authorized}
+                  onClick={() => {
+                    const fid = contextMenu.file.id;
+                    setContextMenu(null);
+                    void handleTrashFiles([fid]);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#FF453A] transition hover:bg-[#FF453A] hover:text-white disabled:opacity-40"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Move to Trash (Del)
+                </button>
+                <button
+                  type="button"
+                  disabled={!contextMenu.file.write_authorized}
+                  onClick={() => {
+                    const vf = contextMenu.file;
+                    setContextMenu(null);
+                    setPermanentDeleteTarget(vf);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left font-medium text-[#FF453A] transition hover:bg-[#FF453A] hover:text-white disabled:opacity-40"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Delete Permanently…
+                </button>
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Share Existing Folder with Muse / AI Agent Dialog */}
       {grantDialogFolder && (
@@ -2169,52 +2354,49 @@ export function ExplorerView({
       )}
 
       {/* New Folder Dialog */}
-      {newFolderModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm">
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!newFolderName.trim()) return;
-              try {
-                await client.createFolder(newFolderName.trim(), currentPath, listing?.folder.id);
-                setNewFolderModal(false);
-                await onRefresh();
-                onBanner("success", `Created folder '${newFolderName.trim()}'.`);
-              } catch (err) {
-                onBanner("error", err instanceof Error ? err.message : "Create folder failed");
-              }
-            }}
-            className="db-glass-panel db-animate-modal w-full max-w-sm rounded-3xl p-6"
-          >
-            <h3 className="font-display text-base font-extrabold text-ink dark:text-white">Create New Folder</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              {listing?.folder.destination_type === "PHYSICAL_PROVIDER_FOLDER"
-                ? `Creates a real Google Drive subfolder inside ${listing.folder.name}`
-                : `Inside ${currentPath}`}
-            </p>
-            <input
-              autoFocus
-              value={newFolderName}
-              onChange={(e) => setNewFolderName(e.target.value)}
-              placeholder="Folder name"
-              className="db-input mt-4 w-full"
-              required
-            />
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setNewFolderModal(false)} className="db-btn-secondary">
-                Cancel
-              </button>
-              <button type="submit" className="db-btn-primary">
-                Create Folder
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <GlassModal open={newFolderModal} onClose={() => setNewFolderModal(false)} maxWidthClass="max-w-sm">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!newFolderName.trim()) return;
+            try {
+              await client.createFolder(newFolderName.trim(), currentPath, listing?.folder.id);
+              setNewFolderModal(false);
+              await onRefresh();
+              onBanner("success", `Created folder '${newFolderName.trim()}'.`);
+            } catch (err) {
+              onBanner("error", err instanceof Error ? err.message : "Create folder failed");
+            }
+          }}
+        >
+          <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">Create New Folder</h3>
+          <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+            {listing?.folder.destination_type === "PHYSICAL_PROVIDER_FOLDER"
+              ? `Creates a real Google Drive subfolder inside ${listing.folder.name}`
+              : `Inside ${currentPath}`}
+          </p>
+          <input
+            autoFocus
+            value={newFolderName}
+            onChange={(e) => setNewFolderName(e.target.value)}
+            placeholder="Folder name"
+            className="db-input mt-4 w-full"
+            required
+          />
+          <div className="mt-4 flex justify-end gap-2">
+            <CapsuleButton type="button" variant="secondary" onClick={() => setNewFolderModal(false)}>
+              Cancel
+            </CapsuleButton>
+            <CapsuleButton type="submit" variant="primary">
+              Create Folder
+            </CapsuleButton>
+          </div>
+        </form>
+      </GlassModal>
 
       {/* Rename Dialog */}
-      {renameTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm">
+      <GlassModal open={Boolean(renameTarget)} onClose={() => setRenameTarget(null)} maxWidthClass="max-w-sm">
+        {renameTarget && (
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -2228,9 +2410,8 @@ export function ExplorerView({
                 onBanner("error", err instanceof Error ? err.message : "Rename failed");
               }
             }}
-            className="db-glass-panel db-animate-modal w-full max-w-sm rounded-3xl p-6"
           >
-            <h3 className="font-display text-base font-extrabold text-ink dark:text-white">Rename File</h3>
+            <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">Rename File</h3>
             <input
               autoFocus
               value={renameTarget.value}
@@ -2239,20 +2420,20 @@ export function ExplorerView({
               required
             />
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setRenameTarget(null)} className="db-btn-secondary">
+              <CapsuleButton type="button" variant="secondary" onClick={() => setRenameTarget(null)}>
                 Cancel
-              </button>
-              <button type="submit" className="db-btn-primary">
+              </CapsuleButton>
+              <CapsuleButton type="submit" variant="primary">
                 Save
-              </button>
+              </CapsuleButton>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </GlassModal>
 
       {/* Move Dialog */}
-      {moveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm">
+      <GlassModal open={Boolean(moveTarget)} onClose={() => setMoveTarget(null)} maxWidthClass="max-w-md">
+        {moveTarget && (
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -2265,9 +2446,8 @@ export function ExplorerView({
                 onBanner("error", err instanceof Error ? err.message : "Move failed");
               }
             }}
-            className="db-glass-panel db-animate-modal w-full max-w-md rounded-3xl p-6"
           >
-            <h3 className="font-display text-base font-extrabold text-ink dark:text-white">
+            <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
               Move “{moveTarget.file.name}”
             </h3>
             <select
@@ -2282,16 +2462,16 @@ export function ExplorerView({
               ))}
             </select>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setMoveTarget(null)} className="db-btn-secondary">
+              <CapsuleButton type="button" variant="secondary" onClick={() => setMoveTarget(null)}>
                 Cancel
-              </button>
-              <button type="submit" className="db-btn-primary">
+              </CapsuleButton>
+              <CapsuleButton type="submit" variant="primary">
                 Move Here
-              </button>
+              </CapsuleButton>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </GlassModal>
       {/* Create Text / Code File Modal */}
       {createTextModal.open && (
         <div

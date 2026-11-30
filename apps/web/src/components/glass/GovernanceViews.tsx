@@ -30,6 +30,15 @@ import type {
   NotificationPreferencesDTO,
   StorageSummary,
 } from "@drivebank/shared";
+import {
+  AppleFolderEmblem,
+  CapsuleButton,
+  GlassCheckbox,
+  IconTile,
+  InsetGroup,
+  IosSwitch,
+  PillSegmentedControl,
+} from "@/components/apple/LiquidPrimitives";
 import { formatBytes, formatRelativeDate } from "@/lib/format";
 import {
   loadNotificationPrefs,
@@ -56,126 +65,132 @@ export function AccountsPoolView({
 }) {
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <div className="db-glass-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+      <div className="db-glass-card flex flex-wrap items-center justify-between gap-4 rounded-[28px] p-6">
         <div>
           <h1 className="db-title-page">Google Drive Accounts</h1>
-          <p className="mt-1 max-w-2xl text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 max-w-2xl text-xs text-[#6E6E73] dark:text-[#8E8E93]">
             Connect independent Google Drive accounts via OAuth 2.0 + PKCE. Existing Drive folders are indexed automatically so you can browse them directly or share specific physical folders with AI agents.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {hasDesktopDrive && (
-            <button type="button" onClick={onOpenSyncDrive} className="db-btn-secondary">
-              <HardDrive className="h-3.5 w-3.5 text-glacier-500" />
+            <CapsuleButton type="button" variant="secondary" onClick={onOpenSyncDrive}>
+              <HardDrive className="h-3.5 w-3.5 text-[#0A84FF]" />
               Windows Z: Drive
-            </button>
+            </CapsuleButton>
           )}
-          <button type="button" onClick={() => void onConnectOAuth("read_only")} className="db-btn-secondary">
+          <CapsuleButton type="button" variant="secondary" onClick={() => void onConnectOAuth("read_only")}>
             <Plus className="h-3.5 w-3.5" />
             Add Read-Only
-          </button>
-          <button type="button" onClick={() => void onConnectOAuth("read_write")} className="db-btn-primary">
+          </CapsuleButton>
+          <CapsuleButton type="button" variant="primary" onClick={() => void onConnectOAuth("read_write")}>
             <Cloud className="h-3.5 w-3.5" />
             Connect Google Drive
-          </button>
+          </CapsuleButton>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {accounts.map((a) => (
-          <div key={a.id} className="db-glass-card rounded-3xl p-5 text-xs">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="text-sm font-bold text-ink dark:text-white">{a.display_name}</div>
-                <div className="text-slate-500">{a.email}</div>
+          <div key={a.id} className="db-glass-card rounded-[26px] p-5 text-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <IconTile tone="cyan" size="md">
+                  <Cloud className="h-4 w-4" />
+                </IconTile>
+                <div>
+                  <div className="font-display text-sm font-bold text-[#111113] dark:text-white">{a.display_name}</div>
+                  <div className="text-[#6E6E73] dark:text-[#8E8E93]">{a.email}</div>
+                </div>
               </div>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   a.status === "healthy"
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                    ? "bg-[#30D158]/15 text-[#1C8B3A] dark:text-[#30D158]"
+                    : "bg-[#FF9F0A]/15 text-[#B36B00] dark:text-[#FF9F0A]"
                 }`}
               >
                 {a.status}
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-crystal/80 p-3.5 tabular-nums dark:bg-night-900/75">
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-[18px] border border-black/[0.06] bg-black/[0.025] p-3.5 tabular-nums dark:border-white/[0.08] dark:bg-white/[0.04]">
               <div>
-                <div className="text-[10px] text-slate-400">Verified Quota</div>
-                <div className="mt-0.5 font-bold text-ink dark:text-white">
+                <div className="text-[10px] text-[#8E8E93]">Verified Quota</div>
+                <div className="mt-0.5 font-bold text-[#111113] dark:text-white">
                   {a.quota_known ? formatBytes(a.limit_bytes) : "Unknown"}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-slate-400">Used</div>
-                <div className="mt-0.5 font-bold text-ink dark:text-white">{formatBytes(a.usage_bytes)}</div>
+                <div className="text-[10px] text-[#8E8E93]">Used</div>
+                <div className="mt-0.5 font-bold text-[#111113] dark:text-white">{formatBytes(a.usage_bytes)}</div>
               </div>
               <div>
-                <div className="text-[10px] text-slate-400">Net Free</div>
-                <div className="mt-0.5 font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="text-[10px] text-[#8E8E93]">Net Free</div>
+                <div className="mt-0.5 font-bold text-[#1C8B3A] dark:text-[#30D158]">
                   {formatBytes(a.available_bytes)}
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
+            <div className="mt-3 flex flex-wrap justify-between gap-2 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
               <span>
-                Mode: <strong>{a.access_mode === "read_write" ? "Read & Write" : "Read-Only"}</strong>
+                Mode: <strong className="text-[#111113] dark:text-white">{a.access_mode === "read_write" ? "Read & Write" : "Read-Only"}</strong>
               </span>
               <span>
-                Priority: <strong>{a.priority}</strong>
+                Priority: <strong className="text-[#111113] dark:text-white">{a.priority}</strong>
               </span>
               <span>
-                Reserve: <strong>{formatBytes(a.reserve_bytes)}</strong>
+                Reserve: <strong className="text-[#111113] dark:text-white">{formatBytes(a.reserve_bytes)}</strong>
               </span>
               <span>
-                Indexed: <strong>{a.indexed_files_count}</strong>
+                Indexed: <strong className="text-[#111113] dark:text-white">{a.indexed_files_count}</strong>
               </span>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/75 pt-3.5 dark:border-slate-800">
-              <button
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-black/[0.06] pt-3.5 dark:border-white/[0.08]">
+              <CapsuleButton
                 type="button"
+                variant="secondary"
                 onClick={async () => {
                   await client.syncGoogleAccount(a.id);
                   await onRefresh();
                 }}
-                className="db-btn-secondary"
               >
                 <RefreshCw className="h-3 w-3" /> Sync Folders
-              </button>
-              <button
+              </CapsuleButton>
+              <CapsuleButton
                 type="button"
+                variant="secondary"
                 onClick={async () => {
                   await client.updateGoogleAccount(a.id, {
                     access_mode: a.access_mode === "read_write" ? "read_only" : "read_write",
                   });
                   await onRefresh();
                 }}
-                className="db-btn-secondary"
               >
                 {a.access_mode === "read_write" ? "Set Read-Only" : "Set Read-Write"}
-              </button>
-              <button
+              </CapsuleButton>
+              <CapsuleButton
                 type="button"
+                variant="secondary"
                 onClick={() => void onConnectOAuth(a.access_mode, a.id)}
-                className="db-btn-secondary"
               >
                 Reauthorize
-              </button>
-              <button
+              </CapsuleButton>
+              <CapsuleButton
                 type="button"
+                variant="secondary"
                 onClick={async () => {
                   if (window.confirm(`Disconnect ${a.email}? Cloud files on Google Drive will not be deleted.`)) {
                     await client.disconnectGoogleAccount(a.id);
                     await onRefresh();
                   }
                 }}
-                className="rounded-xl border border-red-200 px-3 py-1.5 font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/50"
+                className="text-[#FF453A] hover:bg-[#FF453A]/10"
               >
                 Disconnect
-              </button>
+              </CapsuleButton>
             </div>
           </div>
         ))}
@@ -243,19 +258,19 @@ export function MuseConnectorsView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <form onSubmit={handleCreate} className="db-glass-card rounded-3xl p-6 text-xs">
-        <h1 className="db-title-page">Muse & AI Agent Connectors</h1>
-        <p className="mt-1 text-slate-500 dark:text-slate-400">
-          Issue least-privilege credentials (`dbk_muse_…` or `dbk_agent_…`) for Remote Streamable HTTP MCP (27 V3 tools), REST API, Python SDK, TypeScript SDK, or CLI. Grant granular access to specific existing Google Drive folders via File Explorer → <strong>Grant agent access</strong>.
+      <form onSubmit={handleCreate} className="db-glass-card rounded-[28px] p-6 text-xs">
+        <h1 className="db-title-page">Muse &amp; AI Agent Connectors</h1>
+        <p className="mt-1 text-[#6E6E73] dark:text-[#8E8E93]">
+          Issue least-privilege credentials (<code>dbk_muse_…</code> or <code>dbk_agent_…</code>) for Remote Streamable HTTP MCP (27 V3 tools), REST API, Python SDK, TypeScript SDK, or CLI. Grant granular access to specific existing Google Drive folders via File Explorer → <strong>Grant agent access</strong>.
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-5">
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-500">Connector Name</label>
+            <label className="mb-1 block text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">Connector Name</label>
             <input value={name} onChange={(e) => setName(e.target.value)} className="db-input w-full" required />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-500">Workspace Slug</label>
+            <label className="mb-1 block text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">Workspace Slug</label>
             <input
               value={workspace}
               onChange={(e) => setWorkspace(e.target.value)}
@@ -264,7 +279,7 @@ export function MuseConnectorsView({
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-500">Agent Type</label>
+            <label className="mb-1 block text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">Agent Type</label>
             <select
               value={agentKind}
               onChange={(e) => setAgentKind(e.target.value as "muse" | "agent")}
@@ -275,7 +290,7 @@ export function MuseConnectorsView({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-500">Protocol Mode</label>
+            <label className="mb-1 block text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">Protocol Mode</label>
             <select
               value={mode}
               onChange={(e) => setMode(e.target.value as typeof mode)}
@@ -284,98 +299,92 @@ export function MuseConnectorsView({
               <option value="universal">Universal (MCP + REST + SDK)</option>
               <option value="mcp">Remote MCP Only</option>
               <option value="rest">REST API Only</option>
-              <option value="sdk_cli">SDK & CLI</option>
+              <option value="sdk_cli">SDK &amp; CLI</option>
             </select>
           </div>
           <div className="flex items-end gap-3">
-            <label className="flex items-center gap-1.5 pb-2 font-medium">
-              <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
+            <label className="flex items-center gap-2 pb-2 font-medium text-[#111113] dark:text-white">
+              <GlassCheckbox checked={readOnly} onChange={setReadOnly} />
               Read-Only
             </label>
-            <button type="submit" className="db-btn-primary flex-1">
+            <CapsuleButton type="submit" variant="primary" className="flex-1">
               <KeyRound className="h-3.5 w-3.5" />
               Issue Token
-            </button>
+            </CapsuleButton>
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200/80 bg-crystal/75 px-4 py-2.5 dark:border-slate-700 dark:bg-night-900/70">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex items-center justify-between gap-3 rounded-[20px] border border-black/[0.06] bg-black/[0.025] px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.04]">
             <div>
-              <div className="font-bold text-ink dark:text-white">Full Connected Google Drives Access</div>
-              <div className="text-[11px] text-slate-500">
+              <div className="font-semibold text-[#111113] dark:text-white">Full Connected Google Drives Access</div>
+              <div className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                 Leave OFF for least-privilege per-folder grants, or enable to expose all connected drives.
               </div>
             </div>
-            <input
-              type="checkbox"
-              checked={allowAllDrives}
-              onChange={(e) => setAllowAllDrives(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-glacier-500"
-            />
-          </label>
+            <IosSwitch checked={allowAllDrives} onChange={setAllowAllDrives} tone="blue" ariaLabel="Full drives access" />
+          </div>
 
-          <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200/80 bg-crystal/75 px-4 py-2.5 dark:border-slate-700 dark:bg-night-900/70">
+          <div className="flex items-center justify-between gap-3 rounded-[20px] border border-black/[0.06] bg-black/[0.025] px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.04]">
             <div>
-              <div className="font-bold text-ink dark:text-white">Cross-Workspace Access</div>
-              <div className="text-[11px] text-slate-500">
-                Allow browsing and sharing across other `/DriveBank/Projects/*` workspaces.
+              <div className="font-semibold text-[#111113] dark:text-white">Cross-Workspace Access</div>
+              <div className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+                Allow browsing and sharing across other <code>/DriveBank/Projects/*</code> workspaces.
               </div>
             </div>
-            <input
-              type="checkbox"
-              checked={allowCrossWorkspace}
-              onChange={(e) => setAllowCrossWorkspace(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-glacier-500"
-            />
-          </label>
+            <IosSwitch checked={allowCrossWorkspace} onChange={setAllowCrossWorkspace} ariaLabel="Cross workspace access" />
+          </div>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {ALL_CONNECTOR_PERMISSIONS.map((p) => (
-            <label
-              key={p}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-crystal/70 px-2 py-1 font-mono text-[10px] dark:border-slate-700 dark:bg-night-900"
-            >
-              <input
-                type="checkbox"
-                checked={perms.has(p)}
-                onChange={(e) => {
+          {ALL_CONNECTOR_PERMISSIONS.map((p) => {
+            const active = perms.has(p);
+            return (
+              <button
+                key={p}
+                type="button"
+                onClick={() => {
                   const next = new Set(perms);
-                  if (e.target.checked) next.add(p);
-                  else next.delete(p);
+                  if (active) next.delete(p);
+                  else next.add(p);
                   setPerms(next);
                 }}
-              />
-              {p}
-            </label>
-          ))}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium transition ${
+                  active
+                    ? "border-[#0A84FF]/35 bg-[#0A84FF]/12 text-[#0A84FF]"
+                    : "border-black/[0.08] bg-black/[0.02] text-[#6E6E73] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#8E8E93]"
+                }`}
+              >
+                {p}
+              </button>
+            );
+          })}
         </div>
       </form>
 
       {secretModal && (
-        <div className="db-glass-panel rounded-3xl border-2 border-glacier-500 p-6 text-xs">
+        <div className="db-glass-panel rounded-[28px] border border-[#0A84FF]/50 p-6 text-xs">
           <div className="mb-2 flex items-center justify-between">
-            <span className="font-display text-sm font-bold text-glacier-600 dark:text-glacier-300">
+            <span className="font-display text-sm font-bold text-[#0A84FF]">
               Scoped Agent Credential (Displayed Once)
             </span>
-            <button type="button" onClick={() => setSecretModal(null)} className="db-btn-secondary">
+            <CapsuleButton type="button" variant="secondary" onClick={() => setSecretModal(null)}>
               Done
-            </button>
+            </CapsuleButton>
           </div>
-          <p className="mb-3 text-slate-500">{secretModal.warning}</p>
-          <div className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 font-mono dark:border-slate-700 dark:bg-night-950">
-            <span className="flex-1 break-all">{secretModal.token}</span>
-            <button
+          <p className="mb-3 text-[#6E6E73] dark:text-[#8E8E93]">{secretModal.warning}</p>
+          <div className="mb-3 flex items-center gap-2 rounded-[18px] border border-black/[0.08] bg-black/[0.03] p-3 font-mono dark:border-white/[0.1] dark:bg-[#0B0B0D]">
+            <span className="flex-1 break-all text-[#111113] dark:text-white">{secretModal.token}</span>
+            <CapsuleButton
               type="button"
+              variant="primary"
               onClick={() => void navigator.clipboard.writeText(secretModal.token)}
-              className="db-btn-primary"
             >
               <Copy className="h-3.5 w-3.5" />
               Copy
-            </button>
+            </CapsuleButton>
           </div>
-          <pre className="max-h-60 overflow-auto rounded-2xl bg-night-950 p-4 font-mono text-[11px] text-slate-200">
+          <pre className="max-h-60 overflow-auto rounded-[18px] bg-[#111113] p-4 font-mono text-[11px] text-[#E5E5EA] dark:bg-[#0B0B0D]">
             {JSON.stringify(secretModal.setup, null, 2)}
           </pre>
         </div>
@@ -383,19 +392,19 @@ export function MuseConnectorsView({
 
       <div className="space-y-5">
         {connectors.map((c) => (
-          <div key={c.id} className="db-glass-card rounded-3xl p-6 text-xs">
+          <div key={c.id} className="db-glass-card rounded-[28px] p-6 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="font-display text-base font-bold text-ink dark:text-white">{c.name}</div>
-                <div className="font-mono text-[11px] text-slate-500">
+                <div className="font-display text-base font-bold text-[#111113] dark:text-white">{c.name}</div>
+                <div className="font-mono text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                   {c.credential_prefix} • workspace: {c.workspace_slug}
                 </div>
               </div>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   c.status === "active"
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                    : "bg-red-500/15 text-red-700"
+                    ? "bg-[#30D158]/15 text-[#1C8B3A] dark:text-[#30D158]"
+                    : "bg-[#FF453A]/15 text-[#C62828] dark:text-[#FF8A80]"
                 }`}
               >
                 {c.status}
@@ -403,13 +412,14 @@ export function MuseConnectorsView({
             </div>
 
             {c.status === "active" && (
-              <div className="mt-4 space-y-3 rounded-2xl border border-slate-200/75 bg-crystal/75 p-4 dark:border-slate-800 dark:bg-night-900/65">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="mt-4 space-y-3 rounded-[20px] border border-black/[0.06] bg-black/[0.025] p-4 dark:border-white/[0.08] dark:bg-white/[0.035]">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
                   Policy Controls (Live Effect)
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button
+                  <CapsuleButton
                     type="button"
+                    variant={c.allow_all_drives ? "primary" : "secondary"}
                     onClick={async () => {
                       await client.updateConnector(c.id, { allow_all_drives: !c.allow_all_drives });
                       setConnectors(await client.listConnectors());
@@ -418,49 +428,39 @@ export function MuseConnectorsView({
                         `${c.name}: All Connected Drives access ${!c.allow_all_drives ? "ENABLED" : "DISABLED"}.`
                       );
                     }}
-                    className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-                      c.allow_all_drives
-                        ? "bg-glacier-500 text-white shadow-xs"
-                        : "border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-night-800 dark:text-slate-300"
-                    }`}
+                    className="text-[11px]"
                   >
                     All Connected Drives: {c.allow_all_drives ? "ON" : "OFF"}
-                  </button>
+                  </CapsuleButton>
 
-                  <button
+                  <CapsuleButton
                     type="button"
+                    variant={c.allow_cross_workspace ? "primary" : "secondary"}
                     onClick={async () => {
                       await client.updateConnector(c.id, { allow_cross_workspace: !c.allow_cross_workspace });
                       setConnectors(await client.listConnectors());
                     }}
-                    className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
-                      c.allow_cross_workspace
-                        ? "bg-emerald-500 text-white shadow-xs"
-                        : "border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-night-800 dark:text-slate-300"
-                    }`}
+                    className="text-[11px]"
                   >
                     Cross-Workspace: {c.allow_cross_workspace ? "ON" : "OFF"}
-                  </button>
+                  </CapsuleButton>
 
-                  <button
+                  <CapsuleButton
                     type="button"
+                    variant="secondary"
                     onClick={async () => {
                       await client.updateConnector(c.id, { read_only_mode: !c.read_only_mode });
                       setConnectors(await client.listConnectors());
                     }}
-                    className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold transition ${
-                      c.read_only_mode
-                        ? "bg-amber-500/20 text-amber-800 dark:text-amber-300"
-                        : "border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-night-800 dark:text-slate-300"
-                    }`}
+                    className={`text-[11px] ${c.read_only_mode ? "!border-[#FF9F0A]/40 !bg-[#FF9F0A]/12 !text-[#B36B00] dark:!text-[#FF9F0A]" : ""}`}
                   >
                     Read-Only: {c.read_only_mode ? "ON" : "OFF"}
-                  </button>
+                  </CapsuleButton>
                 </div>
 
                 {!c.allow_all_drives && accounts.length > 0 && (
                   <div className="pt-1">
-                    <div className="mb-1 text-[10px] font-semibold text-slate-400">
+                    <div className="mb-1.5 text-[10px] font-semibold text-[#8E8E93]">
                       Whole-account access (optional):
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -478,10 +478,10 @@ export function MuseConnectorsView({
                               await client.updateConnector(c.id, { allowed_account_ids: Array.from(nextIds) });
                               setConnectors(await client.listConnectors());
                             }}
-                            className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-semibold transition ${
+                            className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition ${
                               activeAcct
-                                ? "bg-glacier-500/20 text-glacier-700 dark:text-glacier-300"
-                                : "border border-slate-200/80 bg-white/75 text-slate-500 dark:border-slate-700 dark:bg-night-800"
+                                ? "bg-[#0A84FF]/15 text-[#0A84FF]"
+                                : "border border-black/[0.08] bg-black/[0.025] text-[#6E6E73] dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#8E8E93]"
                             }`}
                           >
                             {activeAcct ? "✓ " : "+ "}
@@ -495,18 +495,18 @@ export function MuseConnectorsView({
               </div>
             )}
 
-            {/* AUTHORIZED FOLDERS SECTION (Section 09 Mandatory) */}
+            {/* AUTHORIZED FOLDERS SECTION */}
             <div className="mt-4">
               <div className="mb-2 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <FolderLock className="h-3.5 w-3.5 text-glacier-500" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E93]">
+                  <FolderLock className="h-3.5 w-3.5 text-[#0A84FF]" />
                   Authorized Folders ({c.authorized_folders?.length ?? 0})
                 </span>
                 {onOpenFolderPath && (
                   <button
                     type="button"
                     onClick={() => onOpenFolderPath("/DriveBank/All Drives")}
-                    className="text-[11px] font-semibold text-glacier-600 hover:underline dark:text-glacier-300"
+                    className="text-[11px] font-semibold text-[#0A84FF] hover:underline"
                   >
                     + Grant Existing Drive Folder in Explorer
                   </button>
@@ -514,40 +514,40 @@ export function MuseConnectorsView({
               </div>
 
               {!c.authorized_folders || c.authorized_folders.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-3 text-[11px] text-slate-500 dark:border-slate-700/80 dark:text-slate-400">
+                <div className="rounded-[18px] border border-dashed border-black/[0.12] px-4 py-3 text-[11px] text-[#6E6E73] dark:border-white/[0.14] dark:text-[#8E8E93]">
                   No folder-specific grants assigned. Right-click any existing Google Drive folder in File Explorer and select <strong>Grant agent access</strong>.
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                <div className="overflow-x-auto rounded-[18px] border border-black/[0.07] dark:border-white/[0.09]">
                   <table className="w-full text-left text-[11px]">
-                    <thead className="bg-crystal/85 text-[10px] font-bold uppercase text-slate-500 dark:bg-night-900">
+                    <thead className="bg-black/[0.03] text-[10px] font-semibold uppercase tracking-wider text-[#8E8E93] dark:bg-white/[0.04]">
                       <tr>
-                        <th className="px-3.5 py-2">Folder</th>
-                        <th className="px-3.5 py-2">Provider Account</th>
-                        <th className="px-3.5 py-2">Folder ID</th>
-                        <th className="px-3.5 py-2">Capabilities</th>
-                        <th className="px-3.5 py-2">Granted / Last Activity</th>
-                        <th className="px-3.5 py-2 text-right">Action</th>
+                        <th className="px-3.5 py-2.5">Folder</th>
+                        <th className="px-3.5 py-2.5">Provider Account</th>
+                        <th className="px-3.5 py-2.5">Folder ID</th>
+                        <th className="px-3.5 py-2.5">Capabilities</th>
+                        <th className="px-3.5 py-2.5">Granted / Activity</th>
+                        <th className="px-3.5 py-2.5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white/80 dark:divide-slate-800 dark:bg-night-900/40">
+                    <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                       {c.authorized_folders.map((fg) => (
-                        <tr key={fg.grant_id}>
-                          <td className="px-3.5 py-2.5 font-semibold text-ink dark:text-white">
-                            <div className="flex items-center gap-1.5">
-                              {fg.destination_type === "PHYSICAL_PROVIDER_FOLDER" ? (
-                                <Cloud className="h-3.5 w-3.5 text-glacier-500" />
-                              ) : (
-                                <Layers className="h-3.5 w-3.5 text-emerald-500" />
-                              )}
+                        <tr key={fg.grant_id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
+                          <td className="px-3.5 py-2.5 font-semibold text-[#111113] dark:text-white">
+                            <div className="flex items-center gap-2">
+                              <AppleFolderEmblem
+                                size="sm"
+                                variant={fg.destination_type === "PHYSICAL_PROVIDER_FOLDER" ? "physical" : "pooled"}
+                                className="!h-4 !w-[18px]"
+                              />
                               <span>{fg.folder_name}</span>
                             </div>
-                            <div className="font-mono text-[10px] font-normal text-slate-400">{fg.virtual_path}</div>
+                            <div className="font-mono text-[10px] font-normal text-[#8E8E93]">{fg.virtual_path}</div>
                           </td>
-                          <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">
+                          <td className="px-3.5 py-2.5 text-[#545458] dark:text-[#D1D1D6]">
                             {fg.provider_account_alias || "Pooled Storage"}
                           </td>
-                          <td className="px-3.5 py-2.5 font-mono text-[10px] text-slate-500">
+                          <td className="px-3.5 py-2.5 font-mono text-[10px] text-[#6E6E73] dark:text-[#8E8E93]">
                             {fg.folder_id}
                           </td>
                           <td className="px-3.5 py-2.5">
@@ -555,36 +555,37 @@ export function MuseConnectorsView({
                               {fg.capabilities.map((cap) => (
                                 <span
                                   key={cap}
-                                  className="rounded bg-crystal px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-night-800 dark:text-slate-300"
+                                  className="rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-semibold text-[#545458] dark:bg-white/[0.08] dark:text-[#D1D1D6]"
                                 >
                                   {cap}
                                 </span>
                               ))}
                               {fg.recursive && (
-                                <span className="rounded bg-glacier-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-glacier-600 dark:text-glacier-300">
+                                <span className="rounded-full bg-[#0A84FF]/12 px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
                                   recursive
                                 </span>
                               )}
                             </div>
                           </td>
-                          <td className="px-3.5 py-2.5 tabular-nums text-slate-500">
+                          <td className="px-3.5 py-2.5 tabular-nums text-[#6E6E73] dark:text-[#8E8E93]">
                             <div>{formatRelativeDate(fg.granted_at)}</div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[10px] text-[#8E8E93]">
                               Active: {formatRelativeDate(fg.last_activity_at)}
                             </div>
                           </td>
                           <td className="px-3.5 py-2.5 text-right">
-                            <button
+                            <CapsuleButton
                               type="button"
+                              variant="secondary"
                               onClick={async () => {
                                 await client.revokeConnectorAuthorizedFolder(c.id, fg.folder_id);
                                 setConnectors(await client.listConnectors());
                                 onBanner("info", `Revoked '${c.name}' access to '${fg.folder_name}'.`);
                               }}
-                              className="rounded-lg border border-red-200 px-2.5 py-1 font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/50"
+                              className="px-2.5 py-1 text-[11px] text-[#FF453A] hover:bg-[#FF453A]/10"
                             >
                               Revoke
-                            </button>
+                            </CapsuleButton>
                           </td>
                         </tr>
                       ))}
@@ -594,13 +595,14 @@ export function MuseConnectorsView({
               )}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/75 pt-3.5 dark:border-slate-800">
-              <span className="tabular-nums text-[11px] text-slate-500">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 dark:border-white/[0.08]">
+              <span className="tabular-nums text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                 Transferred: {formatBytes(c.bytes_transferred_total)} / {formatBytes(c.transfer_budget_bytes)}
               </span>
               <div className="flex gap-2">
-                <button
+                <CapsuleButton
                   type="button"
+                  variant="secondary"
                   onClick={async () => {
                     const setup = await client.getConnectorSetupGuide(c.id);
                     setSecretModal({
@@ -609,14 +611,14 @@ export function MuseConnectorsView({
                       setup,
                     });
                   }}
-                  className="db-btn-secondary"
                 >
                   Setup Guide
-                </button>
+                </CapsuleButton>
                 {c.status === "active" && (
                   <>
-                    <button
+                    <CapsuleButton
                       type="button"
+                      variant="secondary"
                       onClick={async () => {
                         const rot = await client.rotateConnector(c.id);
                         setSecretModal({
@@ -626,20 +628,20 @@ export function MuseConnectorsView({
                         });
                         setConnectors(await client.listConnectors());
                       }}
-                      className="db-btn-secondary"
                     >
                       Rotate
-                    </button>
-                    <button
+                    </CapsuleButton>
+                    <CapsuleButton
                       type="button"
+                      variant="secondary"
                       onClick={async () => {
                         await client.revokeConnector(c.id);
                         setConnectors(await client.listConnectors());
                       }}
-                      className="rounded-xl border border-red-200 px-2.5 py-1 font-semibold text-red-600 hover:bg-red-50"
+                      className="text-[#FF453A] hover:bg-[#FF453A]/10"
                     >
                       Revoke Connector
-                    </button>
+                    </CapsuleButton>
                   </>
                 )}
               </div>
@@ -675,7 +677,7 @@ export function MuseProjectsView({
     <div className="mx-auto max-w-7xl space-y-6">
       <div>
         <h1 className="db-title-page">Persistent Projects</h1>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
           Pooled multi-account project workspaces with immutable SHA-256 manifest snapshots for ephemeral cloud VMs.
         </p>
       </div>
@@ -698,10 +700,10 @@ export function MuseProjectsView({
             onBanner("error", err instanceof Error ? err.message : "Failed to create project");
           }
         }}
-        className="db-glass-card flex flex-wrap items-end gap-3 rounded-3xl p-6 text-xs"
+        className="db-glass-card flex flex-wrap items-end gap-3 rounded-[28px] p-6 text-xs"
       >
         <div className="min-w-[220px] flex-1">
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Project Name</label>
+          <label className="mb-1 block text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">Project Name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -711,61 +713,66 @@ export function MuseProjectsView({
           />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-500">Workspace Slug</label>
+          <label className="mb-1 block text-[11px] font-semibold text-[#6E6E73] dark:text-[#8E8E93]">Workspace Slug</label>
           <input value={workspace} onChange={(e) => setWorkspace(e.target.value)} className="db-input font-mono" required />
         </div>
-        <label className="flex items-center gap-2 pb-2 font-medium">
-          <input type="checkbox" checked={rep} onChange={(e) => setRep(e.target.checked)} />
+        <label className="flex items-center gap-2 pb-2 font-medium text-[#111113] dark:text-white">
+          <GlassCheckbox checked={rep} onChange={setRep} />
           Cross-Account Replication
         </label>
-        <button type="submit" className="db-btn-primary">
+        <CapsuleButton type="submit" variant="primary">
           Create Project
-        </button>
+        </CapsuleButton>
       </form>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {projects.map((p) => (
-          <div key={p.id} className="db-glass-card rounded-3xl p-5 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-display text-base font-bold text-ink dark:text-white">{p.name}</span>
-              <span className="rounded-lg bg-crystal px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-night-800 dark:text-slate-300">
+          <div key={p.id} className="db-glass-card rounded-[26px] p-5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <AppleFolderEmblem size="md" variant="system" />
+                <div>
+                  <span className="font-display text-base font-bold text-[#111113] dark:text-white">{p.name}</span>
+                  <div className="font-mono text-[11px] text-[#8E8E93]">{p.virtual_path}</div>
+                </div>
+              </div>
+              <span className="rounded-full bg-black/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#545458] dark:bg-white/[0.1] dark:text-[#D1D1D6]">
                 {p.workspace_slug}
               </span>
             </div>
-            <div className="mt-1 font-mono text-[11px] text-slate-400">{p.virtual_path}</div>
-            <div className="mt-3 flex justify-between tabular-nums text-slate-600 dark:text-slate-300">
+            <div className="mt-3 flex justify-between tabular-nums text-[#6E6E73] dark:text-[#8E8E93]">
               <span>
                 {p.file_count} files • {formatBytes(p.total_bytes)}
               </span>
               <span>Manifest: {p.latest_manifest_version ? `v${p.latest_manifest_version}` : "None"}</span>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/75 pt-3 dark:border-slate-800">
-              <button type="button" onClick={() => onOpenFolderPath(p.virtual_path)} className="db-btn-primary">
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+              <CapsuleButton type="button" variant="primary" onClick={() => onOpenFolderPath(p.virtual_path)}>
                 <FolderOpen className="h-3.5 w-3.5" />
                 Open in Explorer
-              </button>
-              <button
+              </CapsuleButton>
+              <CapsuleButton
                 type="button"
+                variant="secondary"
                 onClick={async () => {
                   await client.saveProjectManifest(p.id);
                   setProjects(await client.listProjects());
                   onBanner("success", `Saved manifest snapshot for ${p.name}`);
                 }}
-                className="db-btn-secondary"
               >
                 Snapshot Manifest
-              </button>
+              </CapsuleButton>
               {p.latest_manifest_version && (
-                <button
+                <CapsuleButton
                   type="button"
+                  variant="secondary"
                   onClick={async () => {
                     const m = await client.getProjectManifest(p.id);
                     setManifestJson(m as unknown as Record<string, unknown>);
                   }}
-                  className="db-btn-secondary"
                 >
                   View JSON
-                </button>
+                </CapsuleButton>
               )}
             </div>
           </div>
@@ -773,14 +780,14 @@ export function MuseProjectsView({
       </div>
 
       {manifestJson && (
-        <div className="db-glass-card rounded-3xl p-5 text-xs">
-          <div className="mb-2 flex items-center justify-between font-bold">
+        <div className="db-glass-card rounded-[28px] p-5 text-xs">
+          <div className="mb-2 flex items-center justify-between font-bold text-[#111113] dark:text-white">
             <span>Verified Project Manifest</span>
-            <button type="button" onClick={() => setManifestJson(null)} className="db-btn-secondary">
+            <CapsuleButton type="button" variant="secondary" onClick={() => setManifestJson(null)}>
               Close
-            </button>
+            </CapsuleButton>
           </div>
-          <pre className="max-h-80 overflow-auto rounded-2xl bg-night-950 p-4 font-mono text-[11px] text-slate-200">
+          <pre className="max-h-80 overflow-auto rounded-[18px] bg-[#111113] p-4 font-mono text-[11px] text-[#E5E5EA] dark:bg-[#0B0B0D]">
             {JSON.stringify(manifestJson, null, 2)}
           </pre>
         </div>
@@ -804,52 +811,52 @@ export function RecycleBinView({
     <div className="mx-auto max-w-6xl space-y-4">
       <div>
         <h1 className="db-title-page">Recycle Bin</h1>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
           Deleted items remain safely restorable for 30 days unless permanently purged by an administrator.
         </p>
       </div>
 
-      <div className="db-glass-card overflow-hidden rounded-3xl">
+      <div className="db-glass-card overflow-hidden rounded-[28px]">
         {trashItems.length === 0 ? (
-          <div className="p-12 text-center text-xs text-slate-400">Recycle Bin is empty.</div>
+          <div className="p-12 text-center text-xs text-[#8E8E93]">Recycle Bin is empty.</div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
             {trashItems.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 text-xs">
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs">
                 <div>
-                  <div className="font-bold text-ink dark:text-white">{item.item_name}</div>
-                  <div className="font-mono text-[11px] text-slate-400">
+                  <div className="font-semibold text-[#111113] dark:text-white">{item.item_name}</div>
+                  <div className="font-mono text-[11px] text-[#8E8E93]">
                     {item.original_path} • {formatBytes(item.size_bytes)}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {item.virtual_file_id && (
-                    <button
+                    <CapsuleButton
                       type="button"
+                      variant="secondary"
                       onClick={async () => {
                         await client.restoreFile(item.virtual_file_id!);
                         setTrashItems(await client.listTrash());
                         await onRefresh();
                       }}
-                      className="db-btn-secondary"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Restore
-                    </button>
+                    </CapsuleButton>
                   )}
-                  <button
+                  <CapsuleButton
                     type="button"
+                    variant="destructive"
                     onClick={async () => {
                       if (window.confirm(`Permanently delete '${item.item_name}'?`)) {
                         await client.permanentDeleteTrash(item.id);
                         setTrashItems(await client.listTrash());
                       }
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-red-200 px-3 py-1.5 font-semibold text-red-600 hover:bg-red-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Purge
-                  </button>
+                  </CapsuleButton>
                 </div>
               </div>
             ))}
@@ -879,33 +886,37 @@ export function SecurityCenterView({
   return (
     <div className="mx-auto max-w-6xl space-y-6 text-xs">
       <div>
-        <h1 className="db-title-page">Security & Audit Vault</h1>
-        <p className="mt-1 text-slate-500 dark:text-slate-400">
+        <h1 className="db-title-page">Security &amp; Audit Vault</h1>
+        <p className="mt-1 text-[#6E6E73] dark:text-[#8E8E93]">
           Administrator TOTP 2FA, active session governance, and tamper-evident SHA-256 hash-chained security logs.
         </p>
       </div>
 
-      <div className="db-glass-card rounded-3xl p-6">
+      <div className="db-glass-card rounded-[28px] p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-5 w-5 text-glacier-500" />
+            <IconTile tone="blue" size="md">
+              <ShieldCheck className="h-4 w-4" />
+            </IconTile>
             <div>
-              <h3 className="text-sm font-bold text-ink dark:text-white">Administrator TOTP 2FA</h3>
-              <p className="text-slate-500">Protect administrative sign-in with RFC 6238 TOTP verification.</p>
+              <h3 className="font-display text-sm font-bold text-[#111113] dark:text-white">Administrator TOTP 2FA</h3>
+              <p className="text-[#6E6E73] dark:text-[#8E8E93]">
+                Protect administrative sign-in with RFC 6238 TOTP verification.
+              </p>
             </div>
           </div>
-          <button
+          <CapsuleButton
             type="button"
+            variant="primary"
             onClick={async () => setMfaEnrollData(await client.enrollMfa())}
-            className="db-btn-primary"
           >
             Enroll Authenticator
-          </button>
+          </CapsuleButton>
         </div>
         {mfaEnrollData && (
-          <div className="mt-4 space-y-2 rounded-2xl border border-slate-200/80 bg-crystal p-4 dark:border-slate-700 dark:bg-night-900">
+          <div className="mt-4 space-y-2 rounded-[18px] border border-black/[0.08] bg-black/[0.03] p-4 dark:border-white/[0.1] dark:bg-white/[0.04]">
             <div>
-              Secret: <code className="font-mono font-bold">{mfaEnrollData.secret}</code>
+              Secret: <code className="font-mono font-bold text-[#0A84FF]">{mfaEnrollData.secret}</code>
             </div>
             <div className="flex gap-2 pt-1">
               <input
@@ -914,38 +925,38 @@ export function SecurityCenterView({
                 placeholder="6-digit code"
                 className="db-input font-mono"
               />
-              <button
+              <CapsuleButton
                 type="button"
+                variant="primary"
                 onClick={async () => {
                   await client.verifyMfa(code);
                   setMfaEnrollData(null);
                   onBanner("success", "TOTP MFA verified and active.");
                 }}
-                className="db-btn-primary"
               >
                 Verify
-              </button>
+              </CapsuleButton>
             </div>
           </div>
         )}
       </div>
 
-      <div className="db-glass-card rounded-3xl p-6">
-        <h3 className="mb-3 text-sm font-bold text-ink dark:text-white">Authorized Sessions</h3>
-        <div className="space-y-2">
+      <div className="db-glass-card rounded-[28px] p-6">
+        <h3 className="mb-3 font-display text-sm font-bold text-[#111113] dark:text-white">Authorized Sessions</h3>
+        <div className="apple-inset-group overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
           {sessions.map((s) => (
             <div
               key={s.id}
-              className="flex items-center justify-between rounded-2xl border border-slate-200/75 bg-crystal/75 px-4 py-3 dark:border-slate-800 dark:bg-night-900/65"
+              className="flex items-center justify-between px-4 py-3.5"
             >
               <div>
-                <span className="font-semibold text-ink dark:text-white">{s.device_name || "Session"}</span>{" "}
+                <span className="font-semibold text-[#111113] dark:text-white">{s.device_name || "Session"}</span>{" "}
                 {s.is_current && (
-                  <span className="ml-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="ml-1 rounded-full bg-[#30D158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
                     Current
                   </span>
                 )}
-                <div className="text-[11px] text-slate-400">
+                <div className="mt-0.5 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                   IP {s.ip_address || "local"} • Last seen {formatRelativeDate(s.last_seen_at)}
                 </div>
               </div>
@@ -956,7 +967,7 @@ export function SecurityCenterView({
                     await client.revokeSession(s.id);
                     setSessions(await client.listSessions());
                   }}
-                  className="text-red-600 hover:underline"
+                  className="font-semibold text-[#FF453A] hover:underline"
                 >
                   Revoke
                 </button>
@@ -966,17 +977,17 @@ export function SecurityCenterView({
         </div>
       </div>
 
-      <div className="db-glass-card rounded-3xl p-6">
-        <h3 className="mb-3 text-sm font-bold text-ink dark:text-white">
+      <div className="db-glass-card rounded-[28px] p-6">
+        <h3 className="mb-3 font-display text-sm font-bold text-[#111113] dark:text-white">
           Tamper-Evident Security Audit Chain (Preserved Across Activity Clears)
         </h3>
         <div className="max-h-80 space-y-1.5 overflow-y-auto font-mono text-[11px]">
           {auditEvents.map((ev) => (
             <div
               key={String(ev.id)}
-              className="rounded-xl border border-slate-200/70 bg-crystal/65 px-3.5 py-2 dark:border-slate-800 dark:bg-night-900/60"
+              className="rounded-[14px] border border-black/[0.06] bg-black/[0.025] px-3.5 py-2 dark:border-white/[0.08] dark:bg-white/[0.04]"
             >
-              <span className="font-bold text-glacier-600 dark:text-glacier-300">{String(ev.event_type)}</span> •{" "}
+              <span className="font-bold text-[#0A84FF]">{String(ev.event_type)}</span> •{" "}
               actor={String(ev.actor_label)} • outcome={String(ev.outcome)} • sha={String(ev.event_hash).slice(0, 14)}…
             </div>
           ))}
@@ -1034,65 +1045,55 @@ export function SettingsAboutView({
   return (
     <div className="mx-auto max-w-4xl space-y-6 text-xs">
       <div>
-        <h1 className="db-title-page">Settings & Preferences</h1>
-        <p className="mt-1 text-slate-500 dark:text-slate-400">
+        <h1 className="db-title-page">Settings &amp; Preferences</h1>
+        <p className="mt-1 text-[#6E6E73] dark:text-[#8E8E93]">
           Appearance, crystal notification chimes, storage allocation policy, Windows shell integration, and updates.
         </p>
       </div>
 
       {/* Appearance & Allocation */}
-      <div className="db-glass-card space-y-5 rounded-3xl p-6">
-        <h3 className="font-display text-base font-bold text-ink dark:text-white">
-          Appearance & Storage Allocation
-        </h3>
-
-        <div>
-          <label className="mb-2 block font-semibold text-ink dark:text-slate-200">Color Theme</label>
-          <div className="grid grid-cols-3 gap-2.5">
-            {(
-              [
-                ["system", "System", Sparkles],
-                ["light", "Cloud Crystal", Sun],
-                ["dark", "Midnight Glass", Moon],
-              ] as const
-            ).map(([mode, label, Icon]) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => onChangeAppearance(mode)}
-                className={`flex items-center justify-center gap-2 rounded-2xl border py-3 font-semibold transition ${
-                  appearanceMode === mode
-                    ? "border-glacier-500 bg-glacier-500 text-white shadow-xs"
-                    : "border-slate-200/85 bg-crystal/70 text-ink dark:border-slate-800 dark:bg-night-900/65 dark:text-slate-200"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
+      <InsetGroup title="Appearance & Storage">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+          <div>
+            <div className="font-semibold text-[#111113] dark:text-white">Color Theme</div>
+            <div className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+              Follow macOS/Windows system theme or force Daylight / Obsidian OLED
+            </div>
           </div>
+          <PillSegmentedControl<AppearanceMode>
+            layoutGroupId="settingsAppearanceMode"
+            value={appearanceMode}
+            onChange={onChangeAppearance}
+            options={[
+              { id: "system", label: "Auto", icon: <Sparkles className="h-3.5 w-3.5" /> },
+              { id: "light", label: "Light", icon: <Sun className="h-3.5 w-3.5" /> },
+              { id: "dark", label: "OLED Dark", icon: <Moon className="h-3.5 w-3.5" /> },
+            ]}
+          />
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleReducedTransparency}
-          className="flex w-full items-center justify-between rounded-2xl border border-slate-200/85 bg-crystal/75 p-4 text-left dark:border-slate-800 dark:bg-night-900/65"
-        >
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <div>
-            <div className="font-bold text-ink dark:text-white">Reduced Transparency</div>
-            <div className="text-[11px] text-slate-500">
+            <div className="font-semibold text-[#111113] dark:text-white">Reduced Transparency</div>
+            <div className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
               {reducedTransparency ? "High-contrast opaque surfaces enabled" : "Layered Liquid Glass translucency enabled"}
             </div>
           </div>
-          <span className="rounded-xl bg-glacier-500/15 px-3 py-1 font-semibold text-glacier-600 dark:text-glacier-300">
-            {reducedTransparency ? "On" : "Off"}
-          </span>
-        </button>
+          <IosSwitch
+            checked={reducedTransparency}
+            onChange={() => onToggleReducedTransparency()}
+            tone="blue"
+            ariaLabel="Toggle Reduced Transparency"
+          />
+        </div>
 
-        <div>
-          <label className="mb-1.5 block font-semibold text-ink dark:text-slate-200">
-            Default Pooled Allocation Policy (for Virtual Pooled Folders)
-          </label>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+          <div>
+            <div className="font-semibold text-[#111113] dark:text-white">Default Pooled Allocation Policy</div>
+            <div className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+              Applies when storing files inside Virtual Pooled Folders
+            </div>
+          </div>
           <select
             value={currentPolicy}
             onChange={async (e) => {
@@ -1101,7 +1102,7 @@ export function SettingsAboutView({
               await onRefresh();
               onBanner("success", `Updated default allocation policy to ${e.target.value}`);
             }}
-            className="db-input w-full"
+            className="db-input"
           >
             <option value="max_available">Maximum Net Available Capacity</option>
             <option value="balanced">Balanced Utilization (%)</option>
@@ -1112,31 +1113,33 @@ export function SettingsAboutView({
             <option value="file_type_affinity">MIME File-Type Affinity</option>
           </select>
         </div>
-      </div>
+      </InsetGroup>
 
-      {/* Notifications & Sound Assets (Section 20 Mandatory) */}
-      <div className="db-glass-card space-y-4 rounded-3xl p-6">
+      {/* Notifications & Sound Assets */}
+      <div className="db-glass-card space-y-4 rounded-[28px] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Bell className="h-5 w-5 text-glacier-500" />
+          <div className="flex items-center gap-3">
+            <IconTile tone="purple" size="md">
+              <Bell className="h-4 w-4" />
+            </IconTile>
             <div>
-              <h3 className="font-display text-base font-bold text-ink dark:text-white">
-                Notifications & Crystal Sound Chimes
+              <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
+                Notifications &amp; Crystal Sound Chimes
               </h3>
-              <p className="text-slate-500">
+              <p className="text-[#6E6E73] dark:text-[#8E8E93]">
                 Original Apache-2.0 polyphonic glass chimes with deduplication across reconnects.
               </p>
             </div>
           </div>
 
-          <button
+          <CapsuleButton
             type="button"
+            variant="secondary"
             onClick={() => playDriveBankSound("upload-complete", { forceTest: true })}
-            className="db-btn-secondary"
           >
-            <Volume2 className="h-3.5 w-3.5 text-glacier-500" />
+            <Volume2 className="h-3.5 w-3.5 text-[#0A84FF]" />
             Play Test Sound
-          </button>
+          </CapsuleButton>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -1151,23 +1154,22 @@ export function SettingsAboutView({
             { label: "Large transfers only (>= 50 MB)", key: "largeTransfersOnly" as const },
             { label: "Quiet / Do Not Disturb mode", key: "quietMode" as const },
           ].map((item) => (
-            <label
+            <div
               key={item.key}
-              className="flex cursor-pointer items-center justify-between rounded-2xl border border-slate-200/80 bg-crystal/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-night-900/65"
+              className="flex items-center justify-between gap-3 rounded-[18px] border border-black/[0.06] bg-black/[0.025] px-4 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.035]"
             >
-              <span className="font-medium text-ink dark:text-slate-200">{item.label}</span>
-              <input
-                type="checkbox"
+              <span className="font-medium text-[#111113] dark:text-white">{item.label}</span>
+              <IosSwitch
                 checked={Boolean(notifPrefs[item.key])}
-                onChange={(e) => updateNotif({ [item.key]: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 text-glacier-500"
+                onChange={(next) => updateNotif({ [item.key]: next })}
+                ariaLabel={item.label}
               />
-            </label>
+            </div>
           ))}
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-crystal/70 px-4 py-3 dark:border-slate-800 dark:bg-night-900/65">
-          <span className="font-semibold text-ink dark:text-slate-200">Chime Volume</span>
+        <div className="flex items-center gap-4 rounded-[18px] border border-black/[0.06] bg-black/[0.025] px-4 py-3 dark:border-white/[0.08] dark:bg-white/[0.035]">
+          <span className="font-semibold text-[#111113] dark:text-white">Chime Volume</span>
           <input
             type="range"
             min={0.05}
@@ -1175,83 +1177,85 @@ export function SettingsAboutView({
             step={0.05}
             value={notifPrefs.volume}
             onChange={(e) => updateNotif({ volume: Number(e.target.value) })}
-            className="flex-1 accent-glacier-500"
+            className="flex-1 accent-[#0A84FF]"
           />
-          <span className="w-10 text-right tabular-nums font-mono">{Math.round(notifPrefs.volume * 100)}%</span>
+          <span className="w-10 text-right tabular-nums font-mono text-[#111113] dark:text-white">
+            {Math.round(notifPrefs.volume * 100)}%
+          </span>
         </div>
       </div>
 
       {/* Native Windows Shell & Auto-Updates */}
       {desktopBridge && desktopState && (
-        <div className="db-glass-card space-y-4 rounded-3xl p-6">
+        <div className="db-glass-card space-y-4 rounded-[28px] p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-base font-bold text-ink dark:text-white">
-              Windows 10/11 Desktop & Software Updates
+            <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
+              Windows 10/11 Desktop &amp; Software Updates
             </h3>
             {onCheckDesktopUpdates && (
-              <button type="button" onClick={() => void onCheckDesktopUpdates()} className="db-btn-primary">
+              <CapsuleButton type="button" variant="primary" onClick={() => void onCheckDesktopUpdates()}>
                 <RefreshCw className="h-3.5 w-3.5" />
                 Check for Updates
-              </button>
+              </CapsuleButton>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <label className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-crystal/70 px-3.5 py-2.5 font-medium dark:border-slate-800 dark:bg-night-900/65">
-              <input
-                type="checkbox"
+            <div className="flex items-center justify-between gap-3 rounded-[18px] border border-black/[0.06] bg-black/[0.025] px-4 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.035]">
+              <span className="font-medium text-[#111113] dark:text-white">Minimize to System Tray on close</span>
+              <IosSwitch
                 checked={desktopState.config.minimizeToTray}
-                onChange={async (e) => {
-                  await desktopBridge.updatePreferences({ minimizeToTray: e.target.checked });
+                onChange={async (next) => {
+                  await desktopBridge.updatePreferences({ minimizeToTray: next });
                   await onReloadDesktopState?.();
                 }}
+                ariaLabel="Minimize to System Tray"
               />
-              Minimize to System Tray on close
-            </label>
-            <label className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-crystal/70 px-3.5 py-2.5 font-medium dark:border-slate-800 dark:bg-night-900/65">
-              <input
-                type="checkbox"
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-[18px] border border-black/[0.06] bg-black/[0.025] px-4 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.035]">
+              <span className="font-medium text-[#111113] dark:text-white">Launch at Windows sign-in</span>
+              <IosSwitch
                 checked={desktopState.config.launchAtStartup}
-                onChange={async (e) => {
-                  await desktopBridge.updatePreferences({ launchAtStartup: e.target.checked });
+                onChange={async (next) => {
+                  await desktopBridge.updatePreferences({ launchAtStartup: next });
                   await onReloadDesktopState?.();
                 }}
+                ariaLabel="Launch at startup"
               />
-              Launch at Windows sign-in
-            </label>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-crystal/80 p-3.5 dark:bg-night-900/65">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-black/[0.06] bg-black/[0.025] p-3.5 dark:border-white/[0.08] dark:bg-white/[0.035]">
             <div>
-              <div className="text-[10px] text-slate-400">Default Download Directory</div>
-              <div className="font-mono text-ink dark:text-slate-200">{desktopState.config.downloadDir}</div>
+              <div className="text-[10px] text-[#8E8E93]">Default Download Directory</div>
+              <div className="font-mono text-[#111113] dark:text-[#E5E5EA]">{desktopState.config.downloadDir}</div>
             </div>
-            <button
+            <CapsuleButton
               type="button"
+              variant="secondary"
               onClick={async () => {
                 await desktopBridge.pickDownloadDir();
                 await onReloadDesktopState?.();
               }}
-              className="db-btn-secondary"
             >
               Change Folder
-            </button>
+            </CapsuleButton>
           </div>
         </div>
       )}
 
       {/* About Card */}
-      <div className="db-glass-card rounded-3xl p-6">
+      <div className="db-glass-card rounded-[28px] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-base font-bold text-ink dark:text-white">
-              DriveBank V3.0.0 — Liquid Glass Open Source Edition
+            <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
+              DriveBank V3.0.0 — Apple Liquid Glass Edition
             </h3>
-            <p className="mt-1 text-slate-500">
-              Apache License 2.0 • Physical & Pooled Google Drive Routing • 27-Tool MCP & SDKs • Ed25519 Signed Auto-Updates
+            <p className="mt-1 text-[#6E6E73] dark:text-[#8E8E93]">
+              Apache License 2.0 • Physical &amp; Pooled Google Drive Routing • 27-Tool MCP &amp; SDKs • Ed25519 Signed Auto-Updates
             </p>
           </div>
-          <span className="rounded-full bg-glacier-500/15 px-3.5 py-1 font-mono font-bold text-glacier-600 dark:text-glacier-300">
+          <span className="rounded-full bg-[#0A84FF]/14 px-3.5 py-1 font-mono font-bold text-[#0A84FF]">
             v3.0.0
           </span>
         </div>

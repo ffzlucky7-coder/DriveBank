@@ -5,10 +5,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
-## [3.0.0] — 2026-11-28 — Liquid Glass Open Source Edition
+## [3.0.0] — 2026-11-30 — Liquid Glass Open Source Edition
 
 ### Highlights
-- **Liquid Glass ("Cloud Crystal") Design System**: Complete visual and interaction overhaul across Web and Windows 10/11 Desktop with Light (`Pearl` / `Crystal` / `Glacier`) and Dark (`Midnight` / `Deep Glass` / `Ice Blue`) palettes, bundled SIL-OFL `Inter Variable` + `Manrope Variable` typography, tabular telemetry numerals, and reduced-transparency / reduced-motion accessibility modes.
+- **Apple Liquid Glass & macOS Tahoe UI Overhaul**: Cohesive OLED Dark (`#000000`) & Daylight (`#F5F5F7`) optical glass surfaces across Web and Windows 10/11 Desktop, quiet ambient mesh glow, 45° specular rims, shared `layoutId` spring navigation indicators, floating glass toasts, iOS switches, bundled SIL-OFL `Inter Variable` + `Manrope Variable` typography, tabular telemetry numerals, and reduced-transparency / reduced-motion accessibility modes.
 - **Physical & Virtual Google Drive Folder Routing**:
   - Added explicit `PHYSICAL_PROVIDER_FOLDER` and `VIRTUAL_POOLED_FOLDER` destination types across VFS, allocator, REST API, MCP, SDKs, CLI, and UI.
   - Fixed subfolder creation and direct uploads inside existing connected Google Drive folders (`/DriveBank/All Drives/<Account>/...`) so files are created with the real Google Drive folder ID as parent, verified against Google Drive `parents` metadata, and never silently pooled to another account.
@@ -18,8 +18,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   - Added support for both `dbk_muse_...` and generic `dbk_agent_...` scoped connector credentials.
 - **27-Tool Remote MCP, REST, Python/TS SDK & CLI Suite**:
   - Added 6 folder-discovery and routing tools (`drivebank_list_authorized_folders`, `drivebank_get_folder_info`, `drivebank_list_folder_contents`, `drivebank_search_folders`, `drivebank_resolve_folder`, `drivebank_get_authorized_destinations`) alongside all 21 preserved V2 tools.
-- **Full-Window Cloud Crystal File Explorer**:
-  - Rebuilt File Explorer into a resizable 3-pane desktop-grade workspace with tree navigation, back/forward history, breadcrumbs, global search (`Ctrl+F`), recursive folder upload, Grid / virtualized List (5,000+ items) / Miller Column views, multi-select, keyboard shortcuts (`Ctrl+A/C/X/V`, `F2`, `Delete`, `Escape`), drag-and-drop, context menus, inline previews, and right-hand Inspector.
+- **Full-Window Apple Finder File Explorer**:
+  - Rebuilt File Explorer with collision-free `.apple-finder-grid` rows, beveled `AppleFolderEmblem` folder glyphs, two-tier folder/file metadata rows, circular selection rings, toggleable Locations sidebar, tree navigation, back/forward history, breadcrumbs, global search (`Ctrl+F`), recursive folder upload, Grid / virtualized List (5,000+ items) / Miller Column views, multi-select, keyboard shortcuts (`Ctrl+A/C/X/V`, `F2`, `Delete`, `Escape`), drag-and-drop, spring context menus, inline previews, and right-hand Inspector.
 - **Non-Destructive Clear Transfer History & Clear Agent Activity**:
   - Added toolbar `Clear History` (Transfer Center) and `Clear Activity` (Agent Activity) with Liquid Glass confirmation modals supporting status, connector, selection, date-range, and configurable retention clearing while preserving Google Drive files, active sessions, idempotency keys, and tamper-evident `AuditEvent` hash chains.
 - **Floating Transfer Island, Accurate Stall Telemetry & Polyphonic Chimes**:

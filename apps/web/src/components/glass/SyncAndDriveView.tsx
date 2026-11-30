@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import {
   CheckCircle2,
   ExternalLink,
@@ -13,6 +14,11 @@ import {
   Trash2,
 } from "lucide-react";
 import type { GoogleAccountDTO } from "@drivebank/shared";
+import {
+  AppleSprings,
+  CapsuleButton,
+  IconTile,
+} from "@/components/apple/LiquidPrimitives";
 import { formatRelativeDate } from "@/lib/format";
 import type { DesktopUpdateInfo, DesktopUpdateProgress } from "./UpdateDialog";
 
@@ -116,8 +122,8 @@ export function SyncAndDriveView({
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="db-title-page">Sync & Windows Virtual Drive</h1>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <h1 className="db-title-page">Sync &amp; Windows Virtual Drive</h1>
+        <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
           Mount your unified Google Drive pool as a native Windows drive letter and mirror local folders with SHA-256 verification.
         </p>
       </div>
@@ -125,35 +131,40 @@ export function SyncAndDriveView({
       {desktopBridge && desktopState ? (
         <>
           {/* Native Windows Virtual Drive Z: Hero Card */}
-          <div className="db-glass-card rounded-3xl p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={AppleSprings.glass}
+            className="db-glass-card rounded-[28px] p-6"
+          >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-glacier-500 text-white shadow-sm">
+                <IconTile tone="blue" size="lg" className="!h-12 !w-12 !rounded-[16px]">
                   <HardDrive className="h-6 w-6" />
-                </div>
+                </IconTile>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-extrabold text-ink dark:text-white">
+                    <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
                       Windows Explorer Virtual Drive ({desktopState.virtualDrive.driveLetter})
                     </h3>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         desktopState.virtualDrive.mounted
-                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                          : "bg-slate-200/80 text-slate-600 dark:bg-night-700 dark:text-slate-300"
+                          ? "bg-[#30D158]/15 text-[#1C8B3A] dark:text-[#30D158]"
+                          : "bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.1] dark:text-[#AEAEB2]"
                       }`}
                     >
                       {desktopState.virtualDrive.mounted ? "Mounted" : "Unmounted"}
                     </span>
                   </div>
-                  <p className="mt-1 max-w-xl text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 max-w-xl text-xs text-[#6E6E73] dark:text-[#8E8E93]">
                     {desktopState.virtualDrive.message}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500">
-                    <span className="rounded-lg bg-crystal px-2 py-0.5 dark:bg-night-900">
+                  <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+                    <span className="rounded-full border border-black/[0.06] bg-black/[0.03] px-2.5 py-0.5 dark:border-white/[0.08] dark:bg-white/[0.05]">
                       WinFsp Driver: {desktopState.virtualDrive.winfspInstalled ? "Ready" : "WebDAV Fallback Ready"}
                     </span>
-                    <span className="rounded-lg bg-crystal px-2 py-0.5 dark:bg-night-900">
+                    <span className="rounded-full border border-black/[0.06] bg-black/[0.03] px-2.5 py-0.5 dark:border-white/[0.08] dark:bg-white/[0.05]">
                       DPAPI Vault: {desktopState.hasDpapiToken ? "Encrypted & Active" : "Standby"}
                     </span>
                   </div>
@@ -168,7 +179,7 @@ export function SyncAndDriveView({
                     await desktopBridge.updatePreferences({ preferredDriveLetter: e.target.value });
                     await onReloadDesktopState?.();
                   }}
-                  className="db-input"
+                  className="db-input rounded-full px-3 py-1.5"
                 >
                   {["Z", "Y", "X", "W", "V", "M"].map((ltr) => (
                     <option key={ltr} value={ltr}>
@@ -178,8 +189,9 @@ export function SyncAndDriveView({
                 </select>
 
                 {!desktopState.virtualDrive.mounted ? (
-                  <button
+                  <CapsuleButton
                     type="button"
+                    variant="primary"
                     disabled={busyDrive}
                     onClick={async () => {
                       setBusyDrive(true);
@@ -193,23 +205,23 @@ export function SyncAndDriveView({
                         setBusyDrive(false);
                       }
                     }}
-                    className="db-btn-primary"
                   >
                     <HardDrive className="h-3.5 w-3.5" />
-                    {busyDrive ? "Mounting..." : `Mount DriveBank (${desktopState.config.preferredDriveLetter}:)`}
-                  </button>
+                    {busyDrive ? "Mounting…" : `Mount DriveBank (${desktopState.config.preferredDriveLetter}:)`}
+                  </CapsuleButton>
                 ) : (
                   <>
-                    <button
+                    <CapsuleButton
                       type="button"
+                      variant="secondary"
                       onClick={() => void desktopBridge.openDriveExplorer?.()}
-                      className="db-btn-secondary"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       Open in Explorer
-                    </button>
-                    <button
+                    </CapsuleButton>
+                    <CapsuleButton
                       type="button"
+                      variant="destructive"
                       disabled={busyDrive}
                       onClick={async () => {
                         setBusyDrive(true);
@@ -221,22 +233,23 @@ export function SyncAndDriveView({
                           setBusyDrive(false);
                         }
                       }}
-                      className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/50"
                     >
                       Unmount {desktopState.virtualDrive.driveLetter}
-                    </button>
+                    </CapsuleButton>
                   </>
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Automatic Windows Folder Synchronization */}
-          <div className="db-glass-card rounded-3xl p-6">
+          <div className="db-glass-card rounded-[28px] p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-ink dark:text-white">Automatic Windows Folder Synchronization</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="font-display text-sm font-bold text-[#111113] dark:text-white">
+                  Automatic Windows Folder Synchronization
+                </h3>
+                <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
                   Conflict-safe local-to-DriveBank folder mirroring with streaming SHA-256 comparison.
                 </p>
               </div>
@@ -256,64 +269,64 @@ export function SyncAndDriveView({
                   <option value="upload-only">Upload-Only</option>
                   <option value="download-only">Download-Only</option>
                 </select>
-                <button
+                <CapsuleButton
                   type="button"
+                  variant="primary"
                   onClick={async () => {
                     await desktopBridge.addSyncRule({ remotePath: syncRemotePath, mode: syncMode, realtime: true });
                     await onReloadDesktopState?.();
                     onBanner("success", "Added Windows folder sync rule.");
                   }}
-                  className="db-btn-primary"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Select Local Folder
-                </button>
+                </CapsuleButton>
               </div>
             </div>
 
             {desktopState.config.syncRules.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400 dark:border-slate-800">
+              <div className="rounded-[20px] border border-dashed border-black/[0.12] p-6 text-center text-xs text-[#6E6E73] dark:border-white/[0.14] dark:text-[#8E8E93]">
                 No local Windows folders paired yet. Click <strong>Select Local Folder</strong> to keep a local project directory synced with DriveBank.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="apple-inset-group overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                 {desktopState.config.syncRules.map((rule) => (
                   <div
                     key={rule.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-crystal/75 px-4 py-3 text-xs dark:border-slate-800 dark:bg-night-900/60"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs"
                   >
                     <div>
-                      <div className="font-semibold text-ink dark:text-white">
-                        {rule.localPath} <span className="text-glacier-500">↔</span>{" "}
+                      <div className="font-semibold text-[#111113] dark:text-white">
+                        {rule.localPath} <span className="text-[#0A84FF]">↔</span>{" "}
                         <span className="font-mono">{rule.remotePath}</span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
+                      <div className="mt-0.5 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                         Mode: {rule.mode} • Last synced: {formatRelativeDate(rule.lastSyncAt)}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button
+                      <CapsuleButton
                         type="button"
+                        variant="secondary"
                         onClick={async () => {
                           const pre = await desktopBridge.runSyncRule({ ruleId: rule.id, dryRun: true });
                           onBanner("info", `Dry-run preview: ${pre.actions.length} pending file action(s).`);
                         }}
-                        className="db-btn-secondary"
                       >
                         Dry-Run
-                      </button>
-                      <button
+                      </CapsuleButton>
+                      <CapsuleButton
                         type="button"
+                        variant="primary"
                         onClick={async () => {
                           const out = await desktopBridge.runSyncRule({ ruleId: rule.id, dryRun: false });
                           await onReloadDesktopState?.();
                           onBanner("success", `Synchronized ${out.actions.length} file(s).`);
                         }}
-                        className="db-btn-primary"
                       >
                         <Play className="h-3 w-3" />
                         Sync Now
-                      </button>
+                      </CapsuleButton>
                       {desktopBridge.removeSyncRule && (
                         <button
                           type="button"
@@ -321,7 +334,7 @@ export function SyncAndDriveView({
                             await desktopBridge.removeSyncRule!(rule.id);
                             await onReloadDesktopState?.();
                           }}
-                          className="rounded-xl p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-full p-2 text-[#8E8E93] transition hover:bg-[#FF453A]/12 hover:text-[#FF453A]"
                           title="Remove sync rule"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -335,16 +348,16 @@ export function SyncAndDriveView({
           </div>
         </>
       ) : (
-        <div className="db-glass-card rounded-3xl p-6">
+        <div className="db-glass-card rounded-[28px] p-6">
           <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-glacier-500/10 text-glacier-600 dark:text-sky-300">
+            <IconTile tone="blue" size="lg">
               <Laptop className="h-5 w-5" />
-            </div>
+            </IconTile>
             <div>
-              <h3 className="text-base font-bold text-ink dark:text-white">
-                Windows Virtual Drive (Z:) & Native Folder Sync
+              <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
+                Windows Virtual Drive (Z:) &amp; Native Folder Sync
               </h3>
-              <p className="mt-1 max-w-2xl text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 max-w-2xl text-xs text-[#6E6E73] dark:text-[#8E8E93]">
                 Open <strong>DriveBank Desktop V3</strong> on Windows 10/11 to mount your unified Google Drive pool directly as <code>DriveBank (Z:)</code> in Windows File Explorer with DPAPI-encrypted credentials and automatic background folder sync.
               </p>
             </div>
@@ -353,33 +366,37 @@ export function SyncAndDriveView({
       )}
 
       {/* Cloud Provider Delta-Sync Cursors */}
-      <div className="db-glass-card rounded-3xl p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <FolderSync className="h-4 w-4 text-glacier-500" />
-          <h3 className="text-sm font-bold text-ink dark:text-white">Google Drive Incremental Indexer Status</h3>
+      <div className="db-glass-card rounded-[28px] p-6">
+        <div className="mb-4 flex items-center gap-2.5">
+          <IconTile tone="cyan" size="sm">
+            <FolderSync className="h-3.5 w-3.5" />
+          </IconTile>
+          <h3 className="font-display text-sm font-bold text-[#111113] dark:text-white">
+            Google Drive Incremental Indexer Status
+          </h3>
         </div>
-        <div className="space-y-2.5">
+        <div className="apple-inset-group overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
           {accounts.map((a) => (
             <div
               key={a.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/75 bg-crystal/75 px-4 py-3 text-xs dark:border-slate-800 dark:bg-night-900/60"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs"
             >
               <div>
-                <div className="flex items-center gap-2 font-semibold text-ink dark:text-white">
+                <div className="flex items-center gap-2 font-semibold text-[#111113] dark:text-white">
                   <span>{a.email}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#30D158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
                     <CheckCircle2 className="h-3 w-3" />
                     {a.sync_state}
                   </span>
                 </div>
-                <div className="mt-0.5 tabular-nums text-[11px] text-slate-500">
+                <div className="mt-0.5 tabular-nums text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
                   {a.indexed_files_count} indexed files • Last synced {formatRelativeDate(a.last_sync_at)}
                 </div>
               </div>
-              <button type="button" onClick={() => void onSyncAccount(a.id)} className="db-btn-secondary">
+              <CapsuleButton type="button" variant="secondary" onClick={() => void onSyncAccount(a.id)}>
                 <RefreshCw className="h-3.5 w-3.5" />
                 Trigger Delta Sync
-              </button>
+              </CapsuleButton>
             </div>
           ))}
         </div>

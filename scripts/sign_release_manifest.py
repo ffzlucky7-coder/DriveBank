@@ -191,10 +191,10 @@ def main() -> None:
         "update_signature_verified": True,
         "release_page_url": f"https://github.com/{args.repo_slug}/releases/tag/v{args.version}",
         "release_notes": [
-            "DriveBank V3.0.0 — Liquid Glass Open Source Edition",
+            "DriveBank V3.0.0 — Apple Liquid Glass Open Source Edition",
             "Explicit PHYSICAL_PROVIDER_FOLDER & VIRTUAL_POOLED_FOLDER routing with real Google Drive parent verification",
             "Granular AI agent folder grants ('Grant agent access') and 27-tool MCP, REST, Python/TS SDK, and CLI suite",
-            "Full-window Cloud Crystal File Explorer, animated splash, 7-step onboarding, and polyphonic completion chimes",
+            "Apple Finder File Explorer with beveled folder rows, Liquid Glass surfaces, floating toasts, and polyphonic chimes",
             "Non-destructive Clear History & Clear Activity controls preserving cloud files and tamper-evident audit chains",
             "Ed25519 + SHA-256 cryptographically verified Windows desktop auto-update engine with active-transfer deferral",
         ],

@@ -20,34 +20,36 @@
 
 @layer base {
   :root {
-    /* Apple iOS 26 / macOS Tahoe Liquid Glass — Light Monochrome Palette */
-    --lg-bg: #ffffff;
-    --lg-surface: #f7f7fa;
-    --lg-cell: #f2f2f7;
-    --lg-cell-raised: #e5e5ea;
-    --lg-separator: rgba(60, 60, 67, 0.14);
-    --lg-separator-strong: rgba(60, 60, 67, 0.22);
-    --lg-text: #000000;
+    /* Apple iOS 26 / macOS Tahoe Liquid Glass — Daylight Monochrome Canvas */
+    --lg-bg: #f5f5f7;
+    --lg-surface: #ffffff;
+    --lg-cell: rgba(255, 255, 255, 0.78);
+    --lg-cell-raised: rgba(255, 255, 255, 0.96);
+    --lg-cell-inset: rgba(118, 118, 128, 0.08);
+    --lg-separator: rgba(60, 60, 67, 0.11);
+    --lg-separator-strong: rgba(60, 60, 67, 0.19);
+    --lg-text: #111113;
     --lg-text-m: #6e6e73;
-    --lg-text-d: #aeaeb2;
+    --lg-text-d: #9a9aa0;
 
-    --lg-glass-tint: rgba(250, 250, 252, 0.68);
-    --lg-glass-elevated: rgba(255, 255, 255, 0.82);
-    --lg-glass-sheen: rgba(255, 255, 255, 0.52);
-    --lg-glass-rim: rgba(255, 255, 255, 0.85);
-    --lg-glass-rim-dim: rgba(60, 60, 67, 0.10);
-    --lg-glass-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.04);
-    --lg-glass-shadow-float: 0 24px 54px -12px rgba(0, 0, 0, 0.14), 0 4px 16px -2px rgba(0, 0, 0, 0.06);
+    --lg-glass-tint: rgba(255, 255, 255, 0.70);
+    --lg-glass-elevated: rgba(255, 255, 255, 0.86);
+    --lg-glass-sheen: rgba(255, 255, 255, 0.65);
+    --lg-glass-inner-top: rgba(255, 255, 255, 0.94);
+    --lg-glass-rim: rgba(255, 255, 255, 0.96);
+    --lg-glass-rim-dim: rgba(60, 60, 67, 0.08);
+    --lg-glass-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    --lg-glass-shadow-float: 0 26px 60px -14px rgba(15, 23, 42, 0.16), 0 4px 16px -2px rgba(15, 23, 42, 0.06);
 
-    /* Apple System Accents (semantic use only) */
-    --lg-blue: #0a84ff;
-    --lg-green: #30d158;
-    --lg-orange: #ff9f0a;
-    --lg-red: #ff453a;
-    --lg-cyan: #64d2ff;
-    --lg-purple: #bf5af2;
+    /* Apple System Semantic Accents */
+    --lg-blue: #007aff;
+    --lg-green: #28cd41;
+    --lg-orange: #ff9500;
+    --lg-red: #ff3b30;
+    --lg-cyan: #32ade6;
+    --lg-purple: #af52de;
 
-    /* Backwards-compatible aliases */
+    /* Compatibility Aliases */
     --db-canvas: var(--lg-bg);
     --db-crystal: var(--lg-surface);
     --db-glacier: var(--lg-cell);
@@ -62,24 +64,26 @@
   }
 
   .dark {
-    /* Apple iOS 26 / macOS Tahoe Liquid Glass — True OLED Monochrome Palette */
+    /* Apple iOS 26 / macOS Tahoe Liquid Glass — True OLED Obsidian Monochrome */
     --lg-bg: #000000;
-    --lg-surface: #0b0b0d;
-    --lg-cell: #1c1c1e;
-    --lg-cell-raised: #2c2c2e;
+    --lg-surface: #0c0c0e;
+    --lg-cell: rgba(28, 28, 30, 0.72);
+    --lg-cell-raised: rgba(44, 44, 46, 0.88);
+    --lg-cell-inset: rgba(255, 255, 255, 0.06);
     --lg-separator: rgba(255, 255, 255, 0.10);
     --lg-separator-strong: rgba(255, 255, 255, 0.17);
     --lg-text: #ffffff;
     --lg-text-m: #8e8e93;
     --lg-text-d: #636366;
 
-    --lg-glass-tint: rgba(28, 28, 30, 0.64);
-    --lg-glass-elevated: rgba(36, 36, 40, 0.78);
-    --lg-glass-sheen: rgba(255, 255, 255, 0.10);
+    --lg-glass-tint: rgba(22, 22, 24, 0.72);
+    --lg-glass-elevated: rgba(30, 30, 34, 0.84);
+    --lg-glass-sheen: rgba(255, 255, 255, 0.11);
+    --lg-glass-inner-top: rgba(255, 255, 255, 0.14);
     --lg-glass-rim: rgba(255, 255, 255, 0.34);
-    --lg-glass-rim-dim: rgba(255, 255, 255, 0.06);
-    --lg-glass-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.42);
-    --lg-glass-shadow-float: 0 28px 64px -14px rgba(0, 0, 0, 0.85), 0 6px 20px rgba(0, 0, 0, 0.55);
+    --lg-glass-rim-dim: rgba(255, 255, 255, 0.05);
+    --lg-glass-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.78), 0 2px 10px rgba(0, 0, 0, 0.45);
+    --lg-glass-shadow-float: 0 30px 68px -14px rgba(0, 0, 0, 0.92), 0 6px 22px rgba(0, 0, 0, 0.55);
 
     --lg-blue: #0a84ff;
     --lg-green: #30d158;
@@ -102,21 +106,21 @@
 }
 
 @layer components {
-  /* Monochrome Apple Canvas with whisper-quiet ambient edge luminance */
+  /* Monochrome Apple Canvas with quiet optical edge light */
   .apple-canvas,
   .db-ambient-bg {
     background-color: var(--lg-bg);
     background-image:
-      radial-gradient(900px circle at 12% -6%, rgba(10, 132, 255, 0.045), transparent 55%),
-      radial-gradient(760px circle at 92% 4%, rgba(100, 210, 255, 0.04), transparent 52%);
+      radial-gradient(960px circle at 14% -8%, rgba(10, 132, 255, 0.055), transparent 56%),
+      radial-gradient(820px circle at 90% 8%, rgba(100, 210, 255, 0.045), transparent 52%);
   }
 
   .dark .apple-canvas,
   .dark .db-ambient-bg {
     background-color: #000000;
     background-image:
-      radial-gradient(920px circle at 10% -8%, rgba(10, 132, 255, 0.075), transparent 55%),
-      radial-gradient(780px circle at 92% 6%, rgba(100, 210, 255, 0.045), transparent 54%);
+      radial-gradient(960px circle at 12% -10%, rgba(10, 132, 255, 0.085), transparent 56%),
+      radial-gradient(820px circle at 92% 6%, rgba(100, 210, 255, 0.045), transparent 54%);
   }
 
   /* 5-Layer Apple Liquid Glass Stack */
@@ -126,9 +130,9 @@
     position: relative;
     background: var(--lg-glass-tint);
     border: 1px solid var(--lg-separator);
-    box-shadow: var(--lg-glass-shadow);
-    backdrop-filter: blur(28px) saturate(185%) contrast(1.03);
-    -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(1.03);
+    box-shadow: inset 0 1px 0 var(--lg-glass-inner-top), var(--lg-glass-shadow);
+    backdrop-filter: blur(28px) saturate(190%) contrast(1.03);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) contrast(1.03);
     transition:
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 200ms ease,
@@ -139,10 +143,10 @@
   .db-glass-panel {
     background: var(--lg-glass-elevated);
     border-color: var(--lg-separator-strong);
-    box-shadow: var(--lg-glass-shadow-float);
+    box-shadow: inset 0 1px 0 var(--lg-glass-inner-top), var(--lg-glass-shadow-float);
   }
 
-  /* Layer 2 + Layer 4: 45-deg additive specular hairline rim on top/left edge */
+  /* Diagonal 45-deg Specular Rim */
   .liquid-glass::after,
   .db-glass-panel::after,
   .db-glass-card::after {
@@ -155,10 +159,10 @@
     background: conic-gradient(
       from 315deg at 50% 50%,
       var(--lg-glass-rim) 0deg,
-      var(--lg-glass-sheen) 60deg,
+      var(--lg-glass-sheen) 62deg,
       var(--lg-glass-rim-dim) 140deg,
       var(--lg-glass-rim-dim) 260deg,
-      var(--lg-glass-sheen) 320deg,
+      var(--lg-glass-sheen) 318deg,
       var(--lg-glass-rim) 360deg
     );
     -webkit-mask:
@@ -173,27 +177,27 @@
   }
 
   .db-glass-sidebar {
-    background: rgba(247, 247, 250, 0.78);
+    background: rgba(246, 246, 249, 0.78);
     border-right: 1px solid var(--lg-separator);
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(34px) saturate(185%);
+    -webkit-backdrop-filter: blur(34px) saturate(185%);
   }
 
   .dark .db-glass-sidebar {
-    background: rgba(14, 14, 16, 0.84);
+    background: rgba(12, 12, 14, 0.82);
     border-right: 1px solid var(--lg-separator);
   }
 
-  /* Smooth top blur chrome */
+  /* Smooth Top Frosted Chrome */
   .liquid-top-blur {
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(248, 248, 250, 0.72);
     backdrop-filter: blur(28px) saturate(185%);
     -webkit-backdrop-filter: blur(28px) saturate(185%);
     border-bottom: 1px solid var(--lg-separator);
   }
 
   .dark .liquid-top-blur {
-    background: rgba(12, 12, 14, 0.76);
+    background: rgba(10, 10, 12, 0.76);
     border-bottom: 1px solid var(--lg-separator);
   }
 
@@ -202,16 +206,29 @@
     background: var(--lg-cell);
     border-radius: 22px;
     border: 1px solid var(--lg-separator);
+    box-shadow: inset 0 1px 0 var(--lg-glass-inner-top);
   }
 
-  .dark .apple-inset-group {
-    background: var(--lg-cell);
-    border: 1px solid var(--lg-separator);
+  /* Interactive Apple Finder List Grid (guarantees zero overlap for Actions/Size) */
+  .apple-finder-grid {
+    display: grid;
+    align-items: center;
+    gap: 12px;
+    grid-template-columns: minmax(210px, 1fr) 82px 118px;
+  }
+
+  @media (min-width: 768px) {
+    .apple-finder-grid {
+      grid-template-columns: minmax(240px, 2fr) minmax(135px, 0.95fr) 104px 82px 132px;
+    }
   }
 
   /* Pill CTA Buttons */
   .db-btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A84FF] px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 ease-spring hover:brightness-110 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]/60 disabled:pointer-events-none disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0A84FF] px-4 py-2 text-[13px] font-semibold text-white transition-all duration-150 ease-spring hover:brightness-110 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]/60 disabled:pointer-events-none disabled:opacity-45;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 2px 10px -2px rgba(10, 132, 255, 0.42);
   }
 
   .db-btn-secondary {
@@ -219,6 +236,7 @@
     background: var(--lg-cell);
     border-color: var(--lg-separator);
     color: var(--lg-text);
+    box-shadow: inset 0 1px 0 var(--lg-glass-inner-top);
   }
 
   .db-btn-secondary:hover {
@@ -231,19 +249,19 @@
   }
 
   .db-btn-ghost:hover {
-    background: var(--lg-cell);
+    background: var(--lg-cell-inset);
     color: var(--lg-text);
   }
 
   .db-input {
-    @apply rounded-[11px] border px-3 py-2 text-[13px] font-medium transition duration-150 focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/25;
-    background: var(--lg-bg);
+    @apply rounded-[12px] border px-3 py-2 text-[13px] font-medium transition duration-150 focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]/25;
+    background: rgba(255, 255, 255, 0.88);
     border-color: var(--lg-separator-strong);
     color: var(--lg-text);
   }
 
   .dark .db-input {
-    background: rgba(28, 28, 30, 0.9);
+    background: rgba(28, 28, 30, 0.88);
     border-color: var(--lg-separator-strong);
     color: #ffffff;
   }
@@ -393,7 +411,7 @@ html[data-glass-quality="off"] .db-glass-card::after {
   -webkit-app-region: no-drag;
 }
 
-/* Custom minimal Apple scrollbars */
+/* Custom Minimal Apple Scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -409,5 +427,5 @@ html[data-glass-quality="off"] .db-glass-card::after {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(142, 142, 147, 0.48);
+  background: rgba(142, 142, 147, 0.50);
 }

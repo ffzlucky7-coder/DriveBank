@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AmbientMesh, IconTile } from "@/components/apple/LiquidPrimitives";
 
 interface State {
   hasError: boolean;
@@ -22,13 +23,16 @@ export class GlassErrorBoundary extends React.Component<{ children: React.ReactN
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="db-ambient-bg flex min-h-screen items-center justify-center p-6">
-          <div className="db-glass-panel max-w-md rounded-2xl p-6 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400">
+        <div className="apple-canvas relative flex min-h-screen items-center justify-center p-6">
+          <AmbientMesh />
+          <div className="db-glass-panel relative z-10 max-w-md rounded-[28px] p-6 text-center">
+            <IconTile tone="red" size="lg" className="mx-auto mb-3">
               <AlertTriangle className="h-5 w-5" />
-            </div>
-            <h2 className="text-base font-bold text-ink dark:text-white">Interface View Recovered</h2>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{this.state.message}</p>
+            </IconTile>
+            <h2 className="font-display text-base font-bold text-[#111113] dark:text-white">
+              Interface View Recovered
+            </h2>
+            <p className="mt-1.5 text-xs text-[#6E6E73] dark:text-[#8E8E93]">{this.state.message}</p>
             <button
               onClick={() => this.setState({ hasError: false, message: "" })}
               className="db-btn-primary mt-4"
