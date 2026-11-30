@@ -55,6 +55,7 @@
     "asarUnpack": [
       "assets/**/*"
     ],
+    "afterPack": "../../infrastructure/scripts/apply_win_exe_icon.cjs",
     "protocols": [
       {
         "name": "DriveBank Protocol",
@@ -63,8 +64,8 @@
     ],
     "win": {
       "icon": "assets/icon.ico",
-      "signAndEditExecutable": false,
       "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": false,
       "target": [
         {
           "target": "nsis",

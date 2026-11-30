@@ -84,6 +84,8 @@ export interface DesktopBridgeHandle {
   pickDownloadDir: () => Promise<string | null>;
   pickAndUploadFiles: (remoteFolderPath: string) => Promise<unknown[]>;
   downloadFileToDisk?: (p: { fileId: string; filename: string; totalBytes: number }) => Promise<unknown>;
+  transferAction?: (p: { taskId: string; action: "pause" | "resume" | "cancel" }) => Promise<unknown>;
+  cancelMatchingTransfer?: (p: { serverJobId?: string; filename?: string; remoteFileId?: string }) => Promise<unknown>;
   addSyncRule: (p: { remotePath: string; mode: string; realtime: boolean }) => Promise<unknown>;
   removeSyncRule?: (ruleId: string) => Promise<unknown>;
   runSyncRule: (p: { ruleId: string; dryRun: boolean }) => Promise<{ actions: Array<{ action: string; filename: string }> }>;
@@ -334,7 +336,7 @@ export function SyncAndDriveView({
                             await desktopBridge.removeSyncRule!(rule.id);
                             await onReloadDesktopState?.();
                           }}
-                          className="rounded-full p-2 text-[#8E8E93] transition hover:bg-[#FF453A]/12 hover:text-[#FF453A]"
+                          className="rounded-full p-2 text-[#8E8E93] transition hover:bg-[#FF453A]/[0.12] hover:text-[#FF453A]"
                           title="Remove sync rule"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

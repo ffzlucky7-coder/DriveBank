@@ -47,7 +47,7 @@ export function SplashScreen({
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#111113] dark:text-white">
             DriveBank
           </h1>
-          <span className="rounded-full bg-[#0A84FF]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#0A84FF]">
+          <span className="rounded-full bg-[#0A84FF]/[0.12] px-2.5 py-0.5 text-[11px] font-bold text-[#0A84FF]">
             V3.0
           </span>
         </div>

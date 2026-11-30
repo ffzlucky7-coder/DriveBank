@@ -45,8 +45,7 @@ export function AppleMotionProvider({ children }: { children: React.ReactNode })
 }
 
 /**
- * Whisper-quiet resting ambient OLED luminance behind frosted Liquid Glass chrome.
- * GPU-composited radial gradients with zero continuous layout or animation overhead.
+ * GPU-composited drifting Apple Mesh Gradient auroras behind frosted Liquid Glass chrome.
  */
 export function AmbientMesh({ className }: { className?: string }) {
   return (
@@ -54,9 +53,10 @@ export function AmbientMesh({ className }: { className?: string }) {
       aria-hidden="true"
       className={clsx("pointer-events-none fixed inset-0 overflow-hidden select-none", className)}
     >
-      <div className="absolute -left-40 -top-44 h-[520px] w-[520px] rounded-full bg-[#0A84FF]/[0.07] blur-[110px] dark:bg-[#0A84FF]/[0.11]" />
-      <div className="absolute -right-36 top-12 h-[440px] w-[440px] rounded-full bg-[#64D2FF]/[0.06] blur-[120px] dark:bg-[#64D2FF]/[0.065]" />
-      <div className="absolute -bottom-48 left-1/3 h-[420px] w-[540px] rounded-full bg-[#5E5CE6]/[0.035] blur-[120px] dark:bg-[#0A84FF]/[0.045]" />
+      <div className="db-mesh-orb-a absolute -left-32 -top-36 h-[560px] w-[560px] rounded-full bg-[#0A84FF]/[0.20] blur-[110px] dark:bg-[#0A84FF]/[0.24]" />
+      <div className="db-mesh-orb-b absolute -right-28 top-6 h-[500px] w-[500px] rounded-full bg-[#5E5CE6]/[0.16] blur-[120px] dark:bg-[#5E5CE6]/[0.20]" />
+      <div className="db-mesh-orb-c absolute -bottom-36 left-1/4 h-[480px] w-[620px] rounded-full bg-[#32ADE6]/[0.15] blur-[120px] dark:bg-[#64D2FF]/[0.14]" />
+      <div className="db-mesh-orb-a absolute bottom-12 right-[14%] h-[360px] w-[360px] rounded-full bg-[#BF5AF2]/[0.10] blur-[115px] dark:bg-[#BF5AF2]/[0.13]" />
     </div>
   );
 }
@@ -540,11 +540,11 @@ export function FloatingGlassToast({
       {banner && (
         <motion.div
           key={`${banner.kind}-${banner.text}`}
-          initial={{ opacity: 0, y: -14, scale: 0.95 }}
+          initial={{ opacity: 0, y: 18, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -12, scale: 0.96 }}
+          exit={{ opacity: 0, y: 12, scale: 0.96 }}
           transition={AppleSprings.menuOpen}
-          className="app-no-drag pointer-events-auto fixed left-1/2 top-16 z-50 flex max-w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-black/[0.10] bg-white/90 px-4 py-2 text-[12.5px] font-medium text-[#111113] shadow-[0_18px_48px_-12px_rgba(0,0,0,0.22)] backdrop-blur-2xl dark:border-white/[0.16] dark:bg-[#1C1C1E]/92 dark:text-white dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)]"
+          className="app-no-drag pointer-events-auto fixed bottom-5 right-5 z-[60] flex max-w-[min(460px,calc(100vw-2rem))] items-center gap-2.5 rounded-full border border-black/[0.10] bg-white/95 px-4 py-2.5 text-[12.5px] font-medium text-[#111113] shadow-[0_18px_48px_-12px_rgba(0,0,0,0.22)] backdrop-blur-2xl dark:border-white/[0.18] dark:bg-[#1C1C1E]/95 dark:text-white dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.88)]"
         >
           {banner.kind === "success" ? (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[#30D158]" />

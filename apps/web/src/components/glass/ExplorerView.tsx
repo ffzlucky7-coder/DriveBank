@@ -158,6 +158,9 @@ export function ExplorerView({
 
   const [dragActive, setDragActive] = useState(false);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const [expandedBranchIds, setExpandedBranchIds] = useState<Set<string>>(new Set());
+  const seededRootsRef = useRef<Set<string>>(new Set());
+  const lastAutoExpandedPathRef = useRef<string>("");
   const [newFolderModal, setNewFolderModal] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [createTextModal, setCreateTextModal] = useState<{
@@ -290,6 +293,117 @@ export function ExplorerView({
     }
     return map;
   }, [activeTransfers]);
+
+  const folderHierarchy = useMemo(() => {
+    const byId = new Map<string, VirtualFolderDTO>();
+    const byPath = new Map<string, VirtualFolderDTO>();
+    for (const f of folderTree) {
+      byId.set(f.id, f);
+      byPath.set(f.virtual_path, f);
+    }
+    const childrenMap = new Map<string, VirtualFolderDTO[]>();
+    const parentOfId = new Map<string, string | null>();
+    const roots: VirtualFolderDTO[] = [];
+
+    for (const f of folderTree) {
+      const idx = f.virtual_path.lastIndexOf("/");
+      const parentPath = idx > 0 ? f.virtual_path.slice(0, idx) : "";
+      const parent =
+        (f.parent_id ? byId.get(f.parent_id) : undefined) ||
+        (parentPath ? byPath.get(parentPath) : undefined);
+
+      if (parent && parent.id !== f.id) {
+        parentOfId.set(f.id, parent.id);
+        const bucket = childrenMap.get(parent.id) || [];
+        bucket.push(f);
+        childrenMap.set(parent.id, bucket);
+      } else {
+        parentOfId.set(f.id, null);
+        roots.push(f);
+      }
+    }
+
+    const sortNodes = (nodes: VirtualFolderDTO[]) =>
+      nodes.sort((a, b) => {
+        if (a.is_system_root !== b.is_system_root) return a.is_system_root ? -1 : 1;
+        return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      });
+
+    sortNodes(roots);
+    for (const bucket of childrenMap.values()) {
+      sortNodes(bucket);
+    }
+    return { roots, childrenMap, byPath, parentOfId };
+  }, [folderTree]);
+
+  useEffect(() => {
+    const { roots, byPath, parentOfId } = folderHierarchy;
+    if (folderTree.length === 0) return;
+
+    const toExpand: string[] = [];
+    for (const root of roots) {
+      if (!seededRootsRef.current.has(root.id)) {
+        seededRootsRef.current.add(root.id);
+        toExpand.push(root.id);
+      }
+    }
+
+    if (lastAutoExpandedPathRef.current !== currentPath) {
+      lastAutoExpandedPathRef.current = currentPath;
+      let cursor = byPath.get(currentPath);
+      const guard = new Set<string>();
+      while (cursor && !guard.has(cursor.id)) {
+        guard.add(cursor.id);
+        const pid = parentOfId.get(cursor.id);
+        if (!pid) break;
+        toExpand.push(pid);
+        cursor = folderTree.find((item) => item.id === pid);
+      }
+    }
+
+    if (toExpand.length > 0) {
+      setExpandedBranchIds((prev) => {
+        let changed = false;
+        const next = new Set(prev);
+        for (const id of toExpand) {
+          if (!next.has(id)) {
+            next.add(id);
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    }
+  }, [currentPath, folderHierarchy, folderTree]);
+
+  const visibleTreeRows = useMemo(() => {
+    const out: Array<{ folder: VirtualFolderDTO; depth: number; hasChildren: boolean; isExpanded: boolean }> = [];
+    const visited = new Set<string>();
+    const walk = (nodes: VirtualFolderDTO[], depth: number) => {
+      for (const node of nodes) {
+        if (visited.has(node.id) || out.length >= 260) continue;
+        visited.add(node.id);
+        const children = folderHierarchy.childrenMap.get(node.id) || [];
+        const hasChildren = children.length > 0;
+        const isExpanded = expandedBranchIds.has(node.id);
+        out.push({ folder: node, depth, hasChildren, isExpanded });
+        if (hasChildren && isExpanded) {
+          walk(children, depth + 1);
+        }
+      }
+    };
+    walk(folderHierarchy.roots, 0);
+    return out;
+  }, [expandedBranchIds, folderHierarchy]);
+
+  const toggleTreeBranch = useCallback((folderId: string) => {
+    setExpandedBranchIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(folderId)) next.delete(folderId);
+      else next.add(folderId);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     const el = listViewportRef.current;
@@ -870,50 +984,83 @@ export function ExplorerView({
               )}
             </div>
 
-            {/* Connected Account & Folder Tree */}
+            {/* Connected Account & Collapsible Folder Tree */}
             <div className="mt-2.5 mb-1 flex items-center justify-between px-2.5">
               <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9A9AA0] dark:text-[#636366]">
                 Drives &amp; Folders
               </span>
-              <span className="tabular-nums text-[10px] font-semibold text-[#8E8E93]">{folderTree.length}</span>
+              <div className="flex items-center gap-1.5">
+                {expandedBranchIds.size > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandedBranchIds(new Set())}
+                    className="rounded px-1.5 py-0.5 text-[9.5px] font-medium text-[#8E8E93] transition hover:bg-black/[0.06] hover:text-[#111113] dark:hover:bg-white/[0.08] dark:hover:text-white"
+                    title="Minimize all folder branches"
+                  >
+                    Collapse
+                  </button>
+                )}
+                <span className="tabular-nums text-[10px] font-semibold text-[#8E8E93]">{folderTree.length}</span>
+              </div>
             </div>
 
             <div className="flex-1 space-y-0.5 overflow-y-auto pr-0.5">
-              {folderTree.slice(0, 140).map((f) => {
-                const depth = Math.max(0, f.virtual_path.split("/").filter(Boolean).length - 1);
+              {visibleTreeRows.map(({ folder: f, depth, hasChildren, isExpanded }) => {
                 const isSelected = specialMode === "folder" && f.virtual_path === currentPath;
                 const isPhysical = f.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(f.google_account_id);
                 return (
-                  <button
+                  <div
                     key={f.id}
-                    type="button"
-                    onClick={() => navigateToPath(f.virtual_path)}
                     onContextMenu={(e) => {
                       e.preventDefault();
                       setContextMenu({ x: e.clientX, y: e.clientY, kind: "folder", folder: f });
                     }}
-                    style={{ paddingLeft: `${8 + Math.min(depth, 4) * 10}px` }}
-                    className={`flex w-full items-center gap-2 truncate rounded-full py-1.5 pr-2.5 text-left text-xs transition ${
+                    style={{ paddingLeft: `${6 + Math.min(depth, 5) * 12}px` }}
+                    className={`group flex w-full items-center gap-1 rounded-full py-1 pr-2 text-xs transition ${
                       isSelected
-                        ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/22 dark:text-[#409CFF]"
+                        ? "bg-[#0A84FF]/[0.14] font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/[0.22] dark:text-[#409CFF]"
                         : "font-medium text-[#545458] hover:bg-black/[0.045] hover:text-[#111113] dark:text-[#AEAEB2] dark:hover:bg-white/[0.06] dark:hover:text-white"
                     }`}
                   >
-                    <AppleFolderEmblem
-                      size="sm"
-                      variant={
-                        f.is_shared_with_me
-                          ? "shared"
-                          : isPhysical
-                          ? "physical"
-                          : f.is_system_root
-                          ? "system"
-                          : "pooled"
-                      }
-                      className="!h-4 !w-[18px]"
-                    />
-                    <span className="truncate">{f.name}</span>
-                  </button>
+                    {hasChildren ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleTreeBranch(f.id);
+                        }}
+                        aria-label={isExpanded ? `Collapse ${f.name}` : `Expand ${f.name}`}
+                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[#8E8E93] transition hover:bg-black/[0.08] hover:text-[#111113] dark:hover:bg-white/[0.12] dark:hover:text-white"
+                      >
+                        <ChevronRight
+                          className={`h-3 w-3 transition-transform duration-150 ${isExpanded ? "rotate-90" : ""}`}
+                        />
+                      </button>
+                    ) : (
+                      <span className="inline-block h-4 w-4 shrink-0" />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigateToPath(f.virtual_path)}
+                      className="flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left"
+                      title={f.virtual_path}
+                    >
+                      <AppleFolderEmblem
+                        size="sm"
+                        variant={
+                          f.is_shared_with_me
+                            ? "shared"
+                            : isPhysical
+                            ? "physical"
+                            : f.is_system_root
+                            ? "system"
+                            : "pooled"
+                        }
+                        className="!h-4 !w-[18px]"
+                      />
+                      <span className="truncate">{f.name}</span>
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -1004,7 +1151,7 @@ export function ExplorerView({
 
             {specialMode !== "folder" ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#0A84FF]/12 px-3 py-1 font-display text-xs font-semibold capitalize text-[#0A84FF]">
+                <span className="rounded-full bg-[#0A84FF]/[0.12] px-3 py-1 font-display text-xs font-semibold capitalize text-[#0A84FF]">
                   {specialMode === "shared" ? "Shared Drives & Files" : specialMode}
                 </span>
                 {specialMode === "shared" && (
@@ -1046,7 +1193,7 @@ export function ExplorerView({
               <button
                 type="button"
                 onClick={() => setGrantDialogFolder(listing.folder)}
-                className="ml-1 inline-flex items-center gap-1 rounded-full bg-[#0A84FF]/12 px-2.5 py-1 text-[11px] font-semibold text-[#0A84FF] transition hover:bg-[#0A84FF] hover:text-white"
+                className="ml-1 inline-flex items-center gap-1 rounded-full bg-[#0A84FF]/[0.12] px-2.5 py-1 text-[11px] font-semibold text-[#0A84FF] transition hover:bg-[#0A84FF] hover:text-white"
                 title="Share this folder with Muse or an AI agent"
               >
                 <FolderLock className="h-3 w-3" />
@@ -1060,7 +1207,7 @@ export function ExplorerView({
             )}
 
             {searchResults !== null && (
-              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#0A84FF]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A84FF]">
+              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#0A84FF]/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A84FF]">
                 Search: “{searchQuery}” ({searchResults.folders.length + searchResults.files.length})
                 <button
                   type="button"
@@ -1159,7 +1306,7 @@ export function ExplorerView({
               }}
               className={`rounded-full border p-2 transition ${
                 detailsOpen
-                  ? "border-[#0A84FF]/40 bg-[#0A84FF]/12 text-[#0A84FF]"
+                  ? "border-[#0A84FF]/40 bg-[#0A84FF]/[0.12] text-[#0A84FF]"
                   : "border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:text-[#111113] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#8E8E93] dark:hover:text-white"
               }`}
               title="Toggle Inspector"
@@ -1312,7 +1459,7 @@ export function ExplorerView({
                                   </span>
                                 )}
                                 {(sf.authorized_connectors_count ?? 0) > 0 && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#BF5AF2]/14 px-2 py-0.5 text-[10px] font-semibold text-[#BF5AF2]">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#BF5AF2]/[0.14] px-2 py-0.5 text-[10px] font-semibold text-[#BF5AF2]">
                                     <Sparkles className="h-2.5 w-2.5" />
                                     {sf.authorized_connectors_count}
                                   </span>
@@ -1391,7 +1538,15 @@ export function ExplorerView({
                                 void handleInspectFile(vf);
                               }
                             }}
-                            onDoubleClick={() => void onDownloadFile(vf)}
+                            onDoubleClick={() => {
+                              if (isEditableTextFile(vf)) {
+                                void handleOpenEditor(vf);
+                              } else {
+                                setSelectedFileIds(new Set([vf.id]));
+                                setDetailsOpen(true);
+                                void handleInspectFile(vf);
+                              }
+                            }}
                             onContextMenu={(e) => {
                               e.preventDefault();
                               setContextMenu({ x: e.clientX, y: e.clientY, kind: "file", file: vf });
@@ -1628,12 +1783,12 @@ export function ExplorerView({
                                   {sf.name}
                                 </button>
                                 {(sf.is_shared_with_me || sf.is_shared) && (
-                                  <span className="shrink-0 rounded-full bg-[#30D158]/14 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
+                                  <span className="shrink-0 rounded-full bg-[#30D158]/[0.14] px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
                                     Shared
                                   </span>
                                 )}
                                 {(sf.authorized_connectors_count ?? 0) > 0 && (
-                                  <span className="shrink-0 rounded-full bg-[#BF5AF2]/14 px-2 py-0.5 text-[10px] font-semibold text-[#BF5AF2]">
+                                  <span className="shrink-0 rounded-full bg-[#BF5AF2]/[0.14] px-2 py-0.5 text-[10px] font-semibold text-[#BF5AF2]">
                                     Muse · {sf.authorized_connectors_count}
                                   </span>
                                 )}
@@ -1732,8 +1887,13 @@ export function ExplorerView({
                         key={`file-${vf.id}`}
                         style={{ top: `${rowTop}px`, height: `${rowHeight}px` }}
                         onDoubleClick={() => {
-                          if (editable) void handleOpenEditor(vf);
-                          else void onDownloadFile(vf);
+                          if (editable) {
+                            void handleOpenEditor(vf);
+                          } else {
+                            setSelectedFileIds(new Set([vf.id]));
+                            setDetailsOpen(true);
+                            void handleInspectFile(vf);
+                          }
                         }}
                         onContextMenu={(e) => {
                           e.preventDefault();
@@ -1775,7 +1935,7 @@ export function ExplorerView({
                                   {vf.name}
                                 </span>
                                 {vf.is_shared_with_me && (
-                                  <span className="shrink-0 rounded-full bg-[#30D158]/14 px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
+                                  <span className="shrink-0 rounded-full bg-[#30D158]/[0.14] px-2 py-0.5 text-[10px] font-semibold text-[#1C8B3A] dark:text-[#30D158]">
                                     Shared
                                   </span>
                                 )}
@@ -1917,13 +2077,22 @@ export function ExplorerView({
                   key={vf.id}
                   type="button"
                   onClick={() => void handleInspectFile(vf)}
+                  onDoubleClick={() => {
+                    if (isEditableTextFile(vf)) {
+                      void handleOpenEditor(vf);
+                    } else {
+                      setSelectedFileIds(new Set([vf.id]));
+                      setDetailsOpen(true);
+                      void handleInspectFile(vf);
+                    }
+                  }}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     setContextMenu({ x: e.clientX, y: e.clientY, kind: "file", file: vf });
                   }}
                   className={`flex w-full items-center justify-between rounded-[12px] px-2.5 py-2 text-left text-xs transition ${
                     previewFile?.file.id === vf.id
-                      ? "bg-[#0A84FF]/14 font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]"
+                      ? "bg-[#0A84FF]/[0.14] font-semibold text-[#0A84FF] dark:bg-[#0A84FF]/20 dark:text-[#409CFF]"
                       : "font-medium text-[#111113] hover:bg-black/[0.045] dark:text-white dark:hover:bg-white/[0.07]"
                   }`}
                 >

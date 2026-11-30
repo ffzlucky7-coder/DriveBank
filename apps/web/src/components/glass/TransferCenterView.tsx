@@ -459,7 +459,7 @@ function TransferRowCard({
       ? "bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.09] dark:text-[#8E8E93]"
       : isResumable || hasNoRecentProgress
       ? "bg-[#FF9F0A]/15 text-[#B36B00] dark:text-[#FF9F0A]"
-      : "bg-[#0A84FF]/14 text-[#0A84FF]";
+      : "bg-[#0A84FF]/[0.14] text-[#0A84FF]";
 
   const isPhysicalDest = job.destination_type === "PHYSICAL_PROVIDER_FOLDER";
 
@@ -493,7 +493,7 @@ function TransferRowCard({
                 {hasNoRecentProgress ? "Waiting for Stream" : formatTransferPhaseLabel(job.phase || job.status)}
               </span>
               {job.connector_id && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#BF5AF2]/12 px-2 py-0.5 text-[10px] font-semibold text-[#9B3CD4] dark:text-[#D17BFA]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#BF5AF2]/[0.12] px-2 py-0.5 text-[10px] font-semibold text-[#9B3CD4] dark:text-[#D17BFA]">
                   <Sparkles className="h-2.5 w-2.5" />
                   {job.connector_name || "Agent"}
                 </span>
@@ -572,7 +572,7 @@ function TransferRowCard({
                 type="button"
                 onClick={onDeleteRecord}
                 title="Remove from history view"
-                className="rounded-full p-2 text-[#8E8E93] transition hover:bg-[#FF453A]/12 hover:text-[#FF453A]"
+                className="rounded-full p-2 text-[#8E8E93] transition hover:bg-[#FF453A]/[0.12] hover:text-[#FF453A]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

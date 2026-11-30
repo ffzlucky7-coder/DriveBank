@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Bell,
   Cloud,
@@ -34,12 +34,21 @@ import {
   AppleFolderEmblem,
   CapsuleButton,
   GlassCheckbox,
+  GlassModal,
   IconTile,
   InsetGroup,
   IosSwitch,
   PillSegmentedControl,
 } from "@/components/apple/LiquidPrimitives";
-import { formatBytes, formatRelativeDate } from "@/lib/format";
+import {
+  cleanupConnectorsSmart,
+  deleteConnectorSmart,
+  formatBytes,
+  formatRelativeDate,
+  isRouteMissingError,
+  isTempProbeConnectorName,
+  loadHiddenConnectorIds,
+} from "@/lib/format";
 import {
   loadNotificationPrefs,
   playDriveBankSound,
@@ -64,8 +73,8 @@ export function AccountsPoolView({
   hasDesktopDrive: boolean;
 }) {
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
-      <div className="db-glass-card flex flex-wrap items-center justify-between gap-4 rounded-[28px] p-6">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="db-title-page">Google Drive Accounts</h1>
           <p className="mt-1 max-w-2xl text-xs text-[#6E6E73] dark:text-[#8E8E93]">
@@ -229,6 +238,24 @@ export function MuseConnectorsView({
     warning: string;
     setup: Record<string, unknown>;
   } | null>(null);
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => loadHiddenConnectorIds());
+  const [confirmConnModal, setConfirmConnModal] = useState<
+    | { kind: "single"; connector: MuseConnectorDTO }
+    | { kind: "cleanup" }
+    | null
+  >(null);
+  const [connActionBusy, setConnActionBusy] = useState(false);
+
+  useEffect(() => {
+    const syncHidden = () => setHiddenIds(loadHiddenConnectorIds());
+    window.addEventListener("drivebank:hidden-connectors-changed", syncHidden);
+    return () => window.removeEventListener("drivebank:hidden-connectors-changed", syncHidden);
+  }, []);
+
+  const visibleConnectors = connectors.filter((c) => !hiddenIds.has(c.id));
+  const cleanableCount = visibleConnectors.filter(
+    (c) => c.status === "revoked" || isTempProbeConnectorName(c.name)
+  ).length;
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -258,10 +285,31 @@ export function MuseConnectorsView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="db-title-page">Agent Connectors</h1>
+          <p className="mt-1 max-w-3xl text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+            Issue least-privilege credentials (<code>dbk_muse_…</code> or <code>dbk_agent_…</code>) for Remote Streamable HTTP MCP (27 V3 tools), REST API, SDKs, or CLI.
+          </p>
+        </div>
+        {cleanableCount > 0 && (
+          <CapsuleButton
+            type="button"
+            variant="destructive"
+            onClick={() => setConfirmConnModal({ kind: "cleanup" })}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Clean Up Temp &amp; Revoked ({cleanableCount})
+          </CapsuleButton>
+        )}
+      </div>
+
       <form onSubmit={handleCreate} className="db-glass-card rounded-[28px] p-6 text-xs">
-        <h1 className="db-title-page">Muse &amp; AI Agent Connectors</h1>
-        <p className="mt-1 text-[#6E6E73] dark:text-[#8E8E93]">
-          Issue least-privilege credentials (<code>dbk_muse_…</code> or <code>dbk_agent_…</code>) for Remote Streamable HTTP MCP (27 V3 tools), REST API, Python SDK, TypeScript SDK, or CLI. Grant granular access to specific existing Google Drive folders via File Explorer → <strong>Grant agent access</strong>.
+        <div className="font-display text-sm font-bold text-[#111113] dark:text-white">
+          Issue New Scoped Credential
+        </div>
+        <p className="mt-0.5 text-[#6E6E73] dark:text-[#8E8E93]">
+          Grant granular access to specific existing Google Drive folders via File Explorer → <strong>Grant agent access</strong>.
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-5">
@@ -351,7 +399,7 @@ export function MuseConnectorsView({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium transition ${
                   active
-                    ? "border-[#0A84FF]/35 bg-[#0A84FF]/12 text-[#0A84FF]"
+                    ? "border-[#0A84FF]/35 bg-[#0A84FF]/[0.12] text-[#0A84FF]"
                     : "border-black/[0.08] bg-black/[0.02] text-[#6E6E73] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#8E8E93]"
                 }`}
               >
@@ -391,7 +439,7 @@ export function MuseConnectorsView({
       )}
 
       <div className="space-y-5">
-        {connectors.map((c) => (
+        {visibleConnectors.map((c) => (
           <div key={c.id} className="db-glass-card rounded-[28px] p-6 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -452,7 +500,7 @@ export function MuseConnectorsView({
                       await client.updateConnector(c.id, { read_only_mode: !c.read_only_mode });
                       setConnectors(await client.listConnectors());
                     }}
-                    className={`text-[11px] ${c.read_only_mode ? "!border-[#FF9F0A]/40 !bg-[#FF9F0A]/12 !text-[#B36B00] dark:!text-[#FF9F0A]" : ""}`}
+                    className={`text-[11px] ${c.read_only_mode ? "!border-[#FF9F0A]/40 !bg-[#FF9F0A]/[0.12] !text-[#B36B00] dark:!text-[#FF9F0A]" : ""}`}
                   >
                     Read-Only: {c.read_only_mode ? "ON" : "OFF"}
                   </CapsuleButton>
@@ -561,7 +609,7 @@ export function MuseConnectorsView({
                                 </span>
                               ))}
                               {fg.recursive && (
-                                <span className="rounded-full bg-[#0A84FF]/12 px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
+                                <span className="rounded-full bg-[#0A84FF]/[0.12] px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
                                   recursive
                                 </span>
                               )}
@@ -644,11 +692,92 @@ export function MuseConnectorsView({
                     </CapsuleButton>
                   </>
                 )}
+                <CapsuleButton
+                  type="button"
+                  variant="destructive"
+                  onClick={() => setConfirmConnModal({ kind: "single", connector: c })}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete
+                </CapsuleButton>
               </div>
             </div>
           </div>
         ))}
       </div>
+
+      <GlassModal
+        open={Boolean(confirmConnModal)}
+        onClose={() => !connActionBusy && setConfirmConnModal(null)}
+        maxWidthClass="max-w-md"
+      >
+        {confirmConnModal && (
+          <div className="space-y-4 text-xs">
+            <h3 className="font-display text-lg font-bold text-[#111113] dark:text-white">
+              {confirmConnModal.kind === "cleanup"
+                ? "Clean Up Revoked & Temp Probes?"
+                : `Delete '${confirmConnModal.connector.name}'?`}
+            </h3>
+            <p className="leading-relaxed text-[#6E6E73] dark:text-[#8E8E93]">
+              {confirmConnModal.kind === "cleanup"
+                ? `This will revoke and remove ${cleanableCount} temporary probe and revoked connector(s) cleanly.`
+                : "This immediately invalidates any active tokens, cleans up folder grants, and removes the connector."}
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <CapsuleButton
+                type="button"
+                variant="secondary"
+                disabled={connActionBusy}
+                onClick={() => setConfirmConnModal(null)}
+              >
+                Cancel
+              </CapsuleButton>
+              <CapsuleButton
+                type="button"
+                variant="destructive"
+                disabled={connActionBusy}
+                onClick={async () => {
+                  setConnActionBusy(true);
+                  try {
+                    if (confirmConnModal.kind === "cleanup") {
+                      const res = await cleanupConnectorsSmart(client, visibleConnectors);
+                      onBanner(
+                        "success",
+                        res.fallback
+                          ? `Revoked & hid ${res.count} temp/revoked connector(s).`
+                          : `Permanently removed ${res.count} temp/revoked connector(s).`
+                      );
+                    } else {
+                      const target = confirmConnModal.connector;
+                      const res = await deleteConnectorSmart(client, target.id);
+                      onBanner(
+                        "success",
+                        res.mode === "deleted"
+                          ? `Deleted connector '${target.name}'.`
+                          : `Revoked & removed '${target.name}' from workspace view.`
+                      );
+                    }
+                    setConfirmConnModal(null);
+                    setConnectors(await client.listConnectors());
+                    await onRefresh();
+                  } catch (err) {
+                    onBanner("error", err instanceof Error ? err.message : "Failed to delete connector");
+                  } finally {
+                    setConnActionBusy(false);
+                  }
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {connActionBusy
+                  ? "Removing…"
+                  : confirmConnModal.kind === "cleanup"
+                  ? "Clean Up Now"
+                  : "Delete Permanently"}
+              </CapsuleButton>
+            </div>
+          </div>
+        )}
+      </GlassModal>
     </div>
   );
 }
@@ -801,19 +930,97 @@ export function RecycleBinView({
   trashItems,
   setTrashItems,
   onRefresh,
+  onBanner,
 }: {
   client: DriveBankClient;
   trashItems: Awaited<ReturnType<DriveBankClient["listTrash"]>>;
   setTrashItems: (items: Awaited<ReturnType<DriveBankClient["listTrash"]>>) => void;
   onRefresh: () => Promise<void>;
+  onBanner?: (kind: "info" | "error" | "success", text: string) => void;
 }) {
+  type TrashRow = Awaited<ReturnType<DriveBankClient["listTrash"]>>[number];
+  const [confirmTrashModal, setConfirmTrashModal] = useState<
+    | { kind: "single"; item: TrashRow }
+    | { kind: "empty" }
+    | null
+  >(null);
+  const [busyTrash, setBusyTrash] = useState(false);
+
+  const handleConfirmPermanentDelete = async () => {
+    if (!confirmTrashModal) return;
+    setBusyTrash(true);
+    try {
+      if (confirmTrashModal.kind === "empty") {
+        let deletedCount = trashItems.length;
+        try {
+          const res = await client.emptyTrash();
+          deletedCount = res.deleted_count ?? trashItems.length;
+        } catch (err) {
+          if (!isRouteMissingError(err)) throw err;
+          let count = 0;
+          for (const item of trashItems) {
+            await client.permanentDeleteTrash(item.id, true);
+            count += 1;
+          }
+          deletedCount = count;
+        }
+        setConfirmTrashModal(null);
+        setTrashItems(await client.listTrash());
+        await onRefresh();
+        onBanner?.("success", `Permanently emptied ${deletedCount} item(s) from Recycle Bin.`);
+      } else {
+        const target = confirmTrashModal.item;
+        await client.permanentDeleteTrash(target.id, true);
+        setConfirmTrashModal(null);
+        setTrashItems(await client.listTrash());
+        await onRefresh();
+        onBanner?.("success", `Permanently deleted '${target.item_name}'.`);
+      }
+    } catch (err) {
+      onBanner?.("error", err instanceof Error ? err.message : "Failed to permanently delete item(s).");
+    } finally {
+      setBusyTrash(false);
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
-      <div>
-        <h1 className="db-title-page">Recycle Bin</h1>
-        <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
-          Deleted items remain safely restorable for 30 days unless permanently purged by an administrator.
-        </p>
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="db-title-page">Recycle Bin</h1>
+          <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+            Deleted items remain safely restorable for 30 days unless permanently purged by an administrator.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <CapsuleButton
+            type="button"
+            variant="secondary"
+            disabled={busyTrash}
+            onClick={async () => {
+              try {
+                setTrashItems(await client.listTrash());
+                await onRefresh();
+              } catch (err) {
+                onBanner?.("error", err instanceof Error ? err.message : "Failed to refresh Recycle Bin");
+              }
+            }}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </CapsuleButton>
+          {trashItems.length > 0 && (
+            <CapsuleButton
+              type="button"
+              variant="destructive"
+              disabled={busyTrash}
+              onClick={() => setConfirmTrashModal({ kind: "empty" })}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete All Permanently ({trashItems.length})
+            </CapsuleButton>
+          )}
+        </div>
       </div>
 
       <div className="db-glass-card overflow-hidden rounded-[28px]">
@@ -834,10 +1041,16 @@ export function RecycleBinView({
                     <CapsuleButton
                       type="button"
                       variant="secondary"
+                      disabled={busyTrash}
                       onClick={async () => {
-                        await client.restoreFile(item.virtual_file_id!);
-                        setTrashItems(await client.listTrash());
-                        await onRefresh();
+                        try {
+                          await client.restoreFile(item.virtual_file_id!);
+                          setTrashItems(await client.listTrash());
+                          await onRefresh();
+                          onBanner?.("success", `Restored '${item.item_name}'.`);
+                        } catch (err) {
+                          onBanner?.("error", err instanceof Error ? err.message : `Restore failed for '${item.item_name}'`);
+                        }
                       }}
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
@@ -847,15 +1060,11 @@ export function RecycleBinView({
                   <CapsuleButton
                     type="button"
                     variant="destructive"
-                    onClick={async () => {
-                      if (window.confirm(`Permanently delete '${item.item_name}'?`)) {
-                        await client.permanentDeleteTrash(item.id);
-                        setTrashItems(await client.listTrash());
-                      }
-                    }}
+                    disabled={busyTrash}
+                    onClick={() => setConfirmTrashModal({ kind: "single", item })}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Purge
+                    Delete Permanently
                   </CapsuleButton>
                 </div>
               </div>
@@ -863,6 +1072,50 @@ export function RecycleBinView({
           </div>
         )}
       </div>
+
+      <GlassModal
+        open={Boolean(confirmTrashModal)}
+        onClose={() => !busyTrash && setConfirmTrashModal(null)}
+        maxWidthClass="max-w-md"
+      >
+        {confirmTrashModal && (
+          <div className="space-y-4 text-xs">
+            <h3 className="font-display text-lg font-bold text-[#111113] dark:text-white">
+              {confirmTrashModal.kind === "empty"
+                ? "Empty Recycle Bin Permanently?"
+                : `Permanently Delete '${confirmTrashModal.item.item_name}'?`}
+            </h3>
+            <p className="leading-relaxed text-[#6E6E73] dark:text-[#8E8E93]">
+              {confirmTrashModal.kind === "empty"
+                ? `This will permanently purge all ${trashItems.length} trashed item(s) across Google Drive and metadata. This action cannot be undone.`
+                : "This permanently removes the file or folder from DriveBank and Google Drive. This cannot be undone."}
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <CapsuleButton
+                type="button"
+                variant="secondary"
+                disabled={busyTrash}
+                onClick={() => setConfirmTrashModal(null)}
+              >
+                Cancel
+              </CapsuleButton>
+              <CapsuleButton
+                type="button"
+                variant="destructive"
+                disabled={busyTrash}
+                onClick={() => void handleConfirmPermanentDelete()}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {busyTrash
+                  ? "Deleting…"
+                  : confirmTrashModal.kind === "empty"
+                  ? "Delete All Permanently"
+                  : "Delete Permanently"}
+              </CapsuleButton>
+            </div>
+          </div>
+        )}
+      </GlassModal>
     </div>
   );
 }
@@ -1255,7 +1508,7 @@ export function SettingsAboutView({
               Apache License 2.0 • Physical &amp; Pooled Google Drive Routing • 27-Tool MCP &amp; SDKs • Ed25519 Signed Auto-Updates
             </p>
           </div>
-          <span className="rounded-full bg-[#0A84FF]/14 px-3.5 py-1 font-mono font-bold text-[#0A84FF]">
+          <span className="rounded-full bg-[#0A84FF]/[0.14] px-3.5 py-1 font-mono font-bold text-[#0A84FF]">
             v3.0.0
           </span>
         </div>

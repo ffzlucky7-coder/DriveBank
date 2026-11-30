@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -24,7 +24,12 @@ import {
   CapsuleProgress,
   IconTile,
 } from "@/components/apple/LiquidPrimitives";
-import { formatBytes, formatRelativeDate, formatSpeed } from "@/lib/format";
+import {
+  formatBytes,
+  formatRelativeDate,
+  formatSpeed,
+  loadHiddenConnectorIds,
+} from "@/lib/format";
 import { useTransferStore } from "./TransferStoreProvider";
 
 interface OverviewProps {
@@ -77,7 +82,14 @@ export function OverviewView({
   const reservedArc = reservedRatio * circ;
 
   const degradedAccounts = accounts.filter((a) => a.status !== "healthy" || a.oauth_status !== "authorized");
-  const primaryConnector = museActivity?.connectors?.[0] ?? null;
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => loadHiddenConnectorIds());
+  useEffect(() => {
+    const syncHidden = () => setHiddenIds(loadHiddenConnectorIds());
+    window.addEventListener("drivebank:hidden-connectors-changed", syncHidden);
+    return () => window.removeEventListener("drivebank:hidden-connectors-changed", syncHidden);
+  }, []);
+  const visibleConnectors = (museActivity?.connectors || []).filter((c) => !hiddenIds.has(c.id));
+  const primaryConnector = visibleConnectors[0] ?? null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -174,7 +186,7 @@ export function OverviewView({
 
               <div className="space-y-3">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0A84FF]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A84FF]">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0A84FF]/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A84FF]">
                     <Layers className="h-3 w-3" />
                     Unified Storage Pool
                   </div>
@@ -261,7 +273,7 @@ export function OverviewView({
         <div className="db-glass-card flex flex-col justify-between rounded-[28px] p-6 sm:p-7 xl:col-span-5">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BF5AF2]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#9B3CD4] dark:text-[#D17BFA]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BF5AF2]/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#9B3CD4] dark:text-[#D17BFA]">
                 <Sparkles className="h-3 w-3" />
                 Muse &amp; AI Agent Hub
               </span>

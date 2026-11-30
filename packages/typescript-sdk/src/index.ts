@@ -577,8 +577,12 @@ export class DriveBankClient {
     >("/files/trash/list");
   }
 
-  async permanentDeleteTrash(trashId: string) {
-    return this.request(`/files/trash/${trashId}?confirm=true`, { method: "DELETE" });
+  async permanentDeleteTrash(trashId: string, force = true) {
+    return this.request(`/files/trash/${trashId}?confirm=true&force=${force ? "true" : "false"}`, { method: "DELETE" });
+  }
+
+  async emptyTrash(): Promise<{ emptied: boolean; deleted_count: number }> {
+    return this.request("/files/trash/empty?confirm=true", { method: "DELETE" });
   }
 
   async listTransfers(status?: string, limit = 120, connectorId?: string): Promise<TransferJobDTO[]> {
@@ -714,6 +718,21 @@ export class DriveBankClient {
 
   async revokeConnector(connectorId: string) {
     return this.request(`/connectors/${connectorId}/revoke`, { method: "POST" });
+  }
+
+  async deleteConnector(connectorId: string, force = true): Promise<{ deleted: boolean; connector_id: string }> {
+    return this.request(`/connectors/${connectorId}?force=${force ? "true" : "false"}`, { method: "DELETE" });
+  }
+
+  async cleanupConnectors(input?: {
+    connector_ids?: string[];
+    include_revoked?: boolean;
+    include_temp_probes?: boolean;
+  }): Promise<{ deleted_count: number; deleted_ids: string[] }> {
+    return this.request("/connectors/cleanup", {
+      method: "POST",
+      body: JSON.stringify(input || { include_revoked: true, include_temp_probes: true }),
+    });
   }
 
   async getConnectorSetupGuide(connectorId: string) {

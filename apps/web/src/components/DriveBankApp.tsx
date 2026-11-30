@@ -448,6 +448,17 @@ export function DriveBankApp({
     [desktopBridge]
   );
 
+  const handleCancelDesktopTransfer = useCallback(
+    (job: { id: string; filename: string; virtual_file_id?: string | null }) => {
+      void desktopBridge?.cancelMatchingTransfer?.({
+        serverJobId: job.id,
+        filename: job.filename,
+        remoteFileId: job.virtual_file_id ?? undefined,
+      });
+    },
+    [desktopBridge]
+  );
+
   // Version compatibility warning (Section 26)
   const compatibilityWarning = useMemo(() => {
     if (!serverCompat) return null;
@@ -470,6 +481,7 @@ export function DriveBankApp({
         client={client}
         authenticated={authState === "authenticated"}
         onDesktopNotify={handleDesktopNotify}
+        onCancelDesktopTransfer={handleCancelDesktopTransfer}
       >
         {authState === "splash" ? (
           <SplashScreen
@@ -525,7 +537,7 @@ export function DriveBankApp({
                       <h1 className="font-display text-xl font-bold tracking-tight text-[#111113] dark:text-white">
                         DriveBank
                       </h1>
-                      <span className="rounded-full bg-[#0A84FF]/12 px-2 py-0.5 text-[10px] font-bold text-[#0A84FF]">
+                      <span className="rounded-full bg-[#0A84FF]/[0.12] px-2 py-0.5 text-[10px] font-bold text-[#0A84FF]">
                         V3.0
                       </span>
                     </div>
@@ -922,15 +934,15 @@ function AuthenticatedGlassWorkspace({
     Boolean(desktopState?.transfers?.some((t) => t.status === "active" || t.status === "queued"));
 
   return (
-    <div className="apple-canvas relative flex h-screen overflow-hidden text-[#111113] dark:text-white">
+    <div className="apple-canvas relative flex h-screen gap-2.5 overflow-hidden p-2.5 text-[#111113] dark:text-white">
       <AmbientMesh />
-      {/* Left Apple Liquid Glass Sidebar */}
+      {/* Floating macOS Tahoe Liquid Glass Sidebar */}
       <motion.aside
-        animate={{ width: sidebarCollapsed ? 68 : 228 }}
+        animate={{ width: sidebarCollapsed ? 68 : 232 }}
         transition={AppleSprings.glass}
-        className="db-glass-sidebar relative z-20 flex shrink-0 flex-col overflow-hidden"
+        className="db-glass-sidebar relative z-20 flex shrink-0 flex-col overflow-hidden rounded-[24px]"
       >
-        <div className="app-drag-region flex h-14 items-center justify-between gap-2 px-3.5">
+        <div className="app-drag-region flex h-[50px] items-center justify-between gap-2 px-3.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <BrandMark className="h-8 w-8 shrink-0" />
             {!sidebarCollapsed && (
@@ -939,7 +951,7 @@ function AuthenticatedGlassWorkspace({
                   <span className="truncate font-display text-sm font-bold tracking-tight text-[#111113] dark:text-white">
                     DriveBank
                   </span>
-                  <span className="rounded-full bg-[#0A84FF]/12 px-1.5 py-0.5 text-[9px] font-bold text-[#0A84FF]">
+                  <span className="rounded-full bg-[#0A84FF]/[0.12] px-1.5 py-0.5 text-[9px] font-bold text-[#0A84FF]">
                     V3
                   </span>
                 </div>
@@ -1038,10 +1050,10 @@ function AuthenticatedGlassWorkspace({
       </motion.aside>
 
       {/* Right Main Column */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Clean Single Apple Liquid Top Chrome Header */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-2 overflow-hidden">
+        {/* Floating macOS Tahoe Frosted Header Pill (z-30 guarantees TransferIsland stays above main cards) */}
         <header
-          className={`app-drag-region liquid-top-blur flex h-14 shrink-0 items-center justify-between px-5 ${
+          className={`app-drag-region liquid-top-blur relative z-30 flex h-[50px] shrink-0 items-center justify-between rounded-[20px] px-4 ${
             desktopBridge ? "pr-40" : ""
           }`}
         >
@@ -1140,7 +1152,7 @@ function AuthenticatedGlassWorkspace({
 
         <FloatingGlassToast banner={banner} onDismiss={() => setBanner(null)} />
 
-        <main className={`flex-1 overflow-y-auto ${activeModule === "explorer" ? "p-3" : "p-6"}`}>
+        <main className={`relative z-10 flex-1 overflow-y-auto ${activeModule === "explorer" ? "px-1 pb-1" : "px-2 pb-5 pt-1.5"}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeModule}
@@ -1277,6 +1289,7 @@ function AuthenticatedGlassWorkspace({
               trashItems={trashItems}
               setTrashItems={setTrashItems}
               onRefresh={refreshCoreData}
+              onBanner={showBanner}
             />
           )}
 

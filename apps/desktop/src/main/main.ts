@@ -242,14 +242,14 @@ function createMainWindow(): void {
     show: !isHeadlessSmoke,
     title: "DriveBank",
     icon: getAssetPath("icon.ico"),
-    backgroundColor: isDark ? "#000000" : "#FFFFFF",
+    backgroundColor: isDark ? "#03060E" : "#EEF2F9",
     ...(isWin
       ? {
           titleBarStyle: "hidden",
           titleBarOverlay: {
             color: "#00000000",
             symbolColor: isDark ? "#FFFFFF" : "#000000",
-            height: 44,
+            height: 54,
           },
         }
       : {}),
@@ -451,6 +451,16 @@ function registerValidatedIpcHandlers(): void {
     if (action === "resume") return transferManager.resumeTask(taskId);
     if (action === "cancel") return transferManager.cancelTask(taskId);
     return null;
+  });
+
+  ipcMain.handle("desktop:cancel-matching-transfer", async (_ev, raw: unknown) => {
+    if (!raw || typeof raw !== "object") return [];
+    const { serverJobId, filename, remoteFileId } = raw as {
+      serverJobId?: string;
+      filename?: string;
+      remoteFileId?: string;
+    };
+    return transferManager.cancelMatchingTransfer({ serverJobId, filename, remoteFileId });
   });
 
   ipcMain.handle("desktop:add-sync-rule", async (_ev, raw: unknown) => {

@@ -76,3 +76,100 @@ export function formatTransferPhaseLabel(phase?: string | null): string {
       return phase || "Pending";
   }
 }
+
+const HIDDEN_CONNECTORS_KEY = "db_hidden_connectors_v3";
+
+export function isTempProbeConnectorName(name: string): boolean {
+  const n = name.trim();
+  return /^temp[-_\s]/i.test(n) || /e2e[-_\s]?probe/i.test(n);
+}
+
+export function loadHiddenConnectorIds(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(HIDDEN_CONNECTORS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function hideConnectorIds(ids: string[]): Set<string> {
+  const next = loadHiddenConnectorIds();
+  for (const id of ids) {
+    if (id) next.add(id);
+  }
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(HIDDEN_CONNECTORS_KEY, JSON.stringify(Array.from(next)));
+      window.dispatchEvent(new Event("drivebank:hidden-connectors-changed"));
+    } catch {}
+  }
+  return next;
+}
+
+export function isRouteMissingError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    msg.includes("404") ||
+    msg.includes("405") ||
+    msg.includes("not found") ||
+    msg.includes("method not allowed")
+  );
+}
+
+export interface ConnectorCleanupApi {
+  deleteConnector: (connectorId: string, force?: boolean) => Promise<unknown>;
+  revokeConnector: (connectorId: string) => Promise<unknown>;
+  cleanupConnectors: (input?: {
+    connector_ids?: string[];
+    include_revoked?: boolean;
+    include_temp_probes?: boolean;
+  }) => Promise<{ deleted_count: number; deleted_ids: string[] }>;
+}
+
+export async function deleteConnectorSmart(
+  client: ConnectorCleanupApi,
+  connectorId: string
+): Promise<{ mode: "deleted" | "revoked_hidden" }> {
+  try {
+    await client.deleteConnector(connectorId, true);
+    hideConnectorIds([connectorId]);
+    return { mode: "deleted" };
+  } catch (err) {
+    if (!isRouteMissingError(err)) throw err;
+    await client.revokeConnector(connectorId).catch(() => {});
+    hideConnectorIds([connectorId]);
+    return { mode: "revoked_hidden" };
+  }
+}
+
+export async function cleanupConnectorsSmart(
+  client: ConnectorCleanupApi,
+  connectors: Array<{ id: string; name: string; status?: string }>
+): Promise<{ count: number; fallback: boolean }> {
+  const matchingIds = connectors
+    .filter((c) => c.status === "revoked" || isTempProbeConnectorName(c.name))
+    .map((c) => c.id);
+  try {
+    const res = await client.cleanupConnectors({
+      include_revoked: true,
+      include_temp_probes: true,
+    });
+    const removed = res.deleted_ids?.length ? res.deleted_ids : matchingIds;
+    if (removed.length > 0) hideConnectorIds(removed);
+    return { count: res.deleted_count ?? removed.length, fallback: false };
+  } catch (err) {
+    if (!isRouteMissingError(err)) throw err;
+    for (const c of connectors) {
+      if (c.status !== "revoked" && !isTempProbeConnectorName(c.name)) continue;
+      if (c.status !== "revoked") {
+        await client.revokeConnector(c.id).catch(() => {});
+      }
+    }
+    if (matchingIds.length > 0) hideConnectorIds(matchingIds);
+    return { count: matchingIds.length, fallback: true };
+  }
+}

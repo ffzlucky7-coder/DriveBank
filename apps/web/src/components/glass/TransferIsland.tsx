@@ -89,7 +89,7 @@ export function TransferIsland({
           activeCount > 0
             ? "border-[#0A84FF]/45 bg-[#111113] text-white shadow-[0_8px_24px_-4px_rgba(10,132,255,0.35)] dark:bg-[#1C1C1E]"
             : recentCompletedJob
-            ? "border-[#30D158]/45 bg-[#30D158]/14 text-[#167C32] shadow-sm dark:text-[#30D158]"
+            ? "border-[#30D158]/45 bg-[#30D158]/[0.14] text-[#167C32] shadow-sm dark:text-[#30D158]"
             : "border-black/[0.08] bg-white/80 text-[#111113] shadow-xs hover:bg-white dark:border-white/[0.12] dark:bg-[#1C1C1E]/85 dark:text-white dark:hover:bg-[#2C2C2E]"
         }`}
       >
@@ -242,7 +242,7 @@ export function TransferIsland({
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="truncate font-semibold text-[#111113] dark:text-white">{job.filename}</span>
                             {job.connector_id && (
-                              <span className="shrink-0 rounded-full bg-[#0A84FF]/14 px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
+                              <span className="shrink-0 rounded-full bg-[#0A84FF]/[0.14] px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
                                 {job.connector_name || "Agent"}
                               </span>
                             )}
@@ -274,7 +274,7 @@ export function TransferIsland({
                                     onOpenDestinationPath(job.destination_path!);
                                   }}
                                   title="Open destination folder"
-                                  className="rounded-full p-1 text-[#0A84FF] transition hover:bg-[#0A84FF]/12"
+                                  className="rounded-full p-1 text-[#0A84FF] transition hover:bg-[#0A84FF]/[0.12]"
                                 >
                                   <FolderOpen className="h-3.5 w-3.5" />
                                 </button>
@@ -296,7 +296,7 @@ export function TransferIsland({
                               type="button"
                               onClick={() => void resumeJob(job.id)}
                               title="Resume from confirmed offset"
-                              className="rounded-full p-1 text-[#0A84FF] transition hover:bg-[#0A84FF]/12"
+                              className="rounded-full p-1 text-[#0A84FF] transition hover:bg-[#0A84FF]/[0.12]"
                             >
                               <Play className="h-3.5 w-3.5" />
                             </button>
@@ -306,7 +306,7 @@ export function TransferIsland({
                               type="button"
                               onClick={() => void cancelJob(job.id)}
                               title="Cancel & release reservation"
-                              className="rounded-full p-1 text-[#FF453A] transition hover:bg-[#FF453A]/12"
+                              className="rounded-full p-1 text-[#FF453A] transition hover:bg-[#FF453A]/[0.12]"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>

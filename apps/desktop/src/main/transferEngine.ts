@@ -213,6 +213,35 @@ export class DesktopTransferManager {
     return t;
   }
 
+  async cancelMatchingTransfer(criteria: {
+    serverJobId?: string;
+    filename?: string;
+    remoteFileId?: string;
+  }): Promise<LocalTransferTask[]> {
+    const cancelled: LocalTransferTask[] = [];
+    for (const t of this.tasks) {
+      if (t.status !== "active" && t.status !== "queued" && t.status !== "paused") continue;
+      const matches =
+        (criteria.serverJobId && t.serverTransferJobId === criteria.serverJobId) ||
+        (criteria.remoteFileId && t.remoteFileId === criteria.remoteFileId) ||
+        (criteria.filename && t.filename === criteria.filename && t.kind === "download");
+      if (matches) {
+        t.status = "canceled";
+        t.speedBps = 0;
+        t.updatedAt = new Date().toISOString();
+        this.abortControllers.get(t.id)?.abort();
+        if (t.kind === "download") {
+          void fsp.unlink(`${t.localPath}.part`).catch(() => {});
+        }
+        cancelled.push(t);
+      }
+    }
+    if (cancelled.length > 0) {
+      this.schedulePersist();
+    }
+    return cancelled;
+  }
+
   resumeAll(): void {
     void this.pump();
   }
@@ -397,6 +426,16 @@ export class DesktopTransferManager {
       });
       if (!res.ok || !res.body) throw new Error(`Download HTTP ${res.status}`);
 
+      const remoteJobId = res.headers.get("x-drivebank-transfer-job-id");
+      if (remoteJobId) {
+        task.serverTransferJobId = remoteJobId;
+      }
+
+      if ((task.status as string) === "canceled") {
+        controller.abort();
+        return;
+      }
+
       task.transferredBytes = res.status === 206 ? startByte : 0;
       const outStream = fs.createWriteStream(partPath, { flags: res.status === 206 ? "a" : "w" });
       const nodeStream = Readable.fromWeb(res.body as unknown as import("node:stream/web").ReadableStream);
@@ -404,6 +443,10 @@ export class DesktopTransferManager {
       let lastTick = performance.now();
       let bytesSinceTick = 0;
       nodeStream.on("data", (chunk: Buffer) => {
+        if ((task.status as string) === "canceled" || controller.signal.aborted) {
+          nodeStream.destroy();
+          return;
+        }
         task.transferredBytes += chunk.length;
         task.providerConfirmedBytes = task.transferredBytes;
         bytesSinceTick += chunk.length;
@@ -417,7 +460,11 @@ export class DesktopTransferManager {
         }
       });
 
-      await pipeline(nodeStream, outStream);
+      await pipeline(nodeStream, outStream, { signal: controller.signal });
+      if ((task.status as string) === "canceled") {
+        void fsp.unlink(partPath).catch(() => {});
+        return;
+      }
       await fsp.rename(partPath, task.localPath);
       task.status = "completed";
       task.speedBps = 0;
@@ -425,7 +472,14 @@ export class DesktopTransferManager {
       this.schedulePersist();
     } catch (err) {
       const curStatus = task.status as string;
-      if (controller.signal.aborted || curStatus === "paused" || curStatus === "canceled") return;
+      if (controller.signal.aborted || curStatus === "paused" || curStatus === "canceled") {
+        task.speedBps = 0;
+        if (curStatus === "canceled") {
+          void fsp.unlink(partPath).catch(() => {});
+        }
+        this.schedulePersist();
+        return;
+      }
       task.status = "failed";
       task.speedBps = 0;
       task.error = err instanceof Error ? err.message : "Download failed";

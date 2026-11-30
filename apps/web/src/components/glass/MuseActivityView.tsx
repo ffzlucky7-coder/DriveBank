@@ -21,7 +21,16 @@ import {
   GlassCheckbox,
   GlassModal,
 } from "@/components/apple/LiquidPrimitives";
-import { formatBytes, formatRelativeDate, formatSpeed, formatTransferPhaseLabel } from "@/lib/format";
+import {
+  cleanupConnectorsSmart,
+  deleteConnectorSmart,
+  formatBytes,
+  formatRelativeDate,
+  formatSpeed,
+  formatTransferPhaseLabel,
+  isTempProbeConnectorName,
+  loadHiddenConnectorIds,
+} from "@/lib/format";
 import { useTransferStore } from "./TransferStoreProvider";
 
 type ActivityClearScope = "all_finished" | "connector" | "selected" | "date_range";
@@ -52,6 +61,19 @@ export function MuseActivityView({
   const [includeTransfers, setIncludeTransfers] = useState<boolean>(true);
   const [retentionInput, setRetentionInput] = useState<number>(retentionDays);
   const [clearing, setClearing] = useState<boolean>(false);
+  const [hiddenConnectorIds, setHiddenConnectorIds] = useState<Set<string>>(() => loadHiddenConnectorIds());
+  const [confirmConnAction, setConfirmConnAction] = useState<
+    | { kind: "single"; id: string; name: string }
+    | { kind: "cleanup" }
+    | null
+  >(null);
+  const [connBusy, setConnBusy] = useState<boolean>(false);
+
+  useEffect(() => {
+    const syncHidden = () => setHiddenConnectorIds(loadHiddenConnectorIds());
+    window.addEventListener("drivebank:hidden-connectors-changed", syncHidden);
+    return () => window.removeEventListener("drivebank:hidden-connectors-changed", syncHidden);
+  }, []);
 
   const loadActivity = useCallback(
     async (retryOnErr = true) => {
@@ -72,6 +94,8 @@ export function MuseActivityView({
   }, [loadActivity, musePulseCount, activeTransfers.length]);
 
   const museActiveJobs = activeTransfers.filter((t) => Boolean(t.connector_id));
+  const visibleConnectors = (activity?.connectors || []).filter((c) => !hiddenConnectorIds.has(c.id));
+  const tempProbeConnectors = visibleConnectors.filter((c) => isTempProbeConnectorName(c.name));
   const operations = activity?.recent_operations || [];
 
   const openClearModal = () => {
@@ -123,10 +147,10 @@ export function MuseActivityView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header Toolbar */}
-      <div className="db-glass-card flex flex-wrap items-center justify-between gap-4 rounded-[28px] p-6">
+      {/* Floating Apple Large Title Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#BF5AF2]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#9B3CD4] dark:text-[#D17BFA]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#BF5AF2]/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#9B3CD4] dark:text-[#D17BFA]">
             <Sparkles className="h-3 w-3" />
             AI &amp; Muse Workspace Activity
           </div>
@@ -136,8 +160,8 @@ export function MuseActivityView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-4 rounded-full border border-black/[0.08] bg-black/[0.03] px-4 py-1.5 tabular-nums text-xs dark:border-white/[0.1] dark:bg-white/[0.05]">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-4 rounded-full border border-black/[0.08] bg-white/60 px-4 py-1.5 tabular-nums text-xs backdrop-blur-md dark:border-white/[0.12] dark:bg-white/[0.06]">
             <span className="inline-flex items-center gap-1 font-semibold">
               <ArrowUp className="h-3.5 w-3.5 text-[#0A84FF]" />
               {formatSpeed(Math.max(activity?.aggregate_upload_speed_bps ?? 0, aggregateUploadBps))}
@@ -155,12 +179,24 @@ export function MuseActivityView({
             className="db-input rounded-full px-3 py-1.5"
           >
             <option value="">All Connectors</option>
-            {(activity?.connectors || []).map((c) => (
+            {visibleConnectors.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.workspace_slug})
               </option>
             ))}
           </select>
+
+          {tempProbeConnectors.length > 0 && (
+            <CapsuleButton
+              type="button"
+              variant="secondary"
+              onClick={() => setConfirmConnAction({ kind: "cleanup" })}
+              className="text-[#FF453A] hover:bg-[#FF453A]/10"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clean Temp Probes ({tempProbeConnectors.length})
+            </CapsuleButton>
+          )}
 
           <CapsuleButton
             type="button"
@@ -181,7 +217,7 @@ export function MuseActivityView({
 
       {/* Connector Cards */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {(activity?.connectors || []).map((conn) => (
+        {visibleConnectors.map((conn) => (
           <div key={conn.id} className="db-glass-card rounded-[26px] p-5 text-xs">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -190,20 +226,31 @@ export function MuseActivityView({
                   Workspace: {conn.workspace_slug} • {conn.slug}
                 </div>
               </div>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                  conn.connection_state === "live"
-                    ? "bg-[#30D158]/15 text-[#1C8B3A] dark:text-[#30D158]"
-                    : "bg-black/[0.06] text-[#545458] dark:bg-white/[0.09] dark:text-[#AEAEB2]"
-                }`}
-              >
+              <div className="flex items-center gap-1.5">
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    conn.connection_state === "live" ? "bg-[#30D158]" : "bg-[#8E8E93]"
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                    conn.connection_state === "live"
+                      ? "bg-[#30D158]/15 text-[#1C8B3A] dark:text-[#30D158]"
+                      : "bg-black/[0.06] text-[#545458] dark:bg-white/[0.09] dark:text-[#AEAEB2]"
                   }`}
-                />
-                {conn.connection_state === "live" ? "Live Active" : "Standby"}
-              </span>
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      conn.connection_state === "live" ? "bg-[#30D158]" : "bg-[#8E8E93]"
+                    }`}
+                  />
+                  {conn.connection_state === "live" ? "Live Active" : "Standby"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmConnAction({ kind: "single", id: conn.id, name: conn.name })}
+                  title={`Delete ${conn.name}`}
+                  aria-label={`Delete ${conn.name}`}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#8E8E93] transition hover:bg-[#FF453A]/[0.12] hover:text-[#FF453A]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2 rounded-[18px] border border-black/[0.06] bg-black/[0.025] p-3.5 tabular-nums dark:border-white/[0.08] dark:bg-white/[0.04]">
@@ -398,7 +445,7 @@ export function MuseActivityView({
                   required
                 >
                   <option value="">Select connector…</option>
-                  {(activity?.connectors || []).map((c) => (
+                  {visibleConnectors.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.workspace_slug})
                     </option>
@@ -470,6 +517,80 @@ export function MuseActivityView({
             </CapsuleButton>
           </div>
         </form>
+      </GlassModal>
+
+      <GlassModal
+        open={Boolean(confirmConnAction)}
+        onClose={() => !connBusy && setConfirmConnAction(null)}
+        maxWidthClass="max-w-md"
+      >
+        {confirmConnAction && (
+          <div className="space-y-4 text-xs">
+            <h3 className="font-display text-lg font-bold text-[#111113] dark:text-white">
+              {confirmConnAction.kind === "cleanup"
+                ? "Clean Up Revoked & Temp Probes?"
+                : `Delete '${confirmConnAction.name}'?`}
+            </h3>
+            <p className="leading-relaxed text-[#6E6E73] dark:text-[#8E8E93]">
+              {confirmConnAction.kind === "cleanup"
+                ? `This will permanently revoke and remove ${tempProbeConnectors.length} temporary probe / revoked agent connector(s) from your workspace.`
+                : "This immediately revokes all scoped credentials for this connector and removes it from Agent Activity and Agent Connectors."}
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <CapsuleButton
+                type="button"
+                variant="secondary"
+                disabled={connBusy}
+                onClick={() => setConfirmConnAction(null)}
+              >
+                Cancel
+              </CapsuleButton>
+              <CapsuleButton
+                type="button"
+                variant="destructive"
+                disabled={connBusy}
+                onClick={async () => {
+                  setConnBusy(true);
+                  try {
+                    if (confirmConnAction.kind === "cleanup") {
+                      const res = await cleanupConnectorsSmart(client, visibleConnectors);
+                      onBanner?.(
+                        "success",
+                        res.fallback
+                          ? `Revoked & cleared ${res.count} temp/revoked connector(s) from workspace view.`
+                          : `Permanently removed ${res.count} temp/revoked connector(s).`
+                      );
+                    } else {
+                      const res = await deleteConnectorSmart(client, confirmConnAction.id);
+                      if (selectedConnectorId === confirmConnAction.id) {
+                        setSelectedConnectorId("");
+                      }
+                      onBanner?.(
+                        "success",
+                        res.mode === "deleted"
+                          ? `Deleted connector '${confirmConnAction.name}'.`
+                          : `Revoked & removed '${confirmConnAction.name}' from workspace view.`
+                      );
+                    }
+                    setConfirmConnAction(null);
+                    await loadActivity();
+                  } catch (err) {
+                    onBanner?.("error", err instanceof Error ? err.message : "Failed to remove connector");
+                  } finally {
+                    setConnBusy(false);
+                  }
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {connBusy
+                  ? "Removing…"
+                  : confirmConnAction.kind === "cleanup"
+                  ? "Clean Up Now"
+                  : "Delete Connector"}
+              </CapsuleButton>
+            </div>
+          </div>
+        )}
       </GlassModal>
     </div>
   );

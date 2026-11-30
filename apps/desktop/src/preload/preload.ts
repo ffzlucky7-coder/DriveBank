@@ -23,6 +23,8 @@ contextBridge.exposeInMainWorld("drivebankDesktop", {
     ipcRenderer.invoke("desktop:download-file", payload),
   transferAction: (payload: { taskId: string; action: "pause" | "resume" | "cancel" }) =>
     ipcRenderer.invoke("desktop:transfer-action", payload),
+  cancelMatchingTransfer: (payload: { serverJobId?: string; filename?: string; remoteFileId?: string }) =>
+    ipcRenderer.invoke("desktop:cancel-matching-transfer", payload),
   addSyncRule: (input: { remotePath: string; mode: string; realtime: boolean }) =>
     ipcRenderer.invoke("desktop:add-sync-rule", input),
   removeSyncRule: (ruleId: string) =>

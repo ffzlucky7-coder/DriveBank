@@ -1,7 +1,7 @@
 {
   "version": "3.0.0",
   "channel": "stable",
-  "published_at": "2026-11-30T12:21:32Z",
+  "published_at": "2026-11-30T13:14:31Z",
   "min_server_version": "3.0.0",
   "api_protocol_version": "2026.03",
   "code_signed": false,
@@ -20,35 +20,35 @@
     {
       "filename": "DriveBank-Setup-v3.0.0-x64.exe",
       "kind": "nsis",
-      "size_bytes": 83223196,
-      "sha256": "e4a28c1ec202cb09ecb719098144f116535ef0fab39b06cb22dd2f391c5fdf09",
-      "ed25519_signature_b64": "Z+q9+Q5TyhibMXcXMjTUTk8GXmyrrYUSq+b0ALsP3UZZFlxXHizYKg759kgpFVa46FBsAshQwRrIe5WhRr0IAg==",
+      "size_bytes": 83282173,
+      "sha256": "0c6dd08e261414f1468d06cb2368ae78056dcf518b004ec04dba482eb5fb2265",
+      "ed25519_signature_b64": "fE+Rh0zmyjyHhklgeDICKLxJJHAmRJGc03mXqhkEKBHjOFJtRj9J+dc35ROlGZqLvbsWxUxiCkWkmIyy+nlJBw==",
       "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/DriveBank-Setup-v3.0.0-x64.exe"
     },
     {
       "filename": "DriveBank-v3.0.0-x64.msi",
       "kind": "msi",
-      "size_bytes": 93503488,
-      "sha256": "77cbc11b0c750849f019098d8e9ab05ac64e04eb10c1bd09e5ad6e90cb560938",
-      "ed25519_signature_b64": "3W/bG/eapOxgkO7d58kQzblsugzNLRBleWXKeXUEkniTYyi3o+IdBMn1pNKH+OuTSmwfOSurG9LlZmzL3ZbgDQ==",
+      "size_bytes": 93556736,
+      "sha256": "f7493e237a3e3ab477928978a7686f6284744fe56b800bad6b9d892dcd09f1ba",
+      "ed25519_signature_b64": "5uLmyaU9xHShcuzgFiqvEaXJQvO33yduiSJgMOhqGeLqYe/Bmx7f/8SYpe5ItJYlPWzZIP2HiCZLdBBfm0+wCg==",
       "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/DriveBank-v3.0.0-x64.msi"
     },
     {
       "filename": "DriveBank-Portable-v3.0.0-x64.exe",
       "kind": "portable",
-      "size_bytes": 82804722,
-      "sha256": "a1fc385925f32124870a0e3666b407c46b9c6505566a1f20d6c57c4ec07896ea",
-      "ed25519_signature_b64": "eMEmfFIGEenvNn4FRec2Th1TngqEBhyBn05nsIgTtg8/lq7n6T/pIAgM5DnHEmCd9rRCekMMnimbAhnRKCw6DQ==",
+      "size_bytes": 82863704,
+      "sha256": "c255977a2b38d6b97f26db85f0e97452cb377b42d86848695f7bcc455e4e2720",
+      "ed25519_signature_b64": "W1+R0HWrSPO3WaIudv/ws5J9yQnAF3IR5dj5X6IQRsYgkcIbTL+FSyCxRwYIAkITajIynIOt+vQmQtSt/FP1Cg==",
       "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/DriveBank-Portable-v3.0.0-x64.exe"
     },
     {
       "filename": "sbom-v3.0.0.spdx.json",
       "kind": "sbom",
       "size_bytes": 15454,
-      "sha256": "2fa86a16b5172db59165183db7a87b92648e774f948932d565238917288fbaee",
-      "ed25519_signature_b64": "C/TJKjXkcevGKzmQU574ypv7TXIF1JXqcRBImDL46yGb0LRlv2kJPOpliG73HntfCiXI0DhDYj45G6eAFe2CDw==",
+      "sha256": "c24e9a0ff88dbdcc836690b3cf58f448527d8388ed6d2d8d820e03f4cb794ee2",
+      "ed25519_signature_b64": "UaLfme1woUv2tgx/mAP3oFFzff/p2iDTHOGlLtN5SSIh/j9Ph++MHGtbm5AN3yvyfIb6YYB/JD9vHN8+Tmi6Ag==",
       "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/sbom-v3.0.0.spdx.json"
     }
   ],
-  "manifest_ed25519_signature_b64": "e+0yUqVTFwBwWXX5Uy8HjCxZnWe8B9TO9JPQmp/dZP15LR7M6VGf6sOmJb6ITv7ns6Yhqo6wsSQft0bCvPv/BQ=="
+  "manifest_ed25519_signature_b64": "NpqbBN26URnc6GlO3DpKtHypTEDBvcjkdIBlkHhzqUsg4LKHCQg9GeySXzo6sZCsWgp8c/w1BZdVr/VhnpW8BQ=="
 }

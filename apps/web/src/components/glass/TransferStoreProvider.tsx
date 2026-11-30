@@ -45,14 +45,21 @@ export function TransferStoreProvider({
   client,
   authenticated,
   onDesktopNotify,
+  onCancelDesktopTransfer,
   children,
 }: {
   client: DriveBankClient;
   authenticated: boolean;
   onDesktopNotify?: (payload: { title: string; body: string; destinationPath?: string }) => void;
+  onCancelDesktopTransfer?: (job: { id: string; filename: string; virtual_file_id?: string | null }) => void;
   children: React.ReactNode;
 }) {
   const [byId, setById] = useState<Map<string, TransferJobDTO>>(new Map());
+  const byIdRef = useRef<Map<string, TransferJobDTO>>(new Map());
+  useEffect(() => {
+    byIdRef.current = byId;
+  }, [byId]);
+  const canceledIdsRef = useRef<Set<string>>(new Set());
   const [streamConnected, setStreamConnected] = useState(false);
   const [vfsRevision, setVfsRevision] = useState(0);
   const [musePulseCount, setMusePulseCount] = useState(0);
@@ -115,7 +122,20 @@ export function TransferStoreProvider({
       const next = new Map(prev);
       for (const j of jobs) {
         const existing = next.get(j.id);
-        next.set(j.id, existing ? { ...existing, ...j } : j);
+        const isLockedCanceled =
+          canceledIdsRef.current.has(j.id) || existing?.status === "canceled" || j.status === "canceled";
+        if (j.status === "canceled") {
+          canceledIdsRef.current.add(j.id);
+        }
+        const merged = existing ? { ...existing, ...j } : j;
+        if (isLockedCanceled) {
+          merged.status = "canceled";
+          merged.phase = "canceled";
+          merged.speed_bps = 0;
+          merged.eta_seconds = null;
+          merged.is_stalled = false;
+        }
+        next.set(j.id, merged);
       }
       return next;
     });
@@ -126,14 +146,33 @@ export function TransferStoreProvider({
     try {
       const list = await client.listTransfers(undefined, 150);
       for (const j of list) {
+        if (j.status === "canceled") {
+          canceledIdsRef.current.add(j.id);
+        }
         if (j.status === "completed" || j.status === "failed" || j.status === "canceled") {
           notifiedTerminalIdsRef.current.add(`${j.id}:${j.status}`);
         }
       }
       initialHydratedRef.current = true;
-      setById(() => {
+      setById((prev) => {
         const next = new Map<string, TransferJobDTO>();
-        for (const j of list) next.set(j.id, j);
+        for (const j of list) {
+          const prevJob = prev.get(j.id);
+          if (canceledIdsRef.current.has(j.id) || prevJob?.status === "canceled") {
+            canceledIdsRef.current.add(j.id);
+            next.set(j.id, {
+              ...(prevJob ?? j),
+              ...j,
+              status: "canceled",
+              phase: "canceled",
+              speed_bps: 0,
+              eta_seconds: null,
+              is_stalled: false,
+            });
+          } else {
+            next.set(j.id, j);
+          }
+        }
         return next;
       });
     } catch {
@@ -180,16 +219,26 @@ export function TransferStoreProvider({
                 const next = new Map(prev);
                 const cur = next.get(parsed.data.id!);
                 const nowIso = new Date().toISOString();
-                const nextStatus = parsed.data.status ?? cur?.status ?? "receiving";
-                const isStalled =
-                  Boolean(parsed.data.is_stalled) || nextStatus === "stalled" || nextStatus === "paused";
+                if (parsed.data.status === "canceled") {
+                  canceledIdsRef.current.add(parsed.data.id!);
+                }
+                const lockedCanceled =
+                  canceledIdsRef.current.has(parsed.data.id!) || cur?.status === "canceled";
+                const nextStatus = lockedCanceled
+                  ? "canceled"
+                  : (parsed.data.status ?? cur?.status ?? "receiving");
+                const isStalled = lockedCanceled
+                  ? false
+                  : Boolean(parsed.data.is_stalled) || nextStatus === "stalled" || nextStatus === "paused";
                 const rawSpeed = parsed.data.speed_bps !== undefined ? parsed.data.speed_bps : (cur?.speed_bps ?? 0);
 
                 const merged: TransferJobDTO = {
                   id: parsed.data.id!,
                   job_type: parsed.data.job_type ?? cur?.job_type ?? "upload",
                   status: nextStatus,
-                  phase: parsed.data.phase ?? parsed.data.status ?? cur?.phase ?? "receiving",
+                  phase: lockedCanceled
+                    ? "canceled"
+                    : (parsed.data.phase ?? parsed.data.status ?? cur?.phase ?? "receiving"),
                   phase_detail: parsed.data.phase_detail ?? cur?.phase_detail,
                   is_stalled: isStalled,
                   stall_reason:
@@ -214,15 +263,18 @@ export function TransferStoreProvider({
                     parsed.data.provider_progress_percent ?? cur?.provider_progress_percent ?? 0,
                   // Never display contradictory live speed on stalled/paused/terminal jobs
                   speed_bps:
-                    isStalled || ["completed", "failed", "canceled"].includes(nextStatus) ? 0 : rawSpeed,
+                    lockedCanceled || isStalled || ["completed", "failed", "canceled"].includes(nextStatus)
+                      ? 0
+                      : rawSpeed,
                   last_measured_speed_bps:
                     parsed.data.last_measured_speed_bps ?? cur?.last_measured_speed_bps ?? rawSpeed,
                   average_speed_bps: parsed.data.average_speed_bps ?? cur?.average_speed_bps ?? 0,
-                  eta_seconds: isStalled
-                    ? null
-                    : parsed.data.eta_seconds !== undefined
-                    ? parsed.data.eta_seconds
-                    : cur?.eta_seconds,
+                  eta_seconds:
+                    lockedCanceled || isStalled
+                      ? null
+                      : parsed.data.eta_seconds !== undefined
+                      ? parsed.data.eta_seconds
+                      : cur?.eta_seconds,
                   seconds_since_progress:
                     parsed.data.seconds_since_progress !== undefined
                       ? parsed.data.seconds_since_progress
@@ -384,6 +436,7 @@ export function TransferStoreProvider({
 
   const resumeJob = useCallback(
     async (jobId: string) => {
+      canceledIdsRef.current.delete(jobId);
       const updated = await client.resumeTransfer(jobId);
       mergeJobList([updated]);
     },
@@ -392,10 +445,33 @@ export function TransferStoreProvider({
 
   const cancelJob = useCallback(
     async (jobId: string) => {
+      canceledIdsRef.current.add(jobId);
+      const snapshot = byIdRef.current.get(jobId);
+      if (snapshot) {
+        mergeJobList([
+          {
+            ...snapshot,
+            status: "canceled",
+            phase: "canceled",
+            speed_bps: 0,
+            eta_seconds: null,
+            is_stalled: false,
+            failure_reason: snapshot.failure_reason || "Transfer canceled by user",
+            updated_at: new Date().toISOString(),
+          },
+        ]);
+        onCancelDesktopTransfer?.({
+          id: snapshot.id,
+          filename: snapshot.filename,
+          virtual_file_id: snapshot.virtual_file_id,
+        });
+      } else {
+        onCancelDesktopTransfer?.({ id: jobId, filename: "" });
+      }
       const updated = await client.cancelTransfer(jobId);
-      mergeJobList([updated]);
+      mergeJobList([{ ...updated, status: "canceled", phase: "canceled", speed_bps: 0, eta_seconds: null }]);
     },
-    [client, mergeJobList]
+    [client, mergeJobList, onCancelDesktopTransfer]
   );
 
   const clearHistoryAdvanced = useCallback(

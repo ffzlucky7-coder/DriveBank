@@ -91,7 +91,7 @@ export function UpdateDialog({
                 <h3 className="font-display text-base font-bold text-[#111113] dark:text-white">
                   DriveBank {info.latestVersion} Available
                 </h3>
-                <span className="rounded-full bg-[#0A84FF]/14 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A84FF]">
+                <span className="rounded-full bg-[#0A84FF]/[0.14] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0A84FF]">
                   {info.channel}
                 </span>
               </div>

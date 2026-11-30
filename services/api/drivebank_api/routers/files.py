@@ -32,7 +32,7 @@ from drivebank_api.models.entities import (
 )
 from drivebank_api.services.allocator import AllocationError
 from drivebank_api.services.audit import record_audit
-from drivebank_api.services.events import event_bus
+from drivebank_api.services.events import clear_transfer_canceled, event_bus, is_transfer_canceled
 from drivebank_api.services.turbo_transfer import (
     append_resumable_chunk_v2,
     enrich_and_serialize_jobs,
@@ -1385,10 +1385,67 @@ async def list_recycle_bin(
     ]
 
 
+@router.delete("/trash/empty")
+async def empty_recycle_bin(
+    confirm: bool = Query(default=False),
+    force: bool = Query(default=True),
+    actor: ActorContext = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Permanently delete every active item in the Recycle Bin."""
+    if not confirm:
+        raise HTTPException(status_code=400, detail="Pass confirm=true to empty Recycle Bin.")
+    rows = (
+        await db.execute(select(TrashRecord).where(TrashRecord.permanently_deleted_at.is_(None)))
+    ).scalars().all()
+
+    deleted_count = 0
+    now = utcnow()
+    for rec in rows:
+        if rec.virtual_file_id:
+            vf = (await db.execute(select(VirtualFile).where(VirtualFile.id == rec.virtual_file_id))).scalar_one_or_none()
+            if vf:
+                try:
+                    await delete_virtual_file_permanently(db, vf, trash_record=rec)
+                except VFSError:
+                    if not force:
+                        raise
+                    rec.permanently_deleted_at = now
+                    await db.delete(vf)
+            else:
+                rec.permanently_deleted_at = now
+        elif rec.virtual_folder_id:
+            folder = (await db.execute(select(VirtualFolder).where(VirtualFolder.id == rec.virtual_folder_id))).scalar_one_or_none()
+            rec.permanently_deleted_at = now
+            if folder and folder.is_trashed:
+                await db.delete(folder)
+        else:
+            rec.permanently_deleted_at = now
+        rec.permanently_deleted_by_user_id = actor.actor_id
+        deleted_count += 1
+
+    await record_audit(
+        db,
+        event_type="trash.emptied",
+        severity="critical",
+        actor_type="admin",
+        actor_id=actor.actor_id,
+        actor_label=actor.actor_label,
+        target_type="trash_record",
+        target_id="all",
+        action="empty_recycle_bin",
+        outcome="success",
+        details={"deleted_count": deleted_count},
+    )
+    await db.commit()
+    return {"emptied": True, "deleted_count": deleted_count}
+
+
 @router.delete("/trash/{trash_id}")
 async def permanently_delete_trash_item(
     trash_id: str,
     confirm: bool = Query(default=False),
+    force: bool = Query(default=True),
     actor: ActorContext = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1400,14 +1457,27 @@ async def permanently_delete_trash_item(
         raise HTTPException(status_code=404, detail="Trash record not found.")
 
     target_name = rec.item_name
+    now = utcnow()
     if rec.virtual_file_id:
         vf = (await db.execute(select(VirtualFile).where(VirtualFile.id == rec.virtual_file_id))).scalar_one_or_none()
         if vf:
-            await delete_virtual_file_permanently(db, vf, trash_record=rec)
+            try:
+                await delete_virtual_file_permanently(db, vf, trash_record=rec)
+            except VFSError as exc:
+                if not force:
+                    await db.rollback()
+                    raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+                rec.permanently_deleted_at = now
+                await db.delete(vf)
         else:
-            rec.permanently_deleted_at = utcnow()
+            rec.permanently_deleted_at = now
+    elif rec.virtual_folder_id:
+        folder = (await db.execute(select(VirtualFolder).where(VirtualFolder.id == rec.virtual_folder_id))).scalar_one_or_none()
+        rec.permanently_deleted_at = now
+        if folder and folder.is_trashed:
+            await db.delete(folder)
     else:
-        rec.permanently_deleted_at = utcnow()
+        rec.permanently_deleted_at = now
     rec.permanently_deleted_by_user_id = actor.actor_id
     await record_audit(
         db,
@@ -1746,17 +1816,34 @@ async def download_file_stream(
         )
 
     async def _tracked_stream() -> AsyncIterator[bytes]:
+        import asyncio as _asyncio
         import time as _time
         from sqlalchemy import update as _sa_update
         from drivebank_api.core.database import get_session_factory as _gsf
 
         t0 = _time.perf_counter()
+        last_cancel_check = t0
         sent = 0
+        was_canceled = False
         try:
             async for chunk in raw_stream:
+                now_perf = _time.perf_counter()
+                if is_transfer_canceled(dl_job_id) or await request.is_disconnected():
+                    was_canceled = True
+                    break
+                if dl_job_id and now_perf - last_cancel_check >= 1.5:
+                    last_cancel_check = now_perf
+                    async with _gsf()() as chk_db:
+                        st_row = (
+                            await chk_db.execute(select(TransferJob.status).where(TransferJob.id == dl_job_id))
+                        ).scalar_one_or_none()
+                        if st_row == "canceled":
+                            was_canceled = True
+                            break
+
                 sent += len(chunk)
-                if dl_job_id:
-                    dt = max(0.001, _time.perf_counter() - t0)
+                if dl_job_id and not is_transfer_canceled(dl_job_id):
+                    dt = max(0.001, now_perf - t0)
                     bps = int(sent / dt)
                     eta = int(max(0, expected_len - sent) / max(1, bps))
                     await event_bus.publish(
@@ -1782,11 +1869,43 @@ async def download_file_stream(
                     )
                 yield chunk
 
+            if was_canceled:
+                aclose_fn = getattr(raw_stream, "aclose", None)
+                if callable(aclose_fn):
+                    await aclose_fn()
+                if dl_job_id:
+                    now_canc = utcnow()
+                    async with _gsf()() as bg_db:
+                        await bg_db.execute(
+                            _sa_update(TransferJob)
+                            .where(TransferJob.id == dl_job_id)
+                            .values(
+                                status="canceled",
+                                phase="canceled",
+                                speed_bps=0,
+                                downloaded_bytes=sent,
+                                transferred_bytes=sent,
+                                failure_reason="Canceled by user/connector",
+                                completed_at=now_canc,
+                            )
+                        )
+                        await bg_db.commit()
+                        j_canc = (await bg_db.execute(select(TransferJob).where(TransferJob.id == dl_job_id))).scalar_one_or_none()
+                        if j_canc:
+                            enr = (await enrich_and_serialize_jobs(bg_db, [j_canc]))[0]
+                            await event_bus.publish("transfer.canceled", enr, workspace_slug=vf_ws)
+                return
+
             if dl_job_id:
                 dt = max(0.001, _time.perf_counter() - t0)
                 avg_bps = int(sent / dt)
                 now_done = utcnow()
                 async with _gsf()() as bg_db:
+                    cur_status = (
+                        await bg_db.execute(select(TransferJob.status).where(TransferJob.id == dl_job_id))
+                    ).scalar_one_or_none()
+                    if cur_status == "canceled" or is_transfer_canceled(dl_job_id):
+                        return
                     await bg_db.execute(
                         _sa_update(TransferJob)
                         .where(TransferJob.id == dl_job_id)
@@ -1809,21 +1928,53 @@ async def download_file_stream(
                     if j_done:
                         enr = (await enrich_and_serialize_jobs(bg_db, [j_done]))[0]
                         await event_bus.publish("transfer.completed", enr, workspace_slug=vf_ws)
+        except (_asyncio.CancelledError, GeneratorExit):
+            aclose_fn = getattr(raw_stream, "aclose", None)
+            if callable(aclose_fn):
+                try:
+                    await aclose_fn()
+                except Exception:
+                    pass
+            if dl_job_id:
+                async with _gsf()() as bg_db:
+                    await bg_db.execute(
+                        _sa_update(TransferJob)
+                        .where(TransferJob.id == dl_job_id, TransferJob.status != "completed")
+                        .values(
+                            status="canceled",
+                            phase="canceled",
+                            speed_bps=0,
+                            downloaded_bytes=sent,
+                            transferred_bytes=sent,
+                            failure_reason="Canceled by user/connector",
+                            completed_at=utcnow(),
+                        )
+                    )
+                    await bg_db.commit()
+                    j_canc = (await bg_db.execute(select(TransferJob).where(TransferJob.id == dl_job_id))).scalar_one_or_none()
+                    if j_canc:
+                        enr = (await enrich_and_serialize_jobs(bg_db, [j_canc]))[0]
+                        await event_bus.publish("transfer.canceled", enr, workspace_slug=vf_ws)
+            return
         except Exception as exc:
             if dl_job_id:
                 async with _gsf()() as bg_db:
                     await bg_db.execute(
                         _sa_update(TransferJob)
-                        .where(TransferJob.id == dl_job_id)
-                        .values(status="failed", phase="failed", failure_reason=str(exc))
+                        .where(TransferJob.id == dl_job_id, TransferJob.status != "canceled")
+                        .values(status="failed", phase="failed", speed_bps=0, failure_reason=str(exc))
                     )
                     await bg_db.commit()
             raise
+        finally:
+            clear_transfer_canceled(dl_job_id)
 
     headers = {
         "Accept-Ranges": "bytes",
         "Content-Disposition": f'attachment; filename="{file_name}"',
     }
+    if dl_job_id:
+        headers["X-DriveBank-Transfer-Job-Id"] = dl_job_id
     if file_sha:
         headers["X-DriveBank-SHA256"] = file_sha
 

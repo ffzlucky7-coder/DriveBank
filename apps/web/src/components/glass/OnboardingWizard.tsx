@@ -314,7 +314,7 @@ export function OnboardingWizard({
                   </div>
 
                   <div>
-                    <span className="rounded-full bg-[#0A84FF]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0A84FF]">
+                    <span className="rounded-full bg-[#0A84FF]/[0.12] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0A84FF]">
                       Apple Liquid Glass Edition
                     </span>
                     <h1 className="db-title-page mt-3">

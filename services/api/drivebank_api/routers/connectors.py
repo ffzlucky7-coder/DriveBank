@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drivebank_api.core.config import get_settings
@@ -496,6 +496,101 @@ async def revoke_connector(
     )
     await db.commit()
     return {"revoked": True, "connector_id": conn.id}
+
+
+class CleanupConnectorsRequest(BaseModel):
+    connector_ids: Optional[List[str]] = None
+    include_revoked: bool = True
+    include_temp_probes: bool = True
+
+
+@router.post("/cleanup")
+async def cleanup_connectors(
+    payload: CleanupConnectorsRequest,
+    actor: ActorContext = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Permanently delete revoked connectors and/or temporary E2E probe connectors."""
+    rows = (await db.execute(select(Connector))).scalars().all()
+    to_delete: list[Connector] = []
+    target_id_set = set(payload.connector_ids or [])
+
+    for conn in rows:
+        if target_id_set and conn.id in target_id_set:
+            to_delete.append(conn)
+            continue
+        if payload.include_revoked and conn.status == "revoked":
+            to_delete.append(conn)
+            continue
+        if payload.include_temp_probes and (
+            conn.name.startswith("Temp-V3-E2E-Probe")
+            or conn.workspace_slug.startswith("v3-e2e-probe")
+            or conn.slug.startswith("temp-v3-e2e-probe")
+        ):
+            to_delete.append(conn)
+
+    deleted_ids: list[str] = []
+    for conn in to_delete:
+        cid = conn.id
+        cname = conn.name
+        cws = conn.workspace_slug
+        await db.execute(delete(ConnectorFolderGrant).where(ConnectorFolderGrant.connector_id == cid))
+        await db.execute(delete(ConnectorPermission).where(ConnectorPermission.connector_id == cid))
+        await db.delete(conn)
+        deleted_ids.append(cid)
+        await record_audit(
+            db,
+            event_type="connector.deleted",
+            severity="warning",
+            actor_type="admin",
+            actor_id=actor.actor_id,
+            actor_label=actor.actor_label,
+            workspace_slug=cws,
+            target_type="connector",
+            target_id=cid,
+            action="cleanup_delete_connector",
+            outcome="success",
+            details={"name": cname},
+        )
+
+    await db.commit()
+    return {"deleted_count": len(deleted_ids), "deleted_ids": deleted_ids}
+
+
+@router.delete("/{connector_id}")
+async def delete_connector_permanently(
+    connector_id: str,
+    force: bool = Query(default=True),
+    actor: ActorContext = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    conn = (await db.execute(select(Connector).where(Connector.id == connector_id))).scalar_one_or_none()
+    if not conn:
+        raise HTTPException(status_code=404, detail="Connector not found.")
+    if conn.status == "active" and not force:
+        raise HTTPException(status_code=409, detail="Revoke active connector or pass force=true to delete.")
+
+    cname = conn.name
+    cws = conn.workspace_slug
+    await db.execute(delete(ConnectorFolderGrant).where(ConnectorFolderGrant.connector_id == connector_id))
+    await db.execute(delete(ConnectorPermission).where(ConnectorPermission.connector_id == connector_id))
+    await db.delete(conn)
+    await record_audit(
+        db,
+        event_type="connector.deleted",
+        severity="warning",
+        actor_type="admin",
+        actor_id=actor.actor_id,
+        actor_label=actor.actor_label,
+        workspace_slug=cws,
+        target_type="connector",
+        target_id=connector_id,
+        action="delete_connector",
+        outcome="success",
+        details={"name": cname},
+    )
+    await db.commit()
+    return {"deleted": True, "connector_id": connector_id}
 
 
 @router.get("/{connector_id}/setup-guide")

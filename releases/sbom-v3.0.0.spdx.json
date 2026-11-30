@@ -5,7 +5,7 @@
   "name": "DriveBank-v3.0.0-SBOM",
   "documentNamespace": "https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.0.0/sbom.spdx.json",
   "creationInfo": {
-    "created": "2026-11-30T12:21:31Z",
+    "created": "2026-11-30T13:14:30Z",
     "creators": [
       "Tool: DriveBank-SBOM-Generator-3.0.0"
     ]

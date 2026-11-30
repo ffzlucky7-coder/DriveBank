@@ -309,12 +309,16 @@ async def cancel_transfer_job(
     actor: ActorContext = Depends(get_current_actor),
     db: AsyncSession = Depends(get_db),
 ):
-    actor.require_permission("files:upload")
+    if not actor.is_admin and "files:upload" not in actor.permissions and "files:download" not in actor.permissions:
+        actor.require_permission("files:upload")
     j = (await db.execute(select(TransferJob).where(TransferJob.id == job_id))).scalar_one_or_none()
     if not j:
         raise HTTPException(status_code=404, detail="Transfer job not found.")
     if not actor.is_admin and actor.workspace_slug and j.workspace_slug and j.workspace_slug != actor.workspace_slug:
         raise HTTPException(status_code=403, detail="Workspace isolation: access denied.")
+    from drivebank_api.services.events import mark_transfer_canceled
+
+    mark_transfer_canceled(j.id)
     if j.status in {"completed", "canceled"}:
         return (await enrich_and_serialize_jobs(db, [j]))[0]
 

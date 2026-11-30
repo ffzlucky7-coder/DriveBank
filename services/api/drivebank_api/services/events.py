@@ -294,3 +294,20 @@ class DurableEventBus:
 
 
 event_bus = DurableEventBus()
+
+_CANCELED_TRANSFER_IDS: set[str] = set()
+
+
+def mark_transfer_canceled(job_id: str) -> None:
+    if len(_CANCELED_TRANSFER_IDS) > 4096:
+        _CANCELED_TRANSFER_IDS.clear()
+    _CANCELED_TRANSFER_IDS.add(job_id)
+
+
+def is_transfer_canceled(job_id: Optional[str]) -> bool:
+    return bool(job_id and job_id in _CANCELED_TRANSFER_IDS)
+
+
+def clear_transfer_canceled(job_id: Optional[str]) -> None:
+    if job_id:
+        _CANCELED_TRANSFER_IDS.discard(job_id)

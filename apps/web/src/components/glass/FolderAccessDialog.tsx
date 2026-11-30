@@ -220,8 +220,8 @@ export function FolderAccessDialog({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                     isPhysical
-                      ? "bg-[#0A84FF]/12 text-[#0A84FF]"
-                      : "bg-[#30D158]/14 text-[#1E9E43] dark:text-[#30D158]"
+                      ? "bg-[#0A84FF]/[0.12] text-[#0A84FF]"
+                      : "bg-[#30D158]/[0.14] text-[#1E9E43] dark:text-[#30D158]"
                   }`}
                 >
                   {isPhysical ? <Cloud className="h-3 w-3" /> : <Layers className="h-3 w-3" />}
@@ -284,7 +284,7 @@ export function FolderAccessDialog({
                         <Sparkles className="h-3.5 w-3.5 text-[#0A84FF]" />
                         <span className="font-semibold text-black dark:text-white">{g.connector_name}</span>
                         {g.recursive && (
-                          <span className="rounded-full bg-[#0A84FF]/12 px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
+                          <span className="rounded-full bg-[#0A84FF]/[0.12] px-2 py-0.5 text-[10px] font-semibold text-[#0A84FF]">
                             Recursive
                           </span>
                         )}
@@ -345,7 +345,7 @@ export function FolderAccessDialog({
               <button
                 type="button"
                 onClick={() => applyPreset("full")}
-                className="rounded-full bg-[#0A84FF]/12 px-2.5 py-1 text-[11px] font-semibold text-[#0A84FF] hover:bg-[#0A84FF]/20"
+                className="rounded-full bg-[#0A84FF]/[0.12] px-2.5 py-1 text-[11px] font-semibold text-[#0A84FF] hover:bg-[#0A84FF]/20"
               >
                 Full Agent Control
               </button>
@@ -353,7 +353,7 @@ export function FolderAccessDialog({
           </div>
 
           {connectors.length === 0 ? (
-            <div className="rounded-2xl bg-[#FF9F0A]/12 p-3 text-[#B36A00] dark:text-[#FF9F0A]">
+            <div className="rounded-2xl bg-[#FF9F0A]/[0.12] p-3 text-[#B36A00] dark:text-[#FF9F0A]">
               No active connectors found. Create one in <strong>Agent Connectors</strong> first.
             </div>
           ) : (

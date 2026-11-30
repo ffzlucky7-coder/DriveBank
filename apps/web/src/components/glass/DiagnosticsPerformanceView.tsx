@@ -92,6 +92,25 @@ export function DiagnosticsPerformanceView({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="db-title-page">Diagnostics &amp; Performance</h1>
+          <p className="mt-1 text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+            Live throughput pipeline telemetry, host resource pressure, and verified cloud transfer diagnostics.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <CapsuleButton type="button" variant="secondary" onClick={() => void loadTelemetry()}>
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </CapsuleButton>
+          <CapsuleButton type="button" variant="primary" onClick={handleExportBundle}>
+            <Download className="h-3.5 w-3.5" />
+            Export Sanitized Bundle
+          </CapsuleButton>
+        </div>
+      </div>
+
       {/* Bottleneck Classifier Hero */}
       <div className="db-glass-card flex flex-wrap items-center justify-between gap-4 rounded-[28px] p-6">
         <div className="flex items-start gap-4">
@@ -113,17 +132,6 @@ export function DiagnosticsPerformanceView({
               {perf?.bottleneck.detail || "Inspecting persistent HTTP pool, Caddy stream rules, and VM resources."}
             </p>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <CapsuleButton type="button" variant="secondary" onClick={() => void loadTelemetry()}>
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </CapsuleButton>
-          <CapsuleButton type="button" variant="primary" onClick={handleExportBundle}>
-            <Download className="h-3.5 w-3.5" />
-            Export Sanitized Bundle
-          </CapsuleButton>
         </div>
       </div>
 
