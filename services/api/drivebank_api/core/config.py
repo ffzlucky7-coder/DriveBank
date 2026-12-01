@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     drivebank_env: str = Field(default="development")
     drivebank_app_name: str = Field(default="DriveBank")
-    drivebank_version: str = Field(default="3.1.0")
+    drivebank_version: str = Field(default="3.1.1")
     drivebank_api_protocol_version: str = Field(default="3.0")
     drivebank_min_desktop_version: str = Field(default="2.0.0")
     drivebank_min_server_version: str = Field(default="3.0.0")

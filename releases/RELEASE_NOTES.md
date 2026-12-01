@@ -1,16 +1,15 @@
-# DriveBank Desktop v3.1.0 — HyperDisk X & Liquid Glass Edition
+# DriveBank Desktop v3.1.1 — HyperDisk X & Liquid Glass Edition
 
 **Release Date**: 2026-12-01  
 **Target Platforms**: Windows 10 x64 (19041+) & Windows 11 x64  
 **License**: Apache-2.0
 
-## Highlights
-- **DriveBank HyperDisk X (`H:`) Cloud-Backed Application Volume**: Stream installed applications, portable tools, and creative asset libraries over WinFsp (`--vfs-cache-mode full`, `--file-perms 0777`) with NTFS sparse caching, crash auto-recovery, restart mount adoption, and full preservation of `DriveBank (Z:)`.
-- **Zero-Repeated-Google-Login Workstation Auth (`dbk_hd_*`)**: Provision expiring, revocable, device-bound HyperDisk credentials from your existing DriveBank session without re-authorizing Google accounts on desktop or exposing Google refresh tokens.
-- **HyperInstall & Safe Space Reclamation**: Install Windows setups (`.exe`/`.msi`) or portable folders directly to `H:\Applications\`, track dirty write-back completion, switch between **Hybrid Optimized** (unprivileged NTFS Directory Junctions), **Cloud Direct** (60s verification gated), and **Full Local**, and safely reclaim cached SSD space after cloud verification.
-- **Predictive Streaming & Smart Cache**: Rotation-safe `-vv` telemetry attribution, Startup/Markov/Sequential range prefetching with P0 interactive I/O priority yield, `GetCompressedFileSizeW` physical NTFS allocation reporting, and `DiskSafetyGuard` volume checks.
-- **Ed25519 + SHA-256 Verified Auto-Updates**: All installer binaries (`DriveBank-Setup-v3.1.0-x64.exe`, `DriveBank-v3.1.0-x64.msi`, `DriveBank-Portable-v3.1.0-x64.exe`) and `sbom-v3.1.0.spdx.json` are signed and verifiable via `SHA256SUMS.txt` and `release-manifest.json`.
+## What's Fixed & New in v3.1.1
+- **Recycle Bin Permanent Empty (`HTTP 500`) Fix**: Eliminated PostgreSQL `ON DELETE CASCADE` `StaleDataError` race across multi-item/nested folder permanent deletes (`DELETE /api/v1/files/trash/empty`, `DELETE /api/v1/files/trash/{trash_id}`), added migration `0007_trash_record_set_null`, and mapped Google Drive transient HTTP errors cleanly into `ProviderError`.
+- **1-Click Zero-Auth `Mount H:` Flow**: Clicking **Mount H:** in HyperDisk X automatically provisions an expiring, device-bound `dbk_hd_*` credential from your active DriveBank session without requiring a manual prior authorization click, reports backend version mismatches clearly if connected to `< v3.1.0`, and strips raw Electron IPC wrapper prefixes in UI alerts.
+- **DriveBank HyperDisk X (`H:`) + Preserved `Z:`**: Stream applications, installers, and creative asset libraries over WinFsp (`--vfs-cache-mode full`, `--file-perms 0777`) with NTFS sparse caching measured via Win32 `GetCompressedFileSizeW`, unprivileged Hybrid Directory Junctions, and predictive P0–P4 streaming.
+- **Ed25519 + SHA-256 Verified Auto-Updates**: All installer binaries (`DriveBank-Setup-v3.1.1-x64.exe`, `DriveBank-v3.1.1-x64.msi`, `DriveBank-Portable-v3.1.1-x64.exe`) and `sbom-v3.1.1.spdx.json` are signed and verifiable via `SHA256SUMS.txt` and `release-manifest.json`.
 
 ## Security & Authenticode Disclosure
 - Community open-source installers without a commercial OV/EV Authenticode certificate may display a Windows Defender SmartScreen prompt (*"Windows protected your PC"*) on initial install.
-- Verify installer integrity against `SHA256SUMS.txt` (`Get-FileHash .\DriveBank-Setup-v3.1.0-x64.exe -Algorithm SHA256`) before selecting **More info → Run anyway**. Internal auto-updates enforce detached Ed25519 + SHA-256 cryptographic verification.
+- Verify installer integrity against `SHA256SUMS.txt` (`Get-FileHash .\DriveBank-Setup-v3.1.1-x64.exe -Algorithm SHA256`) before selecting **More info → Run anyway**. Internal auto-updates enforce detached Ed25519 + SHA-256 cryptographic verification.

@@ -5,6 +5,16 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [3.1.1] — 2026-12-01 — Recycle Bin Cascade Fix, 1-Click HyperDisk Mount & Animated Liquid Glass README
+
+### Fixed & Improved
+- **Recycle Bin Permanent Empty (`HTTP 500`) Root-Cause Fix**: Eliminated PostgreSQL `ON DELETE CASCADE` `StaleDataError` race in `DELETE /api/v1/files/trash/empty` and `DELETE /api/v1/files/trash/{trash_id}` by detaching `TrashRecord` links cleanly before deleting `VirtualFile` / deep nested `VirtualFolder` rows, adding migration `0007_trash_record_set_null`, and mapping unexpected `httpx.HTTPError` Google Drive failures cleanly into `ProviderError`.
+- **Zero-Click-Auth `Mount H:` Flow**: Clicking `Mount H:` inside HyperDisk X while signed into DriveBank now automatically provisions a scoped `dbk_hd_*` workstation credential via DPAPI without forcing a manual prior click on `Authorize HyperDisk Once`, cleanly checks server `capabilities.hyperdisk_x` on `404`/`<3.1.0` backends, and strips raw Electron IPC wrapper prefixes from error banners.
+- **GitHub CI Fix**: Added repository root `.` to `[tool.pytest.ini_options].pythonpath` in `pyproject.toml` so `pytest -q` resolves `scripts.*` cleanly on clean runners.
+- **Apple Liquid Glass Animated WebP README**: Replaced static/cached SVG paths with hardware-composited animated Apple Liquid Glass `.webp` visuals and cache-busted v3.1.1 assets.
+
+---
+
 ## [3.1.0] — 2026-12-01 — DriveBank HyperDisk X & Liquid Glass Release
 
 ### Highlights

@@ -1,49 +1,49 @@
 <div align="center">
 
-<a href="https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0">
-  <img src="assets/branding/hyperdisk-hero-animated.svg" alt="DriveBank V3.1.0 HyperDisk X — Animated Liquid Glass Hero" width="100%" />
+<a href="https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.1">
+  <img src="assets/branding/drivebank-hero-v311.webp" alt="DriveBank V3.1.1 HyperDisk X — Animated Apple Liquid Glass Showcase" width="100%" />
 </a>
 
 <br /><br />
 
-[![Release v3.1.0](https://img.shields.io/badge/RELEASE-V3.1.0%20HYPERDISK%20X-0A84FF?style=for-the-badge&logo=github&logoColor=white&labelColor=060912)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0)
-[![License Apache-2.0](https://img.shields.io/badge/LICENSE-APACHE%202.0-30D158?style=for-the-badge&logo=apache&logoColor=white&labelColor=060912)](LICENSE)
-[![Windows x64](https://img.shields.io/badge/WINDOWS%2010%20%2F%2011-WINFSP%20H%3A%20%2B%20Z%3A-1C1C1E?style=for-the-badge&logo=windows&logoColor=64D2FF&labelColor=060912)](https://github.com/lucky-kuntal/DriveBank/releases/latest)
-[![AI Muse MCP](https://img.shields.io/badge/AI%20%26%20MUSE%20MCP-30%20TOOLS-1C1C1E?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=060912)](docs/agent-connectors.md)
-[![Ed25519 Signed](https://img.shields.io/badge/UPDATES-ED25519%20%2B%20SHA--256-1C1C1E?style=for-the-badge&logo=letsencrypt&logoColor=30D158&labelColor=060912)](releases/release-manifest.json)
+[![Release v3.1.1](https://img.shields.io/badge/RELEASE-V3.1.1%20HYPERDISK%20X-0A84FF?style=flat-square&logo=github&logoColor=white&labelColor=090D16)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.1)
+[![License Apache-2.0](https://img.shields.io/badge/LICENSE-APACHE%202.0-111827?style=flat-square&logo=apache&logoColor=white&labelColor=090D16)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/WINDOWS%2010%20%2F%2011-WINFSP%20H%3A%20%2B%20Z%3A-111827?style=flat-square&logo=windows&logoColor=64D2FF&labelColor=090D16)](https://github.com/lucky-kuntal/DriveBank/releases/latest)
+[![AI Muse MCP](https://img.shields.io/badge/AI%20%26%20MUSE%20MCP-30%20TOOLS-111827?style=flat-square&logo=anthropic&logoColor=white&labelColor=090D16)](docs/agent-connectors.md)
+[![Ed25519 Signed](https://img.shields.io/badge/UPDATES-ED25519%20%2B%20SHA--256-065F46?style=flat-square&logo=letsencrypt&logoColor=30D158&labelColor=090D16)](releases/release-manifest.json)
 
 <br />
 
-[**Download v3.1.0 (Windows x64)**](#-download-drivebank-v310-for-windows-10--11-x64) &nbsp;&bull;&nbsp;
-[**HyperDisk X Engine**](#-hyperdisk-x-architecture--live-flow) &nbsp;&bull;&nbsp;
-[**Verified Benchmarks**](#-verified-performance--sparse-storage-benchmarks) &nbsp;&bull;&nbsp;
-[**1-Command Self-Host**](#-1-command-self-hosting-docker-compose) &nbsp;&bull;&nbsp;
-[**AI & Muse MCP**](#-connect-meta-muse-claude-cursor--custom-ai-agents) &nbsp;&bull;&nbsp;
+[**Download v3.1.1 (Windows x64)**](#-download-drivebank-v311-for-windows-10--11-x64) &nbsp;&middot;&nbsp;
+[**HyperDisk X Engine**](#-hyperdisk-x-architecture--live-flow) &nbsp;&middot;&nbsp;
+[**Verified Benchmarks**](#-verified-performance--sparse-storage-benchmarks) &nbsp;&middot;&nbsp;
+[**1-Command Self-Host**](#-1-command-self-hosting-docker-compose) &nbsp;&middot;&nbsp;
+[**AI & Muse MCP**](#-connect-meta-muse-claude-cursor--custom-ai-agents) &nbsp;&middot;&nbsp;
 [**Docs Hub**](#-documentation)
 
 <br />
 
-<img src="assets/branding/liquid-divider-animated.svg" alt="" width="100%" />
+<img src="assets/branding/liquid-divider-v311.svg" alt="" width="100%" />
 
 </div>
 
-## ⚡ **Download DriveBank V3.1.0 for Windows 10 & 11 (x64)**
+## ⚡ **Download DriveBank V3.1.1 for Windows 10 & 11 (x64)**
 
-Install the native **Apple Liquid Glass** desktop platform featuring **HyperDisk X (`H:`)**, preserved **`DriveBank (Z:)`** virtual drive, **Windows DPAPI** credential vault, bidirectional folder sync, and **Ed25519 + SHA-256** cryptographically verified auto-updates:
+Install the native **Apple Liquid Glass** desktop platform featuring **HyperDisk X (`H:`)**, preserved **`DriveBank (Z:)`** virtual drive, 1-click **Windows DPAPI** workstation credentialing, bidirectional folder sync, and **Ed25519 + SHA-256** cryptographically verified auto-updates:
 
 | Installer / Artifact | Direct GitHub Download | Size | Full SHA-256 Digest (`SHA256SUMS.txt`) |
 | :--- | :--- | ---: | :--- |
-| **Windows Setup (`.exe`)** *(Recommended)* | [**`DriveBank-Setup-v3.1.0-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-Setup-v3.1.0-x64.exe) | 79.5 MiB | `97cd25a0b33761bc149f85cd9cee52163e9136c0b10d3ccb88ecb03dfa96a036` |
-| **Windows MSI Package (`.msi`)** | [**`DriveBank-v3.1.0-x64.msi`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-v3.1.0-x64.msi) | 89.3 MiB | `62a7739bb6e26eb8bc8eb5755ca44796f0902945091bffe9b8078fc8fa905bbf` |
-| **Standalone Portable (`.exe`)** | [**`DriveBank-Portable-v3.1.0-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-Portable-v3.1.0-x64.exe) | 79.1 MiB | `be1a2a80f47231dd25d975a21b8e08c5fee973ac7d5942269058abe3cda98dfc` |
-| **Cryptographic Manifest & SBOM** | [**`release-manifest.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/release-manifest.json) &middot; [**`sbom-v3.1.0.spdx.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/sbom-v3.1.0.spdx.json) &middot; [**`SHA256SUMS.txt`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/SHA256SUMS.txt) | 19 KiB | `7f20f3af2c9b4a807eab64f6b83d9566d174b48af452d1b396544342c0afee39` |
+| **Windows Setup (`.exe`)** *(Recommended)* | [**`DriveBank-Setup-v3.1.1-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-Setup-v3.1.1-x64.exe) | 79.5 MiB | `9cd1b3e87da0b55e324c8a08a86cc76014d63a4ce7767bcaa85fda6a9a215859` |
+| **Windows MSI Package (`.msi`)** | [**`DriveBank-v3.1.1-x64.msi`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-v3.1.1-x64.msi) | 89.3 MiB | `e1ae52ee18f894d33291f53d8449a66f477bc463d1bd26db29382693b338dc44` |
+| **Standalone Portable (`.exe`)** | [**`DriveBank-Portable-v3.1.1-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-Portable-v3.1.1-x64.exe) | 79.1 MiB | `5582c40b42420614dc4700b22e962a205c6b84fea77825d386985d0eaad07289` |
+| **Signed Manifest & SBOM (`SPDX 2.3`)** | [**`release-manifest.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/release-manifest.json) &middot; [**`sbom-v3.1.1.spdx.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/sbom-v3.1.1.spdx.json) &middot; [**`SHA256SUMS.txt`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/SHA256SUMS.txt) | 15.1 KiB | `e631cdc37a79887efb4bf8480d682437d57d37268646bf804e9b8791b1a673fd` |
 
 > [!IMPORTANT]
-> **SmartScreen & Cryptographic Verification**: Community open-source installers without a paid OV/EV Authenticode certificate may trigger an initial Windows Defender SmartScreen prompt (*"Windows protected your PC"*). Verify the SHA-256 hash before running (`Get-FileHash .\DriveBank-Setup-v3.1.0-x64.exe -Algorithm SHA256`), then choose **More info &rarr; Run anyway**. DriveBank auto-updates independently verify detached **Ed25519 + SHA-256** signatures. Install [**WinFsp**](https://winfsp.dev/) before mounting `H:` / `Z:`.
+> **SmartScreen & Server Compatibility**: Community open-source installers without a paid OV/EV Authenticode certificate may show an initial Windows Defender SmartScreen prompt (*"Windows protected your PC"*). Verify the SHA-256 digest (`Get-FileHash .\DriveBank-Setup-v3.1.1-x64.exe -Algorithm SHA256`), then choose **More info &rarr; Run anyway**. Install [**WinFsp**](https://winfsp.dev/) before mounting `H:` / `Z:`, and ensure your self-hosted backend runs **DriveBank v3.1.0+** (`docker compose up -d --build` with Alembic migrations `0006` + `0007`) for HyperDisk X endpoints.
 
 ---
 
-## 🔥 **What Makes DriveBank V3.1.0 Different**
+## 🔥 **What Makes DriveBank V3.1.1 Different**
 
 <table>
   <tr>
@@ -59,17 +59,17 @@ Install the native **Apple Liquid Glass** desktop platform featuring **HyperDisk
   <tr>
     <td width="50%" valign="top">
       <h3>🧠 Predictive P0–P4 Streaming &amp; PE32+ Scan</h3>
-      <p>Rotation-safe <code>-vv</code> rclone telemetry powers first-60s startup learning, Markov file transitions, and sequential lookahead with strict <strong>P0 interactive I/O priority yield</strong>. A header-only PE32/PE32+/<code>.NET</code> scanner inspects architecture, missing VC++ runtimes, anti-cheat drivers, and flags compatibility cleanly.</p>
+      <p>Rotation-safe <code>-vv</code> rclone telemetry powers first-60s startup learning, Markov file transitions, and sequential lookahead with strict <strong>P0 interactive I/O priority yield</strong>. A header-only PE32/PE32+/<code>.NET</code> scanner inspects architecture, missing VC++ runtimes, and anti-cheat drivers cleanly.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>🔐 Zero-Repeated Google Login (<code>dbk_hd_*</code>)</h3>
-      <p>Already signed in? Provision an expiring, device-bound HyperDisk workstation token (<code>dbk_hd_*</code> + <code>X-HyperDisk-Device-Id</code>) stored solely inside Windows DPAPI (<code>safeStorage</code>). Google OAuth refresh tokens stay encrypted at rest on the FastAPI server using AES-256-GCM &amp; HKDF-SHA256.</p>
+      <h3>🔐 1-Click Zero-Google-Re-Login (<code>dbk_hd_*</code>)</h3>
+      <p>Click <strong>Mount H:</strong> once while signed into DriveBank to auto-provision an expiring, device-bound HyperDisk workstation token (<code>dbk_hd_*</code> + <code>X-HyperDisk-Device-Id</code>) sealed in Windows DPAPI (<code>safeStorage</code>). Google OAuth refresh secrets never leave encrypted AES-256-GCM backend storage.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>🧊 Apple Liquid Glass &amp; Finder File Explorer</h3>
-      <p>Monochrome OLED Dark (<code>#000000</code>) &amp; Cloud Crystal (<code>#F5F5F7</code>) 5-layer optical glass, drifting mesh glow, sortable Apple Finder list/grid/column views, floating <strong>Transfer Island</strong>, synthesized polyphonic chimes, and <strong>9 dedicated HyperDisk X management tabs</strong>.</p>
+      <p>Monochrome OLED Dark (<code>#000000</code>) &amp; Cloud Crystal (<code>#F5F5F7</code>) 5-layer optical glass, quiet mesh glow, sortable Apple Finder list/grid/column views, floating <strong>Transfer Island</strong>, synthesized polyphonic chimes, hardened PostgreSQL Recycle Bin purge, and <strong>9 dedicated HyperDisk X tabs</strong>.</p>
     </td>
     <td width="50%" valign="top">
       <h3>🤖 30-Tool AI Muse MCP &amp; Physical Routing</h3>
@@ -80,12 +80,12 @@ Install the native **Apple Liquid Glass** desktop platform featuring **HyperDisk
 
 <br />
 
-<img src="assets/branding/liquid-divider-animated.svg" alt="" width="100%" />
+<img src="assets/branding/liquid-divider-v311.svg" alt="" width="100%" />
 
 ## 📊 **Verified Performance & Sparse Storage Benchmarks**
 
 <div align="center">
-  <img src="assets/branding/hyperdisk-benchmarks-animated.svg" alt="DriveBank HyperDisk X Animated Benchmark Infographic" width="100%" />
+  <img src="assets/branding/drivebank-benchmarks-v311.webp" alt="DriveBank HyperDisk X Animated Benchmark Telemetry" width="100%" />
 </div>
 
 <details>
@@ -106,25 +106,25 @@ Measured on Windows 11 x64 (`WinFsp 2026`, `rclone v1.76.0`) over an isolated HT
 
 - **HyperInstall Stage 1 (`Stage1Suite`)**: `50,340,410` B logical -> **`8,762` B** local Hybrid runtime (`unprivileged Directory Junction` on `Assets\`) -> verified `AppRunner.exe` + `AppCore.dll` launch -> **`50,340,410` B** cloud-verified SSD space reclaim cleanly executed.
 - **HyperInstall Stage 2 (Native x64)**: `rclone.exe` (`85,647,905` B) imported, scanned (`peArchitecture: "x64"`), and executed cleanly straight from `H:\`.
-- **Cloud Production Rollout Disclosure**: Full local FastAPI + WebDAV + `HTTP 206` range streaming passed against `LocalSandboxProvider`; live remote Google Drive VM benchmarks remain gated until the updated API + Alembic migration `0006_v3_hyperdisk_x` is deployed onto your backend host.
+- **Backend & Live VM Disclosure**: All 21 pytest unit, integration, security, Alembic migration (`0007_trash_record_set_null`), and HTTP `206` WebDAV/Range tests pass cleanly against FastAPI + `LocalSandboxProvider`. Upgrade existing self-hosted `3.0.0` VMs via `git pull && docker compose up -d --build` (which runs `alembic upgrade head` automatically) to enable live `/api/v1/hyperdisk/*` routes and PostgreSQL Recycle Bin cascades.
 
 </details>
 
 <br />
 
-<img src="assets/branding/liquid-divider-animated.svg" alt="" width="100%" />
+<img src="assets/branding/liquid-divider-v311.svg" alt="" width="100%" />
 
 ## 🏗️ **HyperDisk X Architecture & Live Flow**
 
 <div align="center">
-  <img src="assets/branding/hyperdisk-architecture-animated.svg" alt="DriveBank HyperDisk X Animated System Architecture" width="100%" />
+  <img src="assets/branding/drivebank-pipeline-v311.webp" alt="DriveBank HyperDisk X Animated Zero-Trust Pipeline" width="100%" />
 </div>
 
 <details>
 <summary><strong>View Full Infrastructure Mermaid Topology &amp; 9 HyperDisk X Desktop Modules</strong></summary>
 
 ### 9 Integrated HyperDisk X Tabs (`apps/web/src/components/hyperdisk/`)
-1. **HyperDisk Home**: 1-click DPAPI workstation provisioning, `H:` mount/unmount, pool capacity & write-back drain status.
+1. **HyperDisk Home**: 1-click DPAPI auto-provisioning & `H:` mount/unmount, pool capacity & write-back drain status.
 2. **Application Library**: Execution mode toggles (`Hybrid Optimized`, `Cloud Direct`, `Full Local`), PE architecture badges, launch & remove controls.
 3. **Install Manager (`HyperInstall`)**: Installs `.exe`/`.msi` setups or portable folders into `H:\Applications\` with live sync & upload telemetry.
 4. **Optimize & Prepare**: Pre-warms learned startup range traces + pins critical runtime executables/DLLs safely.
@@ -146,7 +146,7 @@ flowchart LR
     Caddy["Caddy 2 TLS 1.3 Reverse Proxy"]
     API["FastAPI Core Broker\nWebDAV (PROPFIND/MOVE/COPY/ETag) + Range API"]
     MCP["Streamable HTTP MCP"]
-    PG[("PostgreSQL 16 + Alembic 0006")]
+    PG[("PostgreSQL 16 + Alembic 0007")]
     Redis[("Redis 7 Telemetry")]
   end
 
@@ -171,7 +171,7 @@ flowchart LR
 
 <br />
 
-<img src="assets/branding/liquid-divider-animated.svg" alt="" width="100%" />
+<img src="assets/branding/liquid-divider-v311.svg" alt="" width="100%" />
 
 ## 🖼️ **Liquid Glass Showcase**
 
@@ -202,17 +202,24 @@ flowchart LR
 
 <br />
 
-<img src="assets/branding/liquid-divider-animated.svg" alt="" width="100%" />
+<img src="assets/branding/liquid-divider-v311.svg" alt="" width="100%" />
 
 ## 🚀 **1-Command Self-Hosting (Docker Compose)**
 
-Deploy your own DriveBank server on any Linux VPS (`2 vCPU / 2–4 GiB RAM`) or homelab in one step:
+Deploy or upgrade your DriveBank backend server on any Linux VPS (`2 vCPU / 2–4 GiB RAM`) in one step (`Dockerfile.api` automatically runs `alembic upgrade head`):
 
 ```bash
 git clone https://github.com/lucky-kuntal/DriveBank.git
 cd DriveBank
 chmod +x scripts/install.sh
 ./scripts/install.sh
+```
+
+**Upgrading an Existing `3.0.0` Server to `3.1.1`:**
+```bash
+cd /opt/drivebank
+git pull origin main
+docker compose up -d --build
 ```
 
 **Local Evaluation Mode (No Domain / TLS Required):**

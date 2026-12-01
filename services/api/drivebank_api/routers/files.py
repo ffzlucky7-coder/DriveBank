@@ -57,6 +57,7 @@ from drivebank_api.services.vfs import (
     restore_trashed_file,
     stream_virtual_file,
     trash_virtual_file,
+    permanently_delete_trashed_folder,
 )
 
 router = APIRouter(prefix="/files", tags=["virtual-filesystem"])
@@ -1401,44 +1402,86 @@ async def empty_recycle_bin(
 
     deleted_count = 0
     now = utcnow()
-    for rec in rows:
-        if rec.virtual_file_id:
-            vf = (await db.execute(select(VirtualFile).where(VirtualFile.id == rec.virtual_file_id))).scalar_one_or_none()
-            if vf:
-                try:
-                    await delete_virtual_file_permanently(db, vf, trash_record=rec)
-                except VFSError:
-                    if not force:
-                        raise
-                    rec.permanently_deleted_at = now
-                    await db.delete(vf)
-            else:
-                rec.permanently_deleted_at = now
-        elif rec.virtual_folder_id:
-            folder = (await db.execute(select(VirtualFolder).where(VirtualFolder.id == rec.virtual_folder_id))).scalar_one_or_none()
-            rec.permanently_deleted_at = now
-            if folder and folder.is_trashed:
-                await db.delete(folder)
-        else:
-            rec.permanently_deleted_at = now
-        rec.permanently_deleted_by_user_id = actor.actor_id
-        deleted_count += 1
+    file_rows = [r for r in rows if r.virtual_file_id]
+    folder_rows = [r for r in rows if not r.virtual_file_id and r.virtual_folder_id]
+    other_rows = [r for r in rows if not r.virtual_file_id and not r.virtual_folder_id]
 
-    await record_audit(
-        db,
-        event_type="trash.emptied",
-        severity="critical",
-        actor_type="admin",
-        actor_id=actor.actor_id,
-        actor_label=actor.actor_label,
-        target_type="trash_record",
-        target_id="all",
-        action="empty_recycle_bin",
-        outcome="success",
-        details={"deleted_count": deleted_count},
-    )
-    await db.commit()
-    return {"emptied": True, "deleted_count": deleted_count}
+    try:
+        # Process files first so deleting a parent folder cannot prematurely cascade-delete child metadata.
+        for rec in file_rows:
+            file_id = rec.virtual_file_id
+            vf = (
+                (await db.execute(select(VirtualFile).where(VirtualFile.id == file_id))).scalar_one_or_none()
+                if file_id
+                else None
+            )
+            if vf:
+                await delete_virtual_file_permanently(
+                    db,
+                    vf,
+                    trash_record=rec,
+                    permanently_deleted_by_user_id=actor.actor_id,
+                    force=force,
+                )
+            else:
+                rec.virtual_file_id = None
+                rec.permanently_deleted_at = now
+                rec.permanently_deleted_by_user_id = actor.actor_id
+            deleted_count += 1
+
+        # Process trashed folders deepest-first, detaching TrashRecord links cleanly.
+        folder_pairs: List[Tuple[TrashRecord, Optional[VirtualFolder]]] = []
+        for rec in folder_rows:
+            fid = rec.virtual_folder_id
+            folder = (
+                (await db.execute(select(VirtualFolder).where(VirtualFolder.id == fid))).scalar_one_or_none()
+                if fid
+                else None
+            )
+            folder_pairs.append((rec, folder))
+        folder_pairs.sort(key=lambda pair: len(pair[1].virtual_path) if pair[1] else 0, reverse=True)
+
+        for rec, folder in folder_pairs:
+            rec.virtual_folder_id = None
+            rec.permanently_deleted_at = now
+            rec.permanently_deleted_by_user_id = actor.actor_id
+            if folder and folder.is_trashed:
+                # Re-verify existence in case a nested folder hierarchy already removed this row.
+                still_there = (
+                    await db.execute(select(VirtualFolder).where(VirtualFolder.id == folder.id))
+                ).scalar_one_or_none()
+                if still_there and still_there.is_trashed:
+                    await permanently_delete_trashed_folder(
+                        db,
+                        still_there,
+                        permanently_deleted_by_user_id=actor.actor_id,
+                        force=force,
+                    )
+            deleted_count += 1
+
+        for rec in other_rows:
+            rec.permanently_deleted_at = now
+            rec.permanently_deleted_by_user_id = actor.actor_id
+            deleted_count += 1
+
+        await record_audit(
+            db,
+            event_type="trash.emptied",
+            severity="critical",
+            actor_type="admin",
+            actor_id=actor.actor_id,
+            actor_label=actor.actor_label,
+            target_type="trash_record",
+            target_id="all",
+            action="empty_recycle_bin",
+            outcome="success",
+            details={"deleted_count": deleted_count},
+        )
+        await db.commit()
+        return {"emptied": True, "deleted_count": deleted_count}
+    except VFSError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 @router.delete("/trash/{trash_id}")
@@ -1458,42 +1501,59 @@ async def permanently_delete_trash_item(
 
     target_name = rec.item_name
     now = utcnow()
-    if rec.virtual_file_id:
-        vf = (await db.execute(select(VirtualFile).where(VirtualFile.id == rec.virtual_file_id))).scalar_one_or_none()
-        if vf:
-            try:
-                await delete_virtual_file_permanently(db, vf, trash_record=rec)
-            except VFSError as exc:
-                if not force:
-                    await db.rollback()
-                    raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    try:
+        if rec.virtual_file_id:
+            vf = (
+                await db.execute(select(VirtualFile).where(VirtualFile.id == rec.virtual_file_id))
+            ).scalar_one_or_none()
+            if vf:
+                await delete_virtual_file_permanently(
+                    db,
+                    vf,
+                    trash_record=rec,
+                    permanently_deleted_by_user_id=actor.actor_id,
+                    force=force,
+                )
+            else:
+                rec.virtual_file_id = None
                 rec.permanently_deleted_at = now
-                await db.delete(vf)
+                rec.permanently_deleted_by_user_id = actor.actor_id
+        elif rec.virtual_folder_id:
+            folder = (
+                await db.execute(select(VirtualFolder).where(VirtualFolder.id == rec.virtual_folder_id))
+            ).scalar_one_or_none()
+            rec.virtual_folder_id = None
+            rec.permanently_deleted_at = now
+            rec.permanently_deleted_by_user_id = actor.actor_id
+            if folder and folder.is_trashed:
+                await permanently_delete_trashed_folder(
+                    db,
+                    folder,
+                    permanently_deleted_by_user_id=actor.actor_id,
+                    force=force,
+                )
         else:
             rec.permanently_deleted_at = now
-    elif rec.virtual_folder_id:
-        folder = (await db.execute(select(VirtualFolder).where(VirtualFolder.id == rec.virtual_folder_id))).scalar_one_or_none()
-        rec.permanently_deleted_at = now
-        if folder and folder.is_trashed:
-            await db.delete(folder)
-    else:
-        rec.permanently_deleted_at = now
-    rec.permanently_deleted_by_user_id = actor.actor_id
-    await record_audit(
-        db,
-        event_type="file.permanently_deleted",
-        severity="critical",
-        actor_type="admin",
-        actor_id=actor.actor_id,
-        actor_label=actor.actor_label,
-        target_type="trash_record",
-        target_id=trash_id,
-        action="permanent_delete",
-        outcome="success",
-        details={"item_name": target_name},
-    )
-    await db.commit()
-    return {"permanently_deleted": True, "trash_id": trash_id}
+            rec.permanently_deleted_by_user_id = actor.actor_id
+
+        await record_audit(
+            db,
+            event_type="file.permanently_deleted",
+            severity="critical",
+            actor_type="admin",
+            actor_id=actor.actor_id,
+            actor_label=actor.actor_label,
+            target_type="trash_record",
+            target_id=trash_id,
+            action="permanent_delete",
+            outcome="success",
+            details={"item_name": target_name},
+        )
+        await db.commit()
+        return {"permanently_deleted": True, "trash_id": trash_id}
+    except VFSError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 @router.post("/bulk")

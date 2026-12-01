@@ -943,16 +943,21 @@ class GoogleDriveProvider:
         token = await self.get_valid_access_token(db, account)
         url = f"{GOOGLE_DRIVE_API_BASE}/files/{provider_file_id}"
         validate_outbound_url_no_ssrf(url, allow_google_only=True)
-        resp = await get_google_http_client().delete(
-            url,
-            headers={"Authorization": f"Bearer {token}"},
-            params={"supportsAllDrives": "true"},
-        )
-        if resp.status_code == 404:
+        try:
+            resp = await get_google_http_client().delete(
+                url,
+                headers={"Authorization": f"Bearer {token}"},
+                params={"supportsAllDrives": "true"},
+            )
+        except httpx.HTTPError as exc:
+            raise ProviderError(f"Google Drive permanent deletion request failed: {exc}", status_code=502) from exc
+        if resp.status_code in {404, 410}:
             return None
-        if resp.status_code == 403:
-            raise ProviderError(f"Google Drive denied permanent deletion: {resp.text[:200]}", status_code=403)
-        resp.raise_for_status()
+        if resp.status_code >= 400:
+            raise ProviderError(
+                f"Google Drive denied or failed permanent deletion (HTTP {resp.status_code}): {resp.text[:200]}",
+                status_code=resp.status_code,
+            )
         return None
 
     async def revoke_account_token(self, account: GoogleAccount) -> None:

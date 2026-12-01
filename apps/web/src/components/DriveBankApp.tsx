@@ -128,7 +128,7 @@ const PRIMARY_NAV: Array<{
   },
 ];
 
-const DESKTOP_CLIENT_VERSION = "3.1.0";
+const DESKTOP_CLIENT_VERSION = "3.1.1";
 
 function compareSemverStrings(a: string, b: string): number {
   const pa = a.replace(/^v/i, "").split("-")[0].split(".").map((n) => Number(n) || 0);

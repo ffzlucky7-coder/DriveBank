@@ -247,6 +247,14 @@ export class HyperDiskEngine {
     return { ...this.state.settings };
   }
 
+  hasStoredCredential(): boolean {
+    return Boolean(this.store.readCredentialToken(this.state) && this.state.credentialMeta?.serverUrl);
+  }
+
+  getStoredServerUrl(): string | null {
+    return this.state.credentialMeta?.serverUrl || null;
+  }
+
   /**
    * Zero-repeated-Google-login flow: exchanges existing DriveBank admin session token once
    * for an independently scoped, expiring, revocable `dbk_hd_*` workstation credential.
@@ -270,15 +278,33 @@ export class HyperDiskEngine {
       rotate_existing: true,
     });
 
-    const data = await this.httpJson<HyperDiskProvisionResponseDTO>(
-      `${cleanUrl}/api/v1/hyperdisk/credentials/provision-local`,
-      "POST",
-      {
-        Authorization: `Bearer ${sessionAccessToken}`,
-        "Content-Type": "application/json",
-      },
-      payload
-    );
+    let data: HyperDiskProvisionResponseDTO;
+    try {
+      data = await this.httpJson<HyperDiskProvisionResponseDTO>(
+        `${cleanUrl}/api/v1/hyperdisk/credentials/provision-local`,
+        "POST",
+        {
+          Authorization: `Bearer ${sessionAccessToken}`,
+          "Content-Type": "application/json",
+        },
+        payload
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("HTTP 404") || msg.includes("HTTP 405")) {
+        const health = await this.httpJson<{ version?: string; capabilities?: Record<string, boolean> }>(
+          `${cleanUrl}/health`,
+          "GET",
+          {}
+        ).catch(() => null);
+        if (health && health.capabilities?.hyperdisk_x !== true) {
+          throw new Error(
+            `Connected server (${cleanUrl}) is running DriveBank v${health.version || "unknown"} without HyperDisk X API routes (/api/v1/hyperdisk/*). Upgrade the backend server to v3.1.1+.`
+          );
+        }
+      }
+      throw err;
+    }
 
     this.state = this.store.saveCredential(this.state, {
       token: data.token,
@@ -333,6 +359,24 @@ export class HyperDiskEngine {
     }
   }
 
+  async mountWithSession(input?: { serverUrl?: string | null; token?: string | null }): Promise<HyperDiskMountHealthDTO> {
+    if (!this.simCloudOverride) {
+      const cleanReqUrl = input?.serverUrl ? input.serverUrl.replace(/\/$/, "") : null;
+      const storedUrl = this.getStoredServerUrl()?.replace(/\/$/, "") || null;
+      const needsProvision = !this.hasStoredCredential() || Boolean(cleanReqUrl && storedUrl && cleanReqUrl !== storedUrl);
+      if (needsProvision) {
+        if (cleanReqUrl && input?.token) {
+          await this.provisionCredentialFromSession(cleanReqUrl, input.token);
+        } else if (!this.hasStoredCredential()) {
+          this.mountState = "unmounted";
+          this.emitSnapshotSoon();
+          throw new Error("Sign in to your DriveBank server first, then click Mount H:.");
+        }
+      }
+    }
+    return this.mount();
+  }
+
   async mount(): Promise<HyperDiskMountHealthDTO> {
     this.mountState = "starting";
     this.emitSnapshotSoon();
@@ -340,13 +384,15 @@ export class HyperDiskEngine {
     this.volumesCache = await this.win32.probeVolumes().catch(() => []);
     this.envProbeCache = await this.win32.inspectSystemEnvironment().catch(() => this.envProbeCache);
     if (process.platform === "win32" && !this.envProbeCache.winfspInstalled) {
-      this.mountState = "error";
+      this.mountState = "unmounted";
+      this.emitSnapshotSoon();
       throw new Error("WinFsp runtime is not installed. Install WinFsp before mounting HyperDisk X.");
     }
 
     const cacheHealth = this.cacheMgr.ensureCacheDirHealthy(this.state.settings.cacheDir, this.volumesCache);
     if (!cacheHealth.ok) {
-      this.mountState = "error";
+      this.mountState = "unmounted";
+      this.emitSnapshotSoon();
       throw new Error(cacheHealth.reason || "Cache target directory failed NTFS sparse safety check.");
     }
 
@@ -357,9 +403,10 @@ export class HyperDiskEngine {
       const token = this.store.readCredentialToken(this.state);
       const meta = this.state.credentialMeta;
       if (!token || !meta?.serverUrl) {
-        this.mountState = "error";
+        this.mountState = "unmounted";
+        this.emitSnapshotSoon();
         throw new Error(
-          "No active HyperDisk workstation credential stored. Authorize HyperDisk X once using your signed-in DriveBank session."
+          "Sign in to your DriveBank server or click Authorize HyperDisk Once before mounting H:."
         );
       }
       target = {

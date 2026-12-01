@@ -651,13 +651,13 @@ class TrashRecord(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     item_type: Mapped[str] = mapped_column(String(32), nullable=False)
     virtual_file_id: Mapped[Optional[str]] = mapped_column(
-        String(36), ForeignKey("virtual_files.id", ondelete="CASCADE"), index=True, nullable=True
+        String(36), ForeignKey("virtual_files.id", ondelete="SET NULL"), index=True, nullable=True
     )
     virtual_folder_id: Mapped[Optional[str]] = mapped_column(
-        String(36), ForeignKey("virtual_folders.id", ondelete="CASCADE"), index=True, nullable=True
+        String(36), ForeignKey("virtual_folders.id", ondelete="SET NULL"), index=True, nullable=True
     )
     project_id: Mapped[Optional[str]] = mapped_column(
-        String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True
+        String(36), ForeignKey("projects.id", ondelete="SET NULL"), nullable=True
     )
     workspace_slug: Mapped[Optional[str]] = mapped_column(String(128), index=True, nullable=True)
     item_name: Mapped[str] = mapped_column(String(255), nullable=False)

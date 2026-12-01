@@ -63,6 +63,14 @@ const TABS: Array<{ id: HyperDiskTabId; label: string; icon: React.ComponentType
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
+function cleanIpcErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  return raw
+    .replace(/^Error invoking remote method '[^']+':\s*/i, "")
+    .replace(/^Error:\s*/i, "")
+    .trim();
+}
+
 export function HyperDiskWorkspace({
   sdk,
   serverUrl,
@@ -77,6 +85,7 @@ export function HyperDiskWorkspace({
   const [snap, setSnap] = useState<HyperDiskSnapshotDTO | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [serverCapabilityWarning, setServerCapabilityWarning] = useState<string | null>(null);
   const [webPoolStatus, setWebPoolStatus] = useState<HyperDiskPoolStatusDTO | null>(null);
   const [webApps, setWebApps] = useState<HyperDiskAppProfileDTO[]>([]);
 
@@ -102,6 +111,30 @@ export function HyperDiskWorkspace({
     return () => unsub();
   }, [bridge, refresh]);
 
+  useEffect(() => {
+    if (!serverUrl) return;
+    let active = true;
+    const base = serverUrl.replace(/\/$/, "");
+    fetch(`${base}/health`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((health: { version?: string; capabilities?: Record<string, boolean> } | null) => {
+        if (!active || !health) return;
+        if (health.capabilities?.hyperdisk_x !== true) {
+          setServerCapabilityWarning(
+            `Connected server (${base}) is running DriveBank v${health.version || "unknown"}. Upgrade your backend deployment to v3.1.1+ so /api/v1/hyperdisk/* endpoints are live.`
+          );
+        } else {
+          setServerCapabilityWarning(null);
+        }
+      })
+      .catch(() => {
+        // ignore offline check
+      });
+    return () => {
+      active = false;
+    };
+  }, [serverUrl]);
+
   const runAction = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
     setError(null);
@@ -109,7 +142,7 @@ export function HyperDiskWorkspace({
       await fn();
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(cleanIpcErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -179,6 +212,13 @@ export function HyperDiskWorkspace({
         })}
       </div>
 
+      {serverCapabilityWarning && (
+        <div className="rounded-2xl p-3.5 bg-amber-500/15 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-200 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{serverCapabilityWarning}</span>
+        </div>
+      )}
+
       {error && (
         <div className="rounded-2xl p-3.5 bg-rose-500/15 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2">
@@ -208,7 +248,7 @@ export function HyperDiskWorkspace({
               }
               onMount={() =>
                 runAction("mount", async () => {
-                  await bridge.mount();
+                  await bridge.mount({ serverUrl, token: accessToken });
                 })
               }
               onUnmount={() =>

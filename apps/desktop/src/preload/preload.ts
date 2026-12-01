@@ -66,7 +66,7 @@ contextBridge.exposeInMainWorld("drivebankHyperDisk", {
   getSnapshot: () => ipcRenderer.invoke("desktop:hyperdisk:snapshot"),
   provisionCredential: (input?: { serverUrl?: string; token?: string }) =>
     ipcRenderer.invoke("desktop:hyperdisk:provision", input),
-  mount: () => ipcRenderer.invoke("desktop:hyperdisk:mount"),
+  mount: (input?: { serverUrl?: string; token?: string }) => ipcRenderer.invoke("desktop:hyperdisk:mount", input),
   unmount: (force?: boolean) => ipcRenderer.invoke("desktop:hyperdisk:unmount", force),
   updateSettings: (patch: Record<string, unknown>) => ipcRenderer.invoke("desktop:hyperdisk:updateSettings", patch),
   pickCacheFolder: () => ipcRenderer.invoke("desktop:hyperdisk:pickCacheFolder"),

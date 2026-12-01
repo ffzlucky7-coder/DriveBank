@@ -106,7 +106,7 @@ def verify_manifest_dict(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sign or verify DriveBank V3 release manifest.")
     parser.add_argument("--releases-dir", default="releases", help="Directory containing release binaries")
-    parser.add_argument("--version", default="3.1.0", help="Semantic version")
+    parser.add_argument("--version", default="3.1.1", help="Semantic version")
     parser.add_argument("--channel", default="stable", choices=["stable", "beta"])
     parser.add_argument(
         "--repo-slug",
@@ -191,11 +191,10 @@ def main() -> None:
         "update_signature_verified": True,
         "release_page_url": f"https://github.com/{args.repo_slug}/releases/tag/v{args.version}",
         "release_notes": [
-            "DriveBank V3.1.0 — HyperDisk X & Apple Liquid Glass Open Source Edition",
+            f"DriveBank V{args.version} — HyperDisk X & Apple Liquid Glass Open Source Edition",
+            "Fixes Recycle Bin permanent purge HTTP 500 under PostgreSQL cascades & nested folders",
+            "Seamless 1-click Mount H: auto-provisioning via DPAPI without separate manual authorization step",
             "DriveBank HyperDisk X (H:): WinFsp virtual application volume with NTFS sparse caching and disk safety guard",
-            "Zero-repeated-login scoped workstation credentials (dbk_hd_* + X-HyperDisk-Device-Id) & revision-aware range API",
-            "HyperInstall real software installer pipeline targeting H:\\Applications with write-back drain and safe space reclamation",
-            "Predictive startup/Markov/sequential streaming, header-only PE32+ compatibility scanner, and unprivileged Hybrid Junction mode",
             "Ed25519 + SHA-256 cryptographically verified Windows desktop auto-update engine alongside preserved Z: Drive",
         ],
         "smartscreen_disclosure": (

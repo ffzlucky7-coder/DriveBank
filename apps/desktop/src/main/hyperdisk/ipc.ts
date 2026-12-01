@@ -32,8 +32,12 @@ export function registerHyperDiskIpc(options: {
     return res;
   });
 
-  ipcMain.handle("desktop:hyperdisk:mount", async () => {
-    const mount = await engine.mount();
+  ipcMain.handle("desktop:hyperdisk:mount", async (_ev, input?: { serverUrl?: string; token?: string }) => {
+    const sess = options.getServerSession();
+    const mount = await engine.mountWithSession({
+      serverUrl: input?.serverUrl || sess.serverUrl,
+      token: input?.token || sess.token,
+    });
     options.logEvent(`HyperDisk X mounted at ${mount.mountPath}`);
     return mount;
   });

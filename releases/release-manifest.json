@@ -1,54 +1,53 @@
 {
-  "version": "3.1.0",
+  "version": "3.1.1",
   "channel": "stable",
-  "published_at": "2026-12-01T05:06:17Z",
+  "published_at": "2026-12-01T05:58:42Z",
   "min_server_version": "3.0.0",
   "api_protocol_version": "2026.03",
   "code_signed": false,
   "update_signature_verified": true,
-  "release_page_url": "https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0",
+  "release_page_url": "https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.1",
   "release_notes": [
-    "DriveBank V3.1.0 \u2014 HyperDisk X & Apple Liquid Glass Open Source Edition",
+    "DriveBank V3.1.1 \u2014 HyperDisk X & Apple Liquid Glass Open Source Edition",
+    "Fixes Recycle Bin permanent purge HTTP 500 under PostgreSQL cascades & nested folders",
+    "Seamless 1-click Mount H: auto-provisioning via DPAPI without separate manual authorization step",
     "DriveBank HyperDisk X (H:): WinFsp virtual application volume with NTFS sparse caching and disk safety guard",
-    "Zero-repeated-login scoped workstation credentials (dbk_hd_* + X-HyperDisk-Device-Id) & revision-aware range API",
-    "HyperInstall real software installer pipeline targeting H:\\Applications with write-back drain and safe space reclamation",
-    "Predictive startup/Markov/sequential streaming, header-only PE32+ compatibility scanner, and unprivileged Hybrid Junction mode",
     "Ed25519 + SHA-256 cryptographically verified Windows desktop auto-update engine alongside preserved Z: Drive"
   ],
   "smartscreen_disclosure": "Open-source Authenticode disclosure: Windows SmartScreen may display 'Windows protected your PC' on initial install when no commercial OV/EV Authenticode certificate is attached. DriveBank auto-updates independently verify detached Ed25519 signatures and SHA-256 digests before executing any installer.",
   "artifacts": [
     {
-      "filename": "DriveBank-Setup-v3.1.0-x64.exe",
+      "filename": "DriveBank-Setup-v3.1.1-x64.exe",
       "kind": "nsis",
-      "size_bytes": 83326749,
-      "sha256": "97cd25a0b33761bc149f85cd9cee52163e9136c0b10d3ccb88ecb03dfa96a036",
-      "ed25519_signature_b64": "qrUTRQhEcanBSy4Xr3ZpPGyG5VHJtf9oZq2puEzk8REWslIJuAGxRGQ2c33DHFiVWq0qyEr5u3XW2H+ozwYsAw==",
-      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-Setup-v3.1.0-x64.exe"
+      "size_bytes": 83327290,
+      "sha256": "9cd1b3e87da0b55e324c8a08a86cc76014d63a4ce7767bcaa85fda6a9a215859",
+      "ed25519_signature_b64": "yAHkcJGur4xRQkMpfH6DloregEw09pORi7EHeUM3/Iktgte0mRNJwGarCGcMtLeXTqbXC+8b6nxTFCevvteMBA==",
+      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-Setup-v3.1.1-x64.exe"
     },
     {
-      "filename": "DriveBank-v3.1.0-x64.msi",
+      "filename": "DriveBank-v3.1.1-x64.msi",
       "kind": "msi",
       "size_bytes": 93601792,
-      "sha256": "62a7739bb6e26eb8bc8eb5755ca44796f0902945091bffe9b8078fc8fa905bbf",
-      "ed25519_signature_b64": "LCEJIKac/KWyxWG8lc+R6nsCiokfZhwXqb3zyVMUVBfnRprvS31y8VFsBrZ+9J3Fm+YpGEbP4Xh0M57e9EzgAA==",
-      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-v3.1.0-x64.msi"
+      "sha256": "e1ae52ee18f894d33291f53d8449a66f477bc463d1bd26db29382693b338dc44",
+      "ed25519_signature_b64": "MJH9PoSI6aueSYh3Z1a0cc/DVOJZTH5V9eBHJAuhsR/Qqpm/IgyLTzYiTZpHyRI4u1HPUOdK62YWzrUxuVZpBg==",
+      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-v3.1.1-x64.msi"
     },
     {
-      "filename": "DriveBank-Portable-v3.1.0-x64.exe",
+      "filename": "DriveBank-Portable-v3.1.1-x64.exe",
       "kind": "portable",
-      "size_bytes": 82908230,
-      "sha256": "be1a2a80f47231dd25d975a21b8e08c5fee973ac7d5942269058abe3cda98dfc",
-      "ed25519_signature_b64": "9W2XL2KQo9H7Pgx0QDXDJvFXzmUvZtejUhngSsDr/pVW4uiHn4F8oUK3gWCv6meOJIO2kjlbij1KnaB/aX9aAw==",
-      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-Portable-v3.1.0-x64.exe"
+      "size_bytes": 82908778,
+      "sha256": "5582c40b42420614dc4700b22e962a205c6b84fea77825d386985d0eaad07289",
+      "ed25519_signature_b64": "UrC5mWEQXco6+jHFThR42EoaW5PuCAgfIbwslMYHvkC2NZCvtEIx8NNR9mFFgAbuyLfEpVzABDCRbSrlRltGBg==",
+      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-Portable-v3.1.1-x64.exe"
     },
     {
-      "filename": "sbom-v3.1.0.spdx.json",
+      "filename": "sbom-v3.1.1.spdx.json",
       "kind": "sbom",
       "size_bytes": 15454,
-      "sha256": "7f20f3af2c9b4a807eab64f6b83d9566d174b48af452d1b396544342c0afee39",
-      "ed25519_signature_b64": "Bi4y55eqA2nECYqwjoxjpQzSwuMcRdkVxcNOK0QgDD0eSAB/nwoQ6+GpVPTHoXObMW72m/gKqeGOCfHkGKxlCA==",
-      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/sbom-v3.1.0.spdx.json"
+      "sha256": "e631cdc37a79887efb4bf8480d682437d57d37268646bf804e9b8791b1a673fd",
+      "ed25519_signature_b64": "TA6hDLKvyxw3mgwRXsNKMiYYkVZuP/w2F6SfiN9GypvHRSFF3JYU3NnnOJCQmyVeV/soEFs+1M/yNiqGtH5uAA==",
+      "download_url": "https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/sbom-v3.1.1.spdx.json"
     }
   ],
-  "manifest_ed25519_signature_b64": "YjfpQ7ZNFR8V0u0yFzZJxgAm9PUQesu/xm4dUyKPv+HPSvYlvzmHgu6XlViZpHnQoZhkFOEWBM8Ptp88m+FhBA=="
+  "manifest_ed25519_signature_b64": "7sheuXfk/qkvJqvHV87ZpUHIqplL56wjehkSdO1ZcP8ByiYF91EjS7qacW3WAVQD8MCbwTzgcB77e2vTKo+2CQ=="
 }

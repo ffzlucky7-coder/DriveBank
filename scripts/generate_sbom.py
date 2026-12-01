@@ -101,7 +101,7 @@ def main() -> None:
         "documentNamespace": f"https://github.com/lucky-kuntal/DriveBank/releases/tag/v{version}/sbom.spdx.json",
         "creationInfo": {
             "created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "creators": ["Tool: DriveBank-SBOM-Generator-3.1.0"],
+            "creators": [f"Tool: DriveBank-SBOM-Generator-{version}"],
         },
         "packages": packages,
     }

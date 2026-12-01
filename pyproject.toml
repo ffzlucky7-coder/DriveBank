@@ -1,6 +1,6 @@
 [project]
 name = "drivebank"
-version = "3.1.0"
+version = "3.1.1"
 description = "DriveBank V3 (Liquid Glass Open Source Edition) — Multi-Account Cloud Storage Platform, Windows Virtual Drive & AI Agent Workspace"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -64,6 +64,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = [
+    ".",
     "services/api",
     "services/mcp",
     "services/worker",

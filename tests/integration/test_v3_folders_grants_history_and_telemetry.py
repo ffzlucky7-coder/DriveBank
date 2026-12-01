@@ -317,7 +317,7 @@ def test_v3_non_destructive_history_clearing_audit_hash_chain_and_stall_telemetr
     4. Active transfers without progress for >12s report live `speed_bps == 0` and `eta_seconds is None` (zero contradiction).
     """
     ver = client.get("/api/v1/version").json()
-    assert ver["version"] == "3.1.0"
+    assert ver["version"] == "3.1.1"
     assert ver["api_protocol_version"] == "3.0"
     assert ver["capabilities"]["physical_folder_routing"] is True
 

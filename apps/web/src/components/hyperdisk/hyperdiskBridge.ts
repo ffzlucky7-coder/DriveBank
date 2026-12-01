@@ -24,7 +24,7 @@ export interface DesktopHyperDiskBridge {
     serverUrl?: string;
     token?: string;
   }) => Promise<{ credentialPrefix: string; expiresAt: string; authorizedVirtualPath: string }>;
-  mount: () => Promise<HyperDiskMountHealthDTO>;
+  mount: (input?: { serverUrl?: string; token?: string }) => Promise<HyperDiskMountHealthDTO>;
   unmount: (force?: boolean) => Promise<HyperDiskMountHealthDTO>;
   updateSettings: (patch: Partial<HyperDiskSettingsDTO>) => Promise<HyperDiskSettingsDTO>;
   pickCacheFolder: () => Promise<string | null>;

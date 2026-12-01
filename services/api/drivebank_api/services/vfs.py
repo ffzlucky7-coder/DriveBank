@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
 import aiofiles
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drivebank_api.core.config import get_settings
@@ -1304,11 +1304,22 @@ async def delete_virtual_file_permanently(
     vfile: VirtualFile,
     *,
     trash_record: Optional[TrashRecord] = None,
+    permanently_deleted_by_user_id: Optional[str] = None,
+    force: bool = False,
 ) -> Dict[str, Any]:
     """Permanently delete a file from Google Drive and remove its DB metadata cleanly."""
-    ensure_file_write_authorized(vfile, action="permanent_delete")
-    await db.refresh(vfile, attribute_names=["mappings"])
-    for mapping in list(vfile.mappings or []):
+    if not force:
+        ensure_file_write_authorized(vfile, action="permanent_delete")
+    else:
+        try:
+            ensure_file_write_authorized(vfile, action="permanent_delete")
+        except VFSError:
+            pass
+
+    mappings = list(
+        (await db.execute(select(ProviderFileMapping).where(ProviderFileMapping.virtual_file_id == vfile.id))).scalars().all()
+    )
+    for mapping in mappings:
         acct = (
             await db.execute(select(GoogleAccount).where(GoogleAccount.id == mapping.google_account_id))
         ).scalar_one_or_none()
@@ -1319,7 +1330,7 @@ async def delete_virtual_file_permanently(
                 if mapping.is_primary:
                     _adjust_account_quota(acct, -int(vfile.size_bytes or 0))
             except ProviderError as exc:
-                if exc.status_code != 404:
+                if exc.status_code not in {404, 410} and not force:
                     raise VFSError(str(exc), status_code=exc.status_code) from exc
 
     if vfile.project_id:
@@ -1328,26 +1339,119 @@ async def delete_virtual_file_permanently(
             proj.total_bytes = max(0, int(proj.total_bytes or 0) - int(vfile.size_bytes or 0))
             proj.file_count = max(0, int(proj.file_count or 0) - 1)
 
-    if trash_record is not None:
-        trash_record.permanently_deleted_at = utcnow()
-    else:
-        open_rec = (
-            await db.execute(
-                select(TrashRecord).where(
-                    TrashRecord.virtual_file_id == vfile.id,
-                    TrashRecord.permanently_deleted_at.is_(None),
-                )
-            )
-        ).scalars().all()
-        now = utcnow()
-        for rec in open_rec:
-            rec.permanently_deleted_at = now
-
     file_id = vfile.id
     file_name = vfile.name
+    now = utcnow()
+
+    # Detach and stamp TrashRecord audit links BEFORE deleting virtual_file so PostgreSQL
+    # FK cascades never remove or stale-invalidate ORM-tracked trash_records rows.
+    trash_values: Dict[str, Any] = {
+        "virtual_file_id": None,
+        "permanently_deleted_at": now,
+    }
+    if permanently_deleted_by_user_id is not None:
+        trash_values["permanently_deleted_by_user_id"] = permanently_deleted_by_user_id
+    if trash_record is not None:
+        trash_record.virtual_file_id = None
+        trash_record.permanently_deleted_at = now
+        if permanently_deleted_by_user_id is not None:
+            trash_record.permanently_deleted_by_user_id = permanently_deleted_by_user_id
+    await db.execute(
+        update(TrashRecord)
+        .where(TrashRecord.virtual_file_id == file_id)
+        .values(**trash_values)
+    )
+    await db.execute(
+        update(TransferJob)
+        .where(TransferJob.virtual_file_id == file_id)
+        .values(virtual_file_id=None)
+    )
+    await db.flush()
+
     await db.delete(vfile)
     await db.flush()
     return {"deleted": True, "permanent": True, "file_id": file_id, "name": file_name}
+
+
+async def permanently_delete_trashed_folder(
+    db: AsyncSession,
+    folder: VirtualFolder,
+    *,
+    permanently_deleted_by_user_id: Optional[str] = None,
+    force: bool = True,
+) -> Dict[str, int]:
+    """Permanently purge a trashed folder subtree, its trashed files, and detach trash audit rows safely."""
+    norm_path = folder.virtual_path.rstrip("/")
+    if norm_path in PROTECTED_SYSTEM_PATHS:
+        return {"deleted_files": 0, "deleted_folders": 0}
+    if folder.namespace == "all_drives" and norm_path.count("/") <= 3:
+        return {"deleted_files": 0, "deleted_folders": 0}
+
+    sub_q = select(VirtualFolder).where(
+        or_(
+            VirtualFolder.id == folder.id,
+            VirtualFolder.virtual_path.like(f"{norm_path}/%"),
+        )
+    )
+    all_folders = list((await db.execute(sub_q)).scalars().all())
+    all_folders.sort(key=lambda x: len(x.virtual_path), reverse=True)
+    folder_ids = [f.id for f in all_folders]
+    if not folder_ids:
+        return {"deleted_files": 0, "deleted_folders": 0}
+
+    protected_project_roots = set(
+        (await db.execute(select(Project.root_folder_id).where(Project.root_folder_id.in_(folder_ids)))).scalars().all()
+    )
+
+    all_files = list(
+        (await db.execute(select(VirtualFile).where(VirtualFile.folder_id.in_(folder_ids)))).scalars().all()
+    )
+    deleted_files = 0
+    for vf in all_files:
+        if vf.folder_id in protected_project_roots and not vf.is_trashed:
+            continue
+        await delete_virtual_file_permanently(
+            db,
+            vf,
+            permanently_deleted_by_user_id=permanently_deleted_by_user_id,
+            force=force,
+        )
+        deleted_files += 1
+
+    now = utcnow()
+    trash_values: Dict[str, Any] = {
+        "virtual_folder_id": None,
+        "permanently_deleted_at": now,
+    }
+    if permanently_deleted_by_user_id is not None:
+        trash_values["permanently_deleted_by_user_id"] = permanently_deleted_by_user_id
+    await db.execute(
+        update(TrashRecord)
+        .where(TrashRecord.virtual_folder_id.in_(folder_ids))
+        .values(**trash_values)
+    )
+    await db.flush()
+
+    deleted_folders = 0
+    for sub in all_folders:
+        if sub.id in protected_project_roots or sub.is_system_root or not sub.is_trashed:
+            continue
+        if sub.is_physical_provider_folder and sub.provider_folder_id and sub.google_account_id and not sub.shared_drive_id:
+            acct = (
+                await db.execute(select(GoogleAccount).where(GoogleAccount.id == sub.google_account_id))
+            ).scalar_one_or_none()
+            if acct and acct.is_enabled and acct.status not in {"revoked", "disabled", "reauth_required"}:
+                provider = get_provider_for_account(acct)
+                try:
+                    await provider.delete_provider_file(db, acct, sub.provider_folder_id)
+                except ProviderError:
+                    if not force:
+                        raise
+        await db.delete(sub)
+        deleted_folders += 1
+
+    await db.flush()
+    return {"deleted_files": deleted_files, "deleted_folders": deleted_folders}
 
 
 async def trash_virtual_file(
