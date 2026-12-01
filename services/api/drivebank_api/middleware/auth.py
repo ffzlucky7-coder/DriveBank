@@ -16,12 +16,14 @@ from drivebank_api.core.security import (
     decode_access_jwt,
     normalize_virtual_path,
     parse_connector_prefix,
+    parse_hyperdisk_prefix,
     sha256_hex,
     utcnow,
 )
 from drivebank_api.models.entities import (
     Connector,
     ConnectorFolderGrant,
+    HyperDiskCredential,
     SessionRecord,
     User,
     VirtualFile,
@@ -100,6 +102,7 @@ class ActorContext:
     max_file_size_bytes: Optional[int] = None
     transfer_budget_bytes: Optional[int] = None
     connector: Optional[Connector] = None
+    hyperdisk_credential: Optional[HyperDiskCredential] = None
     user: Optional[User] = None
     session_id: Optional[str] = None
     ip_address: Optional[str] = None
@@ -140,6 +143,15 @@ class ActorContext:
         if self.is_admin:
             return True
         vpath = folder.virtual_path
+        if self.actor_type == "hyperdisk":
+            if vpath == "/DriveBank":
+                return True
+            grant = self.matching_folder_grant(folder_id=folder.id, virtual_path=vpath)
+            if grant and grant.can_read:
+                return True
+            if any(g.can_read and g.is_ancestor_navigation(vpath) for g in self.folder_grants):
+                return True
+            return False
         if vpath in {"/DriveBank", "/DriveBank/Projects"}:
             return True
 
@@ -187,6 +199,11 @@ class ActorContext:
 
         if not write and any(g.can_read and g.is_ancestor_navigation(norm) for g in self.folder_grants):
             return
+        if self.actor_type == "hyperdisk":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"HyperDisk mount credential is strictly scoped and cannot access '{norm}'.",
+            )
 
         if norm in {"/DriveBank", "/DriveBank/Projects"}:
             if write and not self.allow_cross_workspace:
@@ -251,6 +268,11 @@ class ActorContext:
 
         if not write and any(g.can_read and g.is_ancestor_navigation(vpath) for g in self.folder_grants):
             return
+        if self.actor_type == "hyperdisk":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"HyperDisk mount credential is strictly scoped and cannot access '{vpath}'.",
+            )
 
         if vpath == "/DriveBank/Shared Assets" or vpath.startswith("/DriveBank/Shared Assets/"):
             if write and not self.allow_cross_workspace:
@@ -351,7 +373,93 @@ async def authenticate_raw_token(
     *,
     ip_address: Optional[str] = None,
     user_agent: Optional[str] = None,
+    device_id_header: Optional[str] = None,
 ) -> ActorContext:
+    # Case 0: Scoped HyperDisk X Workstation Credential (`dbk_hd_<prefix>_<secret>`)
+    hd_prefix = parse_hyperdisk_prefix(raw_token)
+    if hd_prefix is not None:
+        hd_cred = (
+            await db.execute(select(HyperDiskCredential).where(HyperDiskCredential.credential_prefix == hd_prefix))
+        ).scalar_one_or_none()
+        if hd_cred is None or hd_cred.status != "active" or hd_cred.revoked_at is not None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked HyperDisk credential.")
+        now = utcnow()
+        if hd_cred.expires_at.replace(tzinfo=timezone.utc) <= now:
+            hd_cred.status = "expired"
+            await db.commit()
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="HyperDisk credential has expired.")
+        if not hmac.compare_digest(sha256_hex(raw_token), hd_cred.secret_hash):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid HyperDisk secret.")
+        if hd_cred.device_id and (
+            not device_id_header or not hmac.compare_digest(device_id_header.strip(), hd_cred.device_id)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="HyperDisk credential device identity missing or mismatch.",
+            )
+
+        rate_limiter.check(f"hd:{hd_cred.id}", 3000)
+        hd_cred.last_used_at = now
+        hd_cred.last_ip = ip_address
+        await db.flush()
+
+        folder_id = hd_cred.authorized_folder_id or ""
+        if folder_id:
+            vf = (
+                await db.execute(
+                    select(VirtualFolder).where(VirtualFolder.id == folder_id, VirtualFolder.is_trashed.is_(False))
+                )
+            ).scalar_one_or_none()
+            vpath = vf.virtual_path if vf else hd_cred.authorized_virtual_path
+        else:
+            vpath = hd_cred.authorized_virtual_path
+
+        allow_w = bool(hd_cred.allow_write)
+        grant = ResolvedFolderGrant(
+            grant_id=f"hd:{hd_cred.id}",
+            folder_id=folder_id,
+            virtual_path=vpath,
+            can_read=True,
+            can_upload=allow_w,
+            can_edit=allow_w,
+            can_create_subfolders=allow_w,
+            can_rename=allow_w,
+            can_move=allow_w,
+            can_trash=allow_w,
+            can_delete=allow_w,
+            can_restore=allow_w,
+            recursive=True,
+        )
+        perms = {"storage:read", "files:list", "files:read", "files:download"}
+        if allow_w:
+            perms.update(
+                {
+                    "files:write",
+                    "files:edit",
+                    "files:upload",
+                    "files:rename",
+                    "files:move",
+                    "files:copy",
+                    "files:trash",
+                    "files:delete",
+                    "files:restore",
+                }
+            )
+        return ActorContext(
+            actor_type="hyperdisk",
+            actor_id=hd_cred.id,
+            actor_label=f"hyperdisk:{hd_cred.device_name}",
+            is_admin=False,
+            allow_all_drives=False,
+            allow_cross_workspace=False,
+            permissions=perms,
+            folder_grants=[grant],
+            read_only_mode=not allow_w,
+            hyperdisk_credential=hd_cred,
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+
     # Case 1: Connector Scoped Credential (`dbk_muse_<prefix>_<secret>` or `dbk_agent_<prefix>_<secret>`)
     prefix = parse_connector_prefix(raw_token)
     if prefix is not None:
@@ -495,7 +603,13 @@ async def get_current_actor(
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required.")
 
-    actor = await authenticate_raw_token(db, token, ip_address=ip, user_agent=ua)
+    actor = await authenticate_raw_token(
+        db,
+        token,
+        ip_address=ip,
+        user_agent=ua,
+        device_id_header=request.headers.get("x-hyperdisk-device-id"),
+    )
 
     if used_cookie and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
         claims = decode_access_jwt(token)

@@ -810,4 +810,73 @@ export class DriveBankClient {
       body: JSON.stringify({ size_mb: sizeMb }),
     });
   }
+
+  async getHyperDiskPoolStatus(): Promise<import("@drivebank/shared").HyperDiskPoolStatusDTO> {
+    return this.request("/hyperdisk/pool-status");
+  }
+
+  async listHyperDiskCredentials(): Promise<import("@drivebank/shared").HyperDiskCredentialDTO[]> {
+    return this.request("/hyperdisk/credentials");
+  }
+
+  async createHyperDiskCredential(input: {
+    name?: string;
+    device_id: string;
+    device_name?: string;
+    authorized_virtual_path?: string;
+    allow_write?: boolean;
+    mount_drive_letter?: string;
+    expires_in_days?: number;
+  }): Promise<import("@drivebank/shared").HyperDiskProvisionResponseDTO> {
+    return this.request("/hyperdisk/credentials", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
+
+  async provisionLocalHyperDiskCredential(input: {
+    device_id: string;
+    device_name?: string;
+    authorized_virtual_path?: string;
+    mount_drive_letter?: string;
+    allow_write?: boolean;
+    expires_in_days?: number;
+    rotate_existing?: boolean;
+  }): Promise<import("@drivebank/shared").HyperDiskProvisionResponseDTO> {
+    return this.request("/hyperdisk/credentials/provision-local", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
+
+  async revokeHyperDiskCredential(credentialId: string): Promise<{ revoked: boolean; credential_id: string }> {
+    return this.request(`/hyperdisk/credentials/${encodeURIComponent(credentialId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  async resolveHyperDiskFile(virtualPath: string): Promise<import("@drivebank/shared").HyperDiskResolvedFileDTO> {
+    return this.request(`/hyperdisk/files/resolve?path=${encodeURIComponent(virtualPath)}`);
+  }
+
+  async listHyperDiskApplications(): Promise<import("@drivebank/shared").HyperDiskAppProfileDTO[]> {
+    return this.request("/hyperdisk/applications");
+  }
+
+  async syncHyperDiskAppManifest(input: {
+    app_key: string;
+    name: string;
+    virtual_path: string;
+    executable_rel_path?: string | null;
+    execution_mode?: string;
+    compatibility_level?: string;
+    logical_bytes?: number;
+    install_status?: string;
+    manifest_json?: Record<string, unknown>;
+  }): Promise<{ id: string; app_key: string; manifest_sha256: string; updated_at: string }> {
+    return this.request("/hyperdisk/applications/sync-manifest", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
 }

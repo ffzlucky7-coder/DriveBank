@@ -106,7 +106,7 @@ def verify_manifest_dict(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sign or verify DriveBank V3 release manifest.")
     parser.add_argument("--releases-dir", default="releases", help="Directory containing release binaries")
-    parser.add_argument("--version", default="3.0.0", help="Semantic version")
+    parser.add_argument("--version", default="3.1.0", help="Semantic version")
     parser.add_argument("--channel", default="stable", choices=["stable", "beta"])
     parser.add_argument(
         "--repo-slug",
@@ -143,10 +143,10 @@ def main() -> None:
         raise SystemExit("Error: Provided private key is not an Ed25519 key.")
 
     target_files = [
-        ("DriveBank-Setup-v3.0.0-x64.exe", "nsis"),
-        ("DriveBank-v3.0.0-x64.msi", "msi"),
-        ("DriveBank-Portable-v3.0.0-x64.exe", "portable"),
-        ("sbom-v3.0.0.spdx.json", "sbom"),
+        (f"DriveBank-Setup-v{args.version}-x64.exe", "nsis"),
+        (f"DriveBank-v{args.version}-x64.msi", "msi"),
+        (f"DriveBank-Portable-v{args.version}-x64.exe", "portable"),
+        (f"sbom-v{args.version}.spdx.json", "sbom"),
     ]
 
     artifacts: list[dict[str, Any]] = []
@@ -191,12 +191,12 @@ def main() -> None:
         "update_signature_verified": True,
         "release_page_url": f"https://github.com/{args.repo_slug}/releases/tag/v{args.version}",
         "release_notes": [
-            "DriveBank V3.0.0 — Apple Liquid Glass Open Source Edition",
-            "Explicit PHYSICAL_PROVIDER_FOLDER & VIRTUAL_POOLED_FOLDER routing with real Google Drive parent verification",
-            "Granular AI agent folder grants ('Grant agent access') and 27-tool MCP, REST, Python/TS SDK, and CLI suite",
-            "Apple Finder File Explorer with beveled folder rows, Liquid Glass surfaces, floating toasts, and polyphonic chimes",
-            "Non-destructive Clear History & Clear Activity controls preserving cloud files and tamper-evident audit chains",
-            "Ed25519 + SHA-256 cryptographically verified Windows desktop auto-update engine with active-transfer deferral",
+            "DriveBank V3.1.0 — HyperDisk X & Apple Liquid Glass Open Source Edition",
+            "DriveBank HyperDisk X (H:): WinFsp virtual application volume with NTFS sparse caching and disk safety guard",
+            "Zero-repeated-login scoped workstation credentials (dbk_hd_* + X-HyperDisk-Device-Id) & revision-aware range API",
+            "HyperInstall real software installer pipeline targeting H:\\Applications with write-back drain and safe space reclamation",
+            "Predictive startup/Markov/sequential streaming, header-only PE32+ compatibility scanner, and unprivileged Hybrid Junction mode",
+            "Ed25519 + SHA-256 cryptographically verified Windows desktop auto-update engine alongside preserved Z: Drive",
         ],
         "smartscreen_disclosure": (
             "Open-source Authenticode disclosure: Windows SmartScreen may display 'Windows protected your PC' on initial install "

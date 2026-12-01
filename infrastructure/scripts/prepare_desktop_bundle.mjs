@@ -26,8 +26,8 @@ const runtimePkg = {
   main: "dist-electron/main.cjs",
 };
 
-if (runtimePkg.version !== "3.0.0") {
-  throw new Error(`Expected desktop version 3.0.0+, got ${runtimePkg.version}`);
+if (!/^3\.\d+\.\d+/.test(runtimePkg.version)) {
+  throw new Error(`Expected desktop version 3.x.y, got ${runtimePkg.version}`);
 }
 
 fs.writeFileSync(path.join(stageDir, "package.json"), JSON.stringify(runtimePkg, null, 2) + "\n", "utf-8");

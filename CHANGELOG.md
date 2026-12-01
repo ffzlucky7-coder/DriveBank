@@ -5,6 +5,16 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [3.1.0] — 2026-12-01 — DriveBank HyperDisk X & Liquid Glass Release
+
+### Highlights
+- **DriveBank HyperDisk X (`H:`)**: Integrated cloud-backed Windows virtual application volume using WinFsp, unmodified upstream `rclone`, worker-thread authenticated localhost WebDAV bridge (`loopbackBridgeWorkerSource.ts`), and NTFS sparse-file caching measured via Win32 `GetCompressedFileSizeW` while preserving existing `Z:` Drive independently.
+- **Zero-Repeated-Google-Login Scoped Credentials (`dbk_hd_*`)**: Workstation credentials bound to `X-HyperDisk-Device-Id`, `/DriveBank/HyperDisk` folder scope, expiration, read/write policy, instant revocation, and Windows DPAPI persistence, plus revision-aware `/api/v1/hyperdisk/files/{id}/range` and upgraded WebDAV (`OPTIONS, PROPFIND, GET, HEAD, PUT, MKCOL, MOVE, COPY, DELETE`, `ETag`, `If-Match`, `If-Range`).
+- **HyperInstall, Hybrid Optimized Junctions & Space Reclaim**: Real `.exe`/`.msi` and portable app installs into `H:\Applications\`, write-back drain and dirty-file safety guards, header-only PE32/PE32+ analyzer, unprivileged NTFS Directory Junction asset streaming when Developer Mode is off, predictive Startup/Markov/Sequential prefetching with P0 yield, and cloud-verified disk space reclamation.
+- **9-Tab Liquid Glass HyperDisk X UI**: HyperDisk Home, Application Library, Install Manager, Optimize & Prepare, Smart Cache, Live Performance, Compatibility Center, Disk Space Analyzer, and Settings integrated natively into `DriveBankApp`.
+
+---
+
 ## [3.0.0] — 2026-11-30 — Liquid Glass Open Source Edition
 
 ### Highlights

@@ -122,6 +122,23 @@ def parse_connector_prefix(token: str) -> Optional[str]:
     return parts[2]
 
 
+def generate_hyperdisk_credential() -> Tuple[str, str, str]:
+    """Returns (full_token, prefix, secret_sha256) for scoped HyperDisk X desktop mounts."""
+    prefix = secrets.token_hex(4)
+    secret_part = secrets.token_urlsafe(32)
+    full_token = f"dbk_hd_{prefix}_{secret_part}"
+    return full_token, prefix, sha256_hex(full_token)
+
+
+def parse_hyperdisk_prefix(token: str) -> Optional[str]:
+    if not token.startswith("dbk_hd_"):
+        return None
+    parts = token.split("_", 3)
+    if len(parts) != 4:
+        return None
+    return parts[2]
+
+
 def create_access_jwt(user_id: str, session_id: str, role_names: list[str]) -> Tuple[str, str, datetime]:
     settings = get_settings()
     csrf_token = secrets.token_urlsafe(24)
@@ -174,6 +191,7 @@ def redact_sensitive(obj: Any) -> Any:
         if (
             obj.startswith("dbk_muse_")
             or obj.startswith("dbk_agent_")
+            or obj.startswith("dbk_hd_")
             or obj.startswith("ya29.")
             or obj.startswith("1//")
         ):

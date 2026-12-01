@@ -725,3 +725,51 @@ class OAuthFlowState(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
     consumed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
+
+
+# 24. hyperdisk_credentials (Scoped Workstation Mount Credentials — Zero Repeated Google Login)
+class HyperDiskCredential(Base):
+    __tablename__ = "hyperdisk_credentials"
+    __table_args__ = (
+        Index("ix_hd_cred_status_user", "status", "user_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    device_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    device_name: Mapped[str] = mapped_column(String(255), default="Windows Workstation", nullable=False)
+    credential_prefix: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
+    secret_hash: Mapped[str] = mapped_column(String(128), nullable=False)
+    authorized_folder_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("virtual_folders.id", ondelete="SET NULL"), nullable=True
+    )
+    authorized_virtual_path: Mapped[str] = mapped_column(String(2048), default="/DriveBank/HyperDisk", nullable=False)
+    allow_write: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    mount_drive_letter: Mapped[str] = mapped_column(String(8), default="H:", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="active", index=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
+
+
+# 25. hyperdisk_app_profiles (Cloud-Persisted HyperInstall & Compatibility Manifests)
+class HyperDiskAppProfile(Base):
+    __tablename__ = "hyperdisk_app_profiles"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    app_key: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    virtual_path: Mapped[str] = mapped_column(String(2048), nullable=False)
+    executable_rel_path: Mapped[Optional[str]] = mapped_column(String(1024), nullable=True)
+    execution_mode: Mapped[str] = mapped_column(String(32), default="hybrid_optimized", nullable=False)
+    compatibility_level: Mapped[str] = mapped_column(String(64), default="experimental", nullable=False)
+    logical_bytes: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    install_status: Mapped[str] = mapped_column(String(32), default="installed", nullable=False)
+    manifest_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    manifest_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    created_by_user_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)

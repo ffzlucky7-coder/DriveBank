@@ -18,6 +18,7 @@ from drivebank_api.routers import (
     events,
     files,
     google_accounts,
+    hyperdisk,
     projects,
     storage,
     webdav,
@@ -93,9 +94,31 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "X-Upload-Token", "Range", "Last-Event-ID"],
-        expose_headers=["Content-Range", "Accept-Ranges", "X-DriveBank-SHA256"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "PROPFIND", "MKCOL", "MOVE", "COPY"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-CSRF-Token",
+            "X-Upload-Token",
+            "Range",
+            "Last-Event-ID",
+            "If-Match",
+            "If-None-Match",
+            "If-Range",
+            "Destination",
+            "Overwrite",
+            "Depth",
+            "X-HyperDisk-Device-Id",
+        ],
+        expose_headers=[
+            "Content-Range",
+            "Accept-Ranges",
+            "ETag",
+            "Last-Modified",
+            "X-DriveBank-SHA256",
+            "X-DriveBank-Revision",
+            "X-DriveBank-File-Id",
+        ],
     )
 
     @app.get("/health", tags=["health"])
@@ -123,6 +146,8 @@ def create_app() -> FastAPI:
                 "ed25519_signed_updates": True,
                 "zero_staging_turbo_stream": True,
                 "webdav_virtual_drive": True,
+                "hyperdisk_x": True,
+                "revision_aware_range_api": True,
             },
             "environment": settings.drivebank_env,
             "generated_at": utcnow().isoformat(),
@@ -139,6 +164,7 @@ def create_app() -> FastAPI:
     app.include_router(projects.router, prefix="/api/v1")
     app.include_router(storage.router, prefix="/api/v1")
     app.include_router(events.router, prefix="/api/v1")
+    app.include_router(hyperdisk.router, prefix="/api/v1")
     app.include_router(mcp_http_router)
     app.include_router(webdav.router)
 

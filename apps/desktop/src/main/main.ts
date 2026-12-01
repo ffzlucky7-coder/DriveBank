@@ -28,6 +28,7 @@ import {
 import { DesktopTransferManager } from "./transferEngine";
 import { DesktopFolderSyncEngine } from "./folderSync";
 import { WindowsVirtualDriveBridge } from "./virtualDrive";
+import { registerHyperDiskIpc } from "./hyperdisk/ipc";
 import {
   checkVerifiedDesktopUpdates,
   downloadAndVerifyUpdateInstaller,
@@ -87,6 +88,12 @@ async function buildDesktopStateSnapshot() {
     virtualDrive: driveStatus,
   };
 }
+
+const hyperDiskEngine = registerHyperDiskIpc({
+  getMainWindow: () => BrowserWindow.getAllWindows()[0] ?? null,
+  logEvent: (msg) => logDesktopEvent("info", "hyperdisk", msg),
+  getServerSession: () => ({ serverUrl: loadDesktopConfig().serverUrl, token: readDpapiToken() }),
+});
 
 let pushDebounce: NodeJS.Timeout | null = null;
 function pushNativeStateToRenderer(): void {
@@ -652,6 +659,7 @@ app.on("before-quit", () => {
   }
   void flushDesktopConfig();
   void virtualDrive.shutdown();
+  void hyperDiskEngine.shutdown();
 });
 
 app.on("window-all-closed", () => {

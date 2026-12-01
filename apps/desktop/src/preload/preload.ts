@@ -61,3 +61,31 @@ contextBridge.exposeInMainWorld("drivebankDesktop", {
     return () => ipcRenderer.removeListener("desktop:deep-link", listener);
   },
 });
+
+contextBridge.exposeInMainWorld("drivebankHyperDisk", {
+  getSnapshot: () => ipcRenderer.invoke("desktop:hyperdisk:snapshot"),
+  provisionCredential: (input?: { serverUrl?: string; token?: string }) =>
+    ipcRenderer.invoke("desktop:hyperdisk:provision", input),
+  mount: () => ipcRenderer.invoke("desktop:hyperdisk:mount"),
+  unmount: (force?: boolean) => ipcRenderer.invoke("desktop:hyperdisk:unmount", force),
+  updateSettings: (patch: Record<string, unknown>) => ipcRenderer.invoke("desktop:hyperdisk:updateSettings", patch),
+  pickCacheFolder: () => ipcRenderer.invoke("desktop:hyperdisk:pickCacheFolder"),
+  pickInstallSource: (kind: "installer" | "portable_folder") =>
+    ipcRenderer.invoke("desktop:hyperdisk:pickInstallSource", kind),
+  installApp: (req: Record<string, unknown>) => ipcRenderer.invoke("desktop:hyperdisk:installApp", req),
+  prepareApp: (appKey: string) => ipcRenderer.invoke("desktop:hyperdisk:prepareApp", appKey),
+  launchApp: (appKey: string, args?: string[]) => ipcRenderer.invoke("desktop:hyperdisk:launchApp", appKey, args),
+  switchMode: (appKey: string, mode: string) => ipcRenderer.invoke("desktop:hyperdisk:switchMode", appKey, mode),
+  analyzeCompatibility: (appKey: string) => ipcRenderer.invoke("desktop:hyperdisk:analyzeCompat", appKey),
+  evictCache: (targetBytes?: number) => ipcRenderer.invoke("desktop:hyperdisk:evictCache", targetBytes),
+  reclaimSpace: (appKey: string) => ipcRenderer.invoke("desktop:hyperdisk:reclaimSpace", appKey),
+  uninstallApp: (appKey: string, deleteCloudCopy?: boolean) =>
+    ipcRenderer.invoke("desktop:hyperdisk:uninstallApp", appKey, deleteCloudCopy),
+  analyzeSpace: () => ipcRenderer.invoke("desktop:hyperdisk:analyzeSpace"),
+  openPath: (subPath?: string) => ipcRenderer.invoke("desktop:hyperdisk:openPath", subPath),
+  onState: (listener: (snap: unknown) => void) => {
+    const handler = (_event: unknown, snap: unknown) => listener(snap);
+    ipcRenderer.on("desktop:hyperdisk:state", handler);
+    return () => ipcRenderer.removeListener("desktop:hyperdisk:state", handler);
+  },
+});

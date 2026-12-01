@@ -528,3 +528,307 @@ export interface ReleaseManifestDTO {
   manifest_ed25519_signature_base64: string;
   artifacts: ReleaseArtifactEntryDTO[];
 }
+
+export type HyperDiskExecutionMode = "cloud_direct" | "hybrid_optimized" | "full_local";
+
+export type HyperDiskCompatibilityClassification =
+  | "verified_compatible"
+  | "requires_prepare"
+  | "experimental"
+  | "requires_hybrid_mode"
+  | "unsupported_anti_cheat"
+  | "unsupported_kernel_drm"
+  | "incompatible";
+
+export type HyperDiskCacheLimitPreset = "10gb" | "20gb" | "30gb" | "40gb" | "50gb" | "100gb" | "custom";
+
+export type HyperDiskAdaptiveProfile = "balanced" | "low_bandwidth" | "high_bandwidth";
+
+export interface HyperDiskCredentialDTO {
+  id: string;
+  name: string;
+  device_id: string;
+  device_name: string;
+  credential_prefix: string;
+  authorized_folder_id: string;
+  authorized_virtual_path: string;
+  allow_write: boolean;
+  mount_drive_letter: string;
+  status: string;
+  expires_at: string;
+  revoked_at?: string | null;
+  last_used_at?: string | null;
+  created_at: string;
+}
+
+export interface HyperDiskProvisionResponseDTO {
+  credential: HyperDiskCredentialDTO;
+  token: string;
+  webdav_base_url: string;
+}
+
+export interface HyperDiskPoolStatusDTO {
+  verified_aggregate_bytes: number;
+  used_bytes: number;
+  available_bytes: number;
+  connected_accounts_count: number;
+  healthy_accounts_count: number;
+  authorized_virtual_path: string;
+  applications_virtual_path: string;
+  supports_range_reads: boolean;
+  revision_aware_etag: boolean;
+  webdav_methods: string[];
+  generated_at: string;
+}
+
+export interface HyperDiskResolvedFileDTO {
+  file_id: string;
+  virtual_path: string;
+  name: string;
+  size_bytes: number;
+  version_number: number;
+  etag: string;
+  sha256_checksum?: string | null;
+  mime_type: string;
+  modified_at: string;
+  provider_kind: string;
+  supports_range_reads: boolean;
+}
+
+export interface HyperDiskAppProfileDTO {
+  id: string;
+  app_key: string;
+  name: string;
+  virtual_path: string;
+  executable_rel_path?: string | null;
+  execution_mode: HyperDiskExecutionMode | string;
+  compatibility_level: HyperDiskCompatibilityClassification | string;
+  logical_bytes: number;
+  install_status: string;
+  manifest_json: Record<string, unknown>;
+  manifest_sha256: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HyperDiskVolumeCandidateDTO {
+  rootPath: string;
+  volumeLabel: string;
+  fileSystem: string;
+  supportsSparseFiles: boolean;
+  totalBytes: number;
+  freeBytes: number;
+  isHealthyCacheTarget: boolean;
+  rejectReason?: string | null;
+}
+
+export interface HyperDiskSettingsDTO {
+  enabled: boolean;
+  driveLetter: string;
+  volumeLabel: string;
+  mountAtStartup: boolean;
+  autoReconnect: boolean;
+  cacheDir: string;
+  cacheLimitPreset: HyperDiskCacheLimitPreset;
+  customCacheLimitBytes: number;
+  safetyOverrunMarginPercent: number;
+  adaptiveProfile: HyperDiskAdaptiveProfile;
+  bandwidthTargetMbps: number;
+  prefetchBudgetPercent: number;
+  prefetchMaxMbps: number;
+  predictiveStreamingEnabled: boolean;
+  experimentalCloudDirectEnabled: boolean;
+  authorizedVirtualPath: string;
+  deviceId: string;
+  deviceName: string;
+}
+
+export interface HyperDiskMountHealthDTO {
+  state: "unmounted" | "starting" | "mounted" | "degraded" | "recovering" | "error";
+  driveLetter: string;
+  volumeLabel: string;
+  mountPath: string;
+  webdavLoopbackUrl?: string | null;
+  rcUrl?: string | null;
+  rclonePath?: string | null;
+  rcloneVersion?: string | null;
+  winfspInstalled: boolean;
+  winfspVersion?: string | null;
+  developerModeEnabled: boolean;
+  canCreateFileSymlinks: boolean;
+  canCreateJunctions: boolean;
+  mountedSince?: string | null;
+  reconnectCount: number;
+  lastError?: string | null;
+  hasCredential: boolean;
+  credentialPrefix?: string | null;
+  credentialExpiresAt?: string | null;
+  dirtyFilesCount: number;
+  pendingUploadBytes: number;
+  isWriteBackIdle: boolean;
+  poolStatus?: HyperDiskPoolStatusDTO | null;
+}
+
+export interface HyperDiskCachedFileDTO {
+  relPath: string;
+  logicalBytes: number;
+  physicalBytes: number;
+  sparsenessPercent: number;
+  isDirty: boolean;
+  isPinned: boolean;
+  lastAccessedAt: string;
+}
+
+export interface HyperDiskCacheFolderBreakdownDTO {
+  folderPath: string;
+  fileCount: number;
+  logicalBytes: number;
+  physicalCacheBytes: number;
+  pinnedCount: number;
+}
+
+export interface HyperDiskCacheStatsDTO {
+  cacheDir: string;
+  volumeRoot: string;
+  volumeFileSystem: string;
+  supportsSparseFiles: boolean;
+  logicalReferencedBytes: number;
+  physicalCacheBytes: number;
+  cacheLimitBytes: number;
+  volumeTotalBytes: number;
+  volumeFreeBytes: number;
+  netSavedBytes: number;
+  cachedFileCount: number;
+  sparseFileCount: number;
+  dirtyFileCount: number;
+  pinnedFileCount: number;
+  pinnedBytes: number;
+  safetyGuardTripped: boolean;
+  safetyGuardReason?: string | null;
+  evictionsCount: number;
+  perFolderBreakdown: HyperDiskCacheFolderBreakdownDTO[];
+  topCachedFiles: HyperDiskCachedFileDTO[];
+}
+
+export interface HyperDiskTelemetrySampleDTO {
+  ts: string;
+  relPath: string;
+  offset: number;
+  size: number;
+  cacheHit: boolean;
+  latencyMs: number;
+  source: "app" | "prefetch";
+}
+
+export interface HyperDiskTelemetrySnapshotDTO {
+  telemetryEnabled: boolean;
+  logPath?: string | null;
+  sampledAt: string;
+  appReadsCount: number;
+  prefetchReadsCount: number;
+  cacheHitsCount: number;
+  cacheMissesCount: number;
+  cacheHitRatioPercent: number | null;
+  p50ReadLatencyMs: number | null;
+  p95ReadLatencyMs: number | null;
+  p99ReadLatencyMs: number | null;
+  liveBandwidthMbps: number | null;
+  prefetchBandwidthMbps: number | null;
+  p0Paused: boolean;
+  prefetchQueueDepth: number;
+  prefetchAccuracyPercent: number | null;
+  prefetchAutoDisabled: boolean;
+  cpuPercent: number | null;
+  ramUsedMb: number | null;
+  ramTotalMb: number | null;
+  gpuSummary: string | null;
+  recentSamples: HyperDiskTelemetrySampleDTO[];
+}
+
+export interface HyperDiskAppEntryDTO {
+  appKey: string;
+  name: string;
+  installPath: string;
+  virtualPath: string;
+  executableRelPath?: string | null;
+  category: "application" | "portable_tool" | "creative_assets" | "custom";
+  executionMode: HyperDiskExecutionMode;
+  compatibility: HyperDiskCompatibilityClassification;
+  compatibilityReasons: string[];
+  peArchitecture?: "x64" | "x86" | "arm64" | "managed_dotnet" | "unknown" | null;
+  missingDependencies: string[];
+  logicalBytes: number;
+  localDiskUsedBytes: number;
+  cloudOnlySavedBytes: number;
+  pinnedBytes: number;
+  installStatus: "installed" | "installing" | "syncing" | "dirty" | "preparing" | "local_only" | "error";
+  verified60sCloudDirect: boolean;
+  lastLaunchedAt?: string | null;
+  lastLaunchDurationSec?: number | null;
+  lastLaunchStatus?: string | null;
+  lastPrepareAt?: string | null;
+  dirtyCount: number;
+  manifestSha256?: string | null;
+}
+
+export interface HyperDiskInstallTaskDTO {
+  id: string;
+  appName: string;
+  installerPath: string;
+  targetFolderName: string;
+  targetDrivePath: string;
+  virtualPath: string;
+  category: "application" | "portable_tool" | "creative_assets" | "custom";
+  status: "staging" | "running_installer" | "syncing_cloud" | "verifying" | "ready" | "failed" | "reclaimed";
+  startedAt: string;
+  finishedAt?: string | null;
+  installerExitCode?: number | null;
+  filesWritten: number;
+  bytesWritten: number;
+  bytesSynced: number;
+  dirtyFilesRemaining: number;
+  errorMessage?: string | null;
+  logs: string[];
+}
+
+export interface HyperDiskPrepareProgressDTO {
+  appKey: string;
+  stage: "idle" | "analyzing" | "prefetching" | "pinning" | "verifying" | "ready" | "failed";
+  percent: number;
+  bytesPrepared: number;
+  bytesTotal: number;
+  activeFile?: string | null;
+  etaSeconds?: number | null;
+  message?: string | null;
+}
+
+export interface HyperDiskSpaceAnalysisDTO {
+  analyzedAt: string;
+  totalAppLogicalBytes: number;
+  totalPhysicalLocalBytes: number;
+  totalVerifiedCloudSavedBytes: number;
+  reclaimableVerifiedBytes: number;
+  applications: Array<{
+    appKey: string;
+    name: string;
+    executionMode: HyperDiskExecutionMode;
+    logicalBytes: number;
+    physicalCacheBytes: number;
+    reclaimableBytes: number;
+    verifiedSynced: boolean;
+    blockReason?: string | null;
+  }>;
+}
+
+export interface HyperDiskSnapshotDTO {
+  settings: HyperDiskSettingsDTO;
+  mount: HyperDiskMountHealthDTO;
+  cache: HyperDiskCacheStatsDTO;
+  telemetry: HyperDiskTelemetrySnapshotDTO;
+  apps: HyperDiskAppEntryDTO[];
+  installTasks: HyperDiskInstallTaskDTO[];
+  prepareProgress: HyperDiskPrepareProgressDTO | null;
+  volumes: HyperDiskVolumeCandidateDTO[];
+  spaceAnalysis: HyperDiskSpaceAnalysisDTO | null;
+  diagnosticsNotes: string[];
+}

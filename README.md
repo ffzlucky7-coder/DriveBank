@@ -18,14 +18,14 @@
 
 <br />
 
-[![Release v3.0.0](https://img.shields.io/badge/RELEASE-V3.0.0%20LIQUID%20GLASS-0A84FF?style=for-the-badge&labelColor=000000)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.0.0)
+[![Release v3.1.0](https://img.shields.io/badge/RELEASE-V3.1.0%20HYPERDISK%20X-0A84FF?style=for-the-badge&labelColor=000000)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0)
 [![License Apache-2.0](https://img.shields.io/badge/LICENSE-APACHE%202.0-30D158?style=for-the-badge&labelColor=000000)](LICENSE)
 [![Windows 10/11 x64](https://img.shields.io/badge/WINDOWS%2010%20%2F%2011-NATIVE%20X64-64D2FF?style=for-the-badge&labelColor=000000)](https://github.com/lucky-kuntal/DriveBank/releases/latest)
 [![MCP 30 Tools](https://img.shields.io/badge/AI%20%26%20MUSE%20MCP-30%20TOOLS-BF5AF2?style=for-the-badge&labelColor=000000)](docs/agent-connectors.md)
 
 <br />
 
-[**⬇ Download Windows x64 (`v3.0.0`)**](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.0.0) &nbsp;&bull;&nbsp;
+[**⬇ Download Windows x64 (`v3.1.0`)**](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0) &nbsp;&bull;&nbsp;
 [**Quick Start**](docs/getting-started.md) &nbsp;&bull;&nbsp;
 [**Self-Hosting**](docs/self-hosting.md) &nbsp;&bull;&nbsp;
 [**Google OAuth**](docs/google-oauth.md) &nbsp;&bull;&nbsp;
@@ -36,18 +36,18 @@
 
 ---
 
-## ⚡ **Download DriveBank V3.0.0 for Windows 10 &amp; 11 (x64)**
+## ⚡ **Download DriveBank V3.1.0 for Windows 10 &amp; 11 (x64)**
 
-Install the native **Apple Liquid Glass** desktop experience with Windows DPAPI credential protection, mountable **`DriveBank (Z:)`** virtual drive, bidirectional local folder sync, and **Ed25519 + SHA-256** cryptographically verified auto-updates:
+Install the native **Apple Liquid Glass** desktop experience with **HyperDisk X (`H:`)**, Windows DPAPI credential protection, mountable **`DriveBank (Z:)`** virtual drive, bidirectional local folder sync, and **Ed25519 + SHA-256** cryptographically verified auto-updates:
 
 | Edition | Direct Installer Link | Description |
 | :--- | :--- | :--- |
-| **Windows Setup (`.exe`)** | [**`DriveBank-Setup-v3.0.0-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/DriveBank-Setup-v3.0.0-x64.exe) | **Recommended** — Branded NSIS wizard, Start Menu &amp; Desktop shortcuts, `drivebank://` protocol &amp; verified auto-updater |
-| **Windows MSI (`.msi`)** | [**`DriveBank-v3.0.0-x64.msi`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/DriveBank-v3.0.0-x64.msi) | Standard Windows Installer package for workstation &amp; enterprise deployment |
-| **Portable (`.exe`)** | [**`DriveBank-Portable-v3.0.0-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/DriveBank-Portable-v3.0.0-x64.exe) | Single-file zero-install standalone executable |
-| **Integrity &amp; SBOM** | [**`SHA256SUMS.txt`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/SHA256SUMS.txt) &middot; [**`release-manifest.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.0.0/release-manifest.json) | Full-binary SHA-256 digests, detached Ed25519 signatures &amp; SPDX 2.3 SBOM |
+| **Windows Setup (`.exe`)** | [**`DriveBank-Setup-v3.1.0-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-Setup-v3.1.0-x64.exe) | **Recommended** — Branded NSIS wizard, Start Menu &amp; Desktop shortcuts, `drivebank://` protocol &amp; verified auto-updater |
+| **Windows MSI (`.msi`)** | [**`DriveBank-v3.1.0-x64.msi`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-v3.1.0-x64.msi) | Standard Windows Installer package for workstation &amp; enterprise deployment |
+| **Portable (`.exe`)** | [**`DriveBank-Portable-v3.1.0-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/DriveBank-Portable-v3.1.0-x64.exe) | Single-file zero-install standalone executable |
+| **Integrity &amp; SBOM** | [**`SHA256SUMS.txt`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/SHA256SUMS.txt) &middot; [**`release-manifest.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.0/release-manifest.json) | Full-binary SHA-256 digests, detached Ed25519 signatures &amp; SPDX 2.3 SBOM |
 
-> **SmartScreen &amp; Cryptographic Verification**: Open-source builds distributed without a paid commercial OV/EV Authenticode certificate may show a Windows SmartScreen prompt on initial install. Verify your download (`Get-FileHash .\DriveBank-Setup-v3.0.0-x64.exe -Algorithm SHA256` against `SHA256SUMS.txt`) and click **More info &rarr; Run anyway**. DriveBank's built-in updater independently enforces detached **Ed25519** + **SHA-256** verification before launching any update.
+> **SmartScreen &amp; Cryptographic Verification**: Open-source builds distributed without a paid commercial OV/EV Authenticode certificate may show a Windows SmartScreen prompt on initial install. Verify your download (`Get-FileHash .\DriveBank-Setup-v3.1.0-x64.exe -Algorithm SHA256` against `SHA256SUMS.txt`) and click **More info &rarr; Run anyway**. DriveBank's built-in updater independently enforces detached **Ed25519** + **SHA-256** verification before launching any update.
 
 ---
 
@@ -216,6 +216,8 @@ flowchart LR
 | :--- | :--- |
 | [**Getting Started**](docs/getting-started.md) | 5-minute tour, onboarding wizard, Physical vs. Pooled folders |
 | [**Windows 10/11 Desktop**](docs/windows-desktop.md) | NSIS/MSI/Portable setup, `Z:` virtual drive, folder sync &amp; updates |
+| [**HyperDisk X Engine**](docs/hyperdisk/ARCHITECTURE_AND_ADAPTER_EVALUATION.md) | Cloud-backed SSD (`H:`), NTFS sparse cache, predictive streaming &amp; HyperInstall |
+| [**HyperDisk Benchmarks & Compat**](docs/hyperdisk/BENCHMARK_AND_GOOGLE_DRIVE_REPORT.md) | Multi-speed latency benchmarks, WinFsp compatibility &amp; Google Drive notes |
 | [**Self-Hosting Guide**](docs/self-hosting.md) | Linux Docker Compose setup, Caddy HTTPS, backups &amp; upgrades |
 | [**Google OAuth 2.0 Setup**](docs/google-oauth.md) | Configuring your own Google Cloud Console OAuth credentials |
 | [**AI Agent &amp; Muse Connectors**](docs/agent-connectors.md) | `Grant Agent Access`, 30 MCP tools, Python/TS SDKs &amp; CLI |

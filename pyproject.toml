@@ -1,6 +1,6 @@
 [project]
 name = "drivebank"
-version = "3.0.0"
+version = "3.1.0"
 description = "DriveBank V3 (Liquid Glass Open Source Edition) — Multi-Account Cloud Storage Platform, Windows Virtual Drive & AI Agent Workspace"
 readme = "README.md"
 license = { text = "Apache-2.0" }

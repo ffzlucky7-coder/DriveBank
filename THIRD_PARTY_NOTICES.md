@@ -64,6 +64,7 @@ All third-party libraries, fonts, and icons integrated or referenced by DriveBan
 | `postgres:16-alpine` | PostgreSQL License | Primary relational metadata & audit store |
 | `redis:7-alpine` | BSD-3-Clause / RSALv2 (Redis 7.2) | Optional pub/sub event bus & rate-limit state |
 | `caddy:2.8-alpine` | Apache-2.0 | Automatic TLS 1.3 reverse proxy |
+| **rclone** *(optional external VFS mount CLI)* | MIT | Optional virtual filesystem backend binary discovered on workstation (`https://rclone.org/`); not forked or relicensed |
 | **WinFsp** *(optional external Windows driver)* | GPLv3 with FLOSS Exception | Optional user-mode filesystem driver when mounting on Windows; DriveBank does not link or bundle WinFsp |
 
-Machine-readable SPDX 2.3 Software Bill of Materials (SBOM) files are generated via `scripts/generate_sbom.py` and attached to each official GitHub Release (`sbom-v3.0.0.spdx.json`).
+Machine-readable SPDX 2.3 Software Bill of Materials (SBOM) files are generated via `scripts/generate_sbom.py` and attached to each official GitHub Release (`sbom-v3.1.0.spdx.json`).

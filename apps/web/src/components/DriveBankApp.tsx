@@ -10,6 +10,7 @@ import {
   Database,
   FolderOpen,
   FolderSync,
+  HardDrive,
   Layers,
   Lock,
   LogOut,
@@ -51,6 +52,7 @@ import {
 import { DiagnosticsPerformanceView } from "./glass/DiagnosticsPerformanceView";
 import { GlassErrorBoundary } from "./glass/ErrorBoundary";
 import { ExplorerView } from "./glass/ExplorerView";
+import { HyperDiskWorkspace } from "./hyperdisk/HyperDiskWorkspace";
 import {
   AccountsPoolView,
   MuseConnectorsView,
@@ -83,6 +85,7 @@ export type ModuleKey =
   | "transfers"
   | "muse"
   | "sync"
+  | "hyperdisk"
   | "accounts"
   | "connectors"
   | "projects"
@@ -103,6 +106,7 @@ const PRIMARY_NAV: Array<{
       { key: "transfers", label: "Transfer Center", icon: ArrowUpDown },
       { key: "muse", label: "Agent Activity", icon: Sparkles },
       { key: "sync", label: "Sync & Z: Drive", icon: FolderSync },
+      { key: "hyperdisk", label: "HyperDisk X", icon: HardDrive },
     ],
   },
   {
@@ -124,7 +128,7 @@ const PRIMARY_NAV: Array<{
   },
 ];
 
-const DESKTOP_CLIENT_VERSION = "3.0.0";
+const DESKTOP_CLIENT_VERSION = "3.1.0";
 
 function compareSemverStrings(a: string, b: string): number {
   const pa = a.replace(/^v/i, "").split("-")[0].split(".").map((n) => Number(n) || 0);
@@ -654,6 +658,8 @@ export function DriveBankApp({
         ) : (
           <AuthenticatedGlassWorkspace
             client={client}
+            serverUrl={serverUrl}
+            accessToken={token}
             currentUser={currentUser}
             compatibilityWarning={compatibilityWarning}
             activeModule={activeModule}
@@ -686,6 +692,8 @@ export function DriveBankApp({
 
 function AuthenticatedGlassWorkspace({
   client,
+  serverUrl,
+  accessToken,
   currentUser,
   compatibilityWarning,
   activeModule,
@@ -710,6 +718,8 @@ function AuthenticatedGlassWorkspace({
   onChangeGlassQuality,
 }: {
   client: DriveBankClient;
+  serverUrl?: string;
+  accessToken?: string;
   currentUser: { label: string; isAdmin: boolean } | null;
   compatibilityWarning: string | null;
   activeModule: ModuleKey;
@@ -1240,6 +1250,14 @@ function AuthenticatedGlassWorkspace({
                 showBanner("success", "Triggered Google Drive incremental delta sync.");
               }}
               onBanner={showBanner}
+            />
+          )}
+
+          {activeModule === "hyperdisk" && (
+            <HyperDiskWorkspace
+              sdk={client}
+              serverUrl={serverUrl || desktopState?.config.serverUrl || ""}
+              accessToken={accessToken || ""}
             />
           )}
 
