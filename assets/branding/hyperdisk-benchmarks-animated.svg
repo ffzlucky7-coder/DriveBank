@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 370" width="100%" height="100%" role="img" aria-label="DriveBank HyperDisk X Verified Benchmark Comparison">
+  <defs>
+    <linearGradient id="benchBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050812"/>
+      <stop offset="100%" stop-color="#0C1428"/>
+    </linearGradient>
+    <linearGradient id="hdBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#30D158"/>
+    </linearGradient>
+    <linearGradient id="stdBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <filter id="glowB" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="370" rx="22" fill="url(#benchBg)" stroke="#30D158" stroke-opacity="0.25"/>
+  <text x="36" y="40" fill="#F8FAFC" font-family="'Segoe UI', Inter, sans-serif" font-size="18" font-weight="700">
+    Measured Windows Benchmark · Cold Sparse Load Latency (ms) &amp; Storage Savings
+  </text>
+  <text x="36" y="62" fill="#94A3B8" font-family="'Segoe UI', Inter, sans-serif" font-size="12">
+    24.00 MiB pak archive · 393,216 B sparse random-access seeks · Real WinFsp 2026 + rclone v1.76.0 (lower latency is faster)
+  </text>
+
+  <!-- Left Panel: Cold Latency Bars -->
+  <g transform="translate(36, 90)">
+    <rect width="730" height="248" rx="18" fill="#0B1222" fill-opacity="0.82" stroke="#1E293B"/>
+
+    <!-- Row 1: 10 Mbps -->
+    <text x="20" y="30" fill="#E2E8F0" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600">10 Mbps · 40ms RTT</text>
+    <text x="690" y="30" text-anchor="end" fill="#30D158" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">8.9x Faster Cold Start</text>
+    <rect x="20" y="38" width="52" height="12" rx="6" fill="url(#hdBar)" filter="url(#glowB)">
+      <animate attributeName="width" values="12;52" dur="1.4s" fill="freeze"/>
+    </rect>
+    <text x="80" y="48" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">HyperDisk X: 1,875 ms</text>
+    <rect x="20" y="54" width="460" height="10" rx="5" fill="url(#stdBar)">
+      <animate attributeName="width" values="40;460" dur="1.6s" fill="freeze"/>
+    </rect>
+    <text x="488" y="63" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">Default rclone: 16,669 ms</text>
+
+    <!-- Row 2: 30 Mbps -->
+    <text x="20" y="92" fill="#E2E8F0" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600">30 Mbps · 40ms RTT</text>
+    <text x="690" y="92" text-anchor="end" fill="#30D158" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">9.2x Faster · 1.83x vs 2.83x Amp</text>
+    <rect x="20" y="100" width="28" height="12" rx="6" fill="url(#hdBar)" filter="url(#glowB)">
+      <animate attributeName="width" values="8;28" dur="1.4s" fill="freeze"/>
+    </rect>
+    <text x="56" y="110" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">HyperDisk X: 592 ms (720 KB upstream)</text>
+    <rect x="20" y="116" width="240" height="10" rx="5" fill="url(#stdBar)">
+      <animate attributeName="width" values="30;240" dur="1.6s" fill="freeze"/>
+    </rect>
+    <text x="268" y="125" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">Default rclone: 5,422 ms (1.11 MB)</text>
+
+    <!-- Row 3: 70 Mbps -->
+    <text x="20" y="154" fill="#E2E8F0" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600">70 Mbps · 40ms RTT</text>
+    <text x="690" y="154" text-anchor="end" fill="#30D158" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">8.9x Faster · 3.7x Less Egress</text>
+    <rect x="20" y="162" width="18" height="12" rx="6" fill="url(#hdBar)" filter="url(#glowB)"/>
+    <text x="46" y="172" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">HyperDisk X: 251 ms (720 KB upstream)</text>
+    <rect x="20" y="178" width="150" height="10" rx="5" fill="url(#stdBar)"/>
+    <text x="178" y="187" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">Default rclone: 2,227 ms (2.69 MB)</text>
+
+    <!-- Row 4: 100 Mbps / 150ms -->
+    <text x="20" y="214" fill="#E2E8F0" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600">100 Mbps · 150ms WAN</text>
+    <text x="690" y="214" text-anchor="end" fill="#FBBF24" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700">7.2x Less Upstream Data (1.83x vs 13.17x)</text>
+    <rect x="20" y="222" width="58" height="12" rx="6" fill="url(#hdBar)" filter="url(#glowB)"/>
+    <text x="86" y="232" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">HyperDisk: 837 ms (720 KB)</text>
+    <rect x="330" y="222" width="110" height="12" rx="6" fill="url(#stdBar)"/>
+    <text x="448" y="232" fill="#94A3B8" font-family="'JetBrains Mono', monospace" font-size="10.5">Default: 1,602 ms (5.18 MB)</text>
+  </g>
+
+  <!-- Right Panel: Circular NTFS Sparse + Hybrid Savings Gauge -->
+  <g transform="translate(792, 90)">
+    <rect width="372" height="248" rx="18" fill="#0B1222" fill-opacity="0.82" stroke="#30D158" stroke-opacity="0.35"/>
+    <text x="186" y="28" text-anchor="middle" fill="#E2E8F0" font-family="'Segoe UI', sans-serif" font-size="13.5" font-weight="700">
+      Verified Local SSD Storage Savings
+    </text>
+
+    <!-- Gauge Ring -->
+    <g transform="translate(104, 126)">
+      <circle r="60" fill="none" stroke="#1E293B" stroke-width="11"/>
+      <circle r="60" fill="none" stroke="url(#hdBar)" stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="374 377" transform="rotate(-90)" filter="url(#glowB)">
+        <animate attributeName="stroke-dasharray" values="0 377; 374 377" dur="2s" fill="freeze"/>
+      </circle>
+      <text x="0" y="-4" text-anchor="middle" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-size="22" font-weight="800">99.2%</text>
+      <text x="0" y="16" text-anchor="middle" fill="#30D158" font-family="'Segoe UI', sans-serif" font-size="10.5" font-weight="600">SPARSE SAVED</text>
+    </g>
+
+    <!-- Metrics Beside Gauge -->
+    <g transform="translate(184, 72)">
+      <text x="0" y="0" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11">Win32 GetCompressedFileSizeW</text>
+      <text x="0" y="18" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="700">192 KiB / 24.00 MiB</text>
+
+      <text x="0" y="54" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11">Stage 1 Hybrid Junction Mode</text>
+      <text x="0" y="72" fill="#E879F9" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="700">8.56 KiB / 48.01 MiB</text>
+
+      <text x="0" y="108" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11">Warm Cache Hit Read Latency</text>
+      <text x="0" y="126" fill="#30D158" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="700">11.07 – 13.18 ms</text>
+    </g>
+
+    <text x="186" y="230" text-anchor="middle" fill="#64748B" font-family="'Segoe UI', sans-serif" font-size="10.5">
+      Zero Developer Mode required · Cloud copy verified before reclaim
+    </text>
+  </g>
+</svg>
