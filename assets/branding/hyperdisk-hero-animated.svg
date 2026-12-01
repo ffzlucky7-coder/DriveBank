@@ -1,202 +1,191 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="100%" height="100%" role="img" aria-label="DriveBank v3.1.0 HyperDisk X Animated Hero">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="100%" height="100%" role="img" aria-label="DriveBank V3.1.0 HyperDisk X — Apple Liquid Glass">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#04060E"/>
-      <stop offset="50%" stop-color="#0A1022"/>
-      <stop offset="100%" stop-color="#060914"/>
+    <!-- Pure Apple Obsidian Canvas matching readme-banner.png -->
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#020308"/>
+      <stop offset="55%" stop-color="#060912"/>
+      <stop offset="100%" stop-color="#03050A"/>
     </linearGradient>
-    <radialGradient id="orbBlue" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.55"/>
-      <stop offset="65%" stop-color="#0A84FF" stop-opacity="0.12"/>
+
+    <!-- Restrained Single-Hue Apple Sapphire Backlight -->
+    <radialGradient id="sapphireBacklight" cx="76%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="orbViolet" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#BF5AF2" stop-opacity="0.48"/>
-      <stop offset="65%" stop-color="#BF5AF2" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#BF5AF2" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="orbMint" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#30D158" stop-opacity="0.40"/>
-      <stop offset="70%" stop-color="#30D158" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#30D158" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="glassCard" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
-      <stop offset="50%" stop-color="#94A3B8" stop-opacity="0.03"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.07"/>
+
+    <!-- Subtle Hairline Borders -->
+    <linearGradient id="cardEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#64D2FF" stop-opacity="0.20"/>
     </linearGradient>
-    <linearGradient id="rimShine" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25"/>
-      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.65"/>
-      <stop offset="65%" stop-color="#BF5AF2" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#30D158" stop-opacity="0.30"/>
-    </linearGradient>
-    <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="sheenSweep" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.065"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+
+    <!-- Authentic DriveBank Squircle Gradients (objectBoundingBox for crisp rendering) -->
+    <linearGradient id="dbShell" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#28282C"/>
+      <stop offset="52%" stop-color="#141417"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+    <linearGradient id="dbSpecular" x1="10%" y1="8%" x2="86%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="dbPlateTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64D2FF"/>
+      <stop offset="55%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#0055D4"/>
+    </linearGradient>
+    <linearGradient id="dbPlateBot" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="55%" stop-color="#E0F2FE"/>
-      <stop offset="100%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#D1D1D6"/>
     </linearGradient>
-    <linearGradient id="fiberCyan" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.2"/>
-      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#30D158" stop-opacity="0.9"/>
+    <linearGradient id="barBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#64D2FF"/>
     </linearGradient>
-    <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <clipPath id="cardClip">
-      <rect x="24" y="24" width="1232" height="372" rx="28"/>
+
+    <clipPath id="winClip">
+      <rect x="0" y="0" width="584" height="316" rx="22"/>
     </clipPath>
-    <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94A3B8" stroke-opacity="0.06" stroke-width="1"/>
-    </pattern>
   </defs>
 
-  <!-- Canvas & Grid -->
-  <rect width="1280" height="420" rx="24" fill="url(#bgGrad)"/>
-  <rect width="1280" height="420" rx="24" fill="url(#gridPat)"/>
+  <!-- Outer Rounded Canvas -->
+  <rect width="1280" height="440" rx="22" fill="url(#canvasBg)"/>
+  <rect width="1280" height="440" rx="22" fill="url(#sapphireBacklight)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="438.5" rx="21.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
 
-  <!-- Drifting Liquid Glass Ambient Orbs -->
-  <g clip-path="url(#cardClip)">
-    <circle cx="240" cy="110" r="240" fill="url(#orbBlue)">
-      <animateTransform attributeName="transform" type="translate" values="0,0; 55,28; 0,0" dur="11s" repeatCount="indefinite"/>
+  <!-- Left Editorial Block -->
+  <!-- Status Capsule -->
+  <g transform="translate(64, 50)">
+    <rect width="276" height="28" rx="14" fill="#12141C" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <circle cx="16" cy="14" r="4" fill="#30D158">
+      <animate attributeName="opacity" values="1;0.42;1" dur="2.6s" repeatCount="indefinite"/>
     </circle>
-    <circle cx="1040" cy="310" r="250" fill="url(#orbViolet)">
-      <animateTransform attributeName="transform" type="translate" values="0,0; -60,-32; 0,0" dur="13s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="720" cy="90" r="190" fill="url(#orbMint)">
-      <animateTransform attributeName="transform" type="translate" values="0,0; 35,-20; 0,0" dur="9s" repeatCount="indefinite"/>
-    </circle>
+    <text x="29" y="18" fill="#E5E7EB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="11" font-weight="600" letter-spacing="0.9">APPLE LIQUID GLASS  ·  OPEN SOURCE V3.1</text>
+  </g>
 
-    <!-- Diagonal Shimmer Sweep -->
-    <rect x="-350" y="0" width="260" height="420" fill="url(#sweepGrad)" transform="skewX(-22)">
-      <animate attributeName="x" values="-400;1650" dur="7.5s" repeatCount="indefinite"/>
+  <!-- Authentic DriveBank App Icon + Wordmark -->
+  <g transform="translate(64, 102) scale(0.5625)">
+    <rect x="6" y="6" width="116" height="116" rx="31" fill="url(#dbShell)"/>
+    <rect x="7" y="7" width="114" height="114" rx="30" fill="none" stroke="url(#dbSpecular)" stroke-width="1.8"/>
+    <rect x="28" y="34" width="72" height="25" rx="12.5" fill="url(#dbPlateTop)"/>
+    <rect x="28.75" y="34.75" width="70.5" height="23.5" rx="11.75" fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.2"/>
+    <circle cx="84" cy="46.5" r="4" fill="#FFFFFF" fill-opacity="0.95"/>
+    <rect x="28" y="69" width="72" height="25" rx="12.5" fill="url(#dbPlateBot)"/>
+    <rect x="28.75" y="69.75" width="70.5" height="23.5" rx="11.75" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.2"/>
+    <circle cx="84" cy="81.5" r="4.5" fill="#30D158"/>
+    <path d="M40 81.5H68" fill="none" stroke="#1C1C1E" stroke-opacity="0.22" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <text x="150" y="156" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.4">DriveBank</text>
+  <rect x="398" y="127" width="98" height="26" rx="13" fill="#0A84FF" fill-opacity="0.16" stroke="#64D2FF" stroke-opacity="0.40"/>
+  <text x="447" y="144" text-anchor="middle" fill="#64D2FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12" font-weight="600">HyperDisk X</text>
+
+  <!-- Subheadline -->
+  <text x="64" y="212" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4">
+    All your drives. Mounted as real disks.
+  </text>
+  <text x="64" y="244" fill="#98A2B3" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="400">
+    Stream applications directly from pooled Google Drives over WinFsp (H:) with
+  </text>
+  <text x="64" y="266" fill="#98A2B3" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, sans-serif" font-size="14.5" font-weight="400">
+    NTFS sparse caching, Z: Drive preservation, and 30-tool AI Muse MCP controls.
+  </text>
+
+  <!-- Minimalist Monochrome Feature Pills -->
+  <g transform="translate(64, 300)">
+    <rect width="248" height="36" rx="18" fill="#10131C" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="14" y="14" width="7" height="7" rx="2" fill="#0A84FF" transform="rotate(45 17.5 17.5)"/>
+    <text x="30" y="22.5" fill="#E5E7EB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">WinFsp H:\  +  Preserved Z:\</text>
+
+    <rect x="260" width="256" height="36" rx="18" fill="#10131C" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="274" y="14" width="7" height="7" rx="2" fill="#0A84FF" transform="rotate(45 277.5 17.5)"/>
+    <text x="290" y="22.5" fill="#E5E7EB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">99.2% NTFS Sparse Disk Savings</text>
+
+    <rect y="48" width="248" height="36" rx="18" fill="#10131C" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="14" y="62" width="7" height="7" rx="2" fill="#0A84FF" transform="rotate(45 17.5 65.5)"/>
+    <text x="30" y="70.5" fill="#E5E7EB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">HyperInstall + Hybrid Junctions</text>
+
+    <rect x="260" y="48" width="256" height="36" rx="18" fill="#10131C" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="274" y="62" width="7" height="7" rx="2" fill="#30D158" transform="rotate(45 277.5 65.5)"/>
+    <text x="290" y="70.5" fill="#E5E7EB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Zero Repeated Google Login</text>
+  </g>
+
+  <!-- Right Floating macOS Tahoe Glass Window -->
+  <g transform="translate(632, 62) rotate(-1.1)">
+    <!-- Subtle Drop Shadow Frame -->
+    <rect x="-2" y="6" width="588" height="316" rx="22" fill="#000000" fill-opacity="0.55"/>
+    <rect width="584" height="316" rx="22" fill="#0C101B" fill-opacity="0.92" stroke="url(#cardEdge)" stroke-width="1.2"/>
+
+    <!-- Whisper-subtle Specular Sheen Sweep -->
+    <g clip-path="url(#winClip)">
+      <rect x="-260" y="0" width="220" height="316" fill="url(#sheenSweep)" transform="skewX(-20)">
+        <animate attributeName="x" values="-300;850" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- Window Chrome Row -->
+    <text x="22" y="31" fill="#D1D5DB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600">
+      HyperDisk X (H:)  ›  Applications  ›  Stage1Suite
+    </text>
+
+    <rect x="424" y="13" width="140" height="24" rx="12" fill="#0A84FF" fill-opacity="0.16" stroke="#0A84FF" stroke-opacity="0.42"/>
+    <circle cx="438" cy="25" r="3.5" fill="#64D2FF">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="448" y="29" fill="#93C5FD" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="600">9.2x Faster Cold</text>
+
+    <!-- Main Optical Cache & Pool Card -->
+    <rect x="20" y="50" width="544" height="106" rx="16" fill="#131926" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.09"/>
+    <text x="38" y="74" fill="#64D2FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8">NTFS SPARSE CACHE  ·  GETCOMPRESSEDFILESIZEW</text>
+
+    <text x="38" y="112" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.8">192 KiB</text>
+    <text x="160" y="112" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">physical on SSD · 24.00 MiB virtual</text>
+
+    <text x="410" y="88" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11">Space Saved</text>
+    <text x="544" y="88" text-anchor="end" fill="#64D2FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12" font-weight="700">99.2%</text>
+
+    <!-- Progress Rail -->
+    <rect x="410" y="98" width="134" height="7" rx="3.5" fill="#1E293B"/>
+    <rect x="410" y="98" width="132" height="7" rx="3.5" fill="url(#barBlue)">
+      <animate attributeName="width" values="18;132" dur="1.8s" fill="freeze"/>
     </rect>
-  </g>
 
-  <!-- Frosted Main Glass Shell -->
-  <rect x="24" y="24" width="1232" height="372" rx="28" fill="url(#glassCard)" stroke="url(#rimShine)" stroke-width="1.5"/>
-  <rect x="26" y="26" width="1228" height="368" rx="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
-
-  <!-- Top Status Bar -->
-  <g transform="translate(56, 54)">
-    <rect x="0" y="0" width="248" height="30" rx="15" fill="#0F172A" fill-opacity="0.72" stroke="#38BDF8" stroke-opacity="0.45"/>
-    <circle cx="18" cy="15" r="5" fill="#30D158" filter="url(#glowSoft)">
-      <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
-    </circle>
-    <text x="32" y="19" fill="#E2E8F0" font-family="'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="600" letter-spacing="0.4">V3.1.0 LIVE · HYPERDISK X ENGINE</text>
-
-    <rect x="260" y="0" width="194" height="30" rx="15" fill="#0F172A" fill-opacity="0.65" stroke="#BF5AF2" stroke-opacity="0.35"/>
-    <text x="276" y="19" fill="#E9D5FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">APACHE-2.0 · ED25519</text>
-  </g>
-
-  <!-- Left Hero Typography & KPI Pills -->
-  <g transform="translate(56, 128)">
-    <text x="0" y="0" fill="#38BDF8" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="700" letter-spacing="2.6">NEXT-GEN CLOUD-BACKED APPLICATION SSD</text>
-    <text x="0" y="54" fill="url(#titleGrad)" font-family="'SF Pro Display', 'Segoe UI', Inter, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.2">DriveBank HyperDisk X</text>
-    <text x="0" y="90" fill="#CBD5E1" font-family="'Segoe UI', Inter, sans-serif" font-size="18.5" font-weight="400">
-      Mount pooled Google Drives as H:\ with NTFS sparse caching, real HyperInstall,
+    <text x="38" y="140" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11.5">
+      dbk_hd_* Scoped DPAPI Auth  ·  DiskSafetyGuard NTFS Active  ·  Z: Drive Independent
     </text>
-    <text x="0" y="116" fill="#94A3B8" font-family="'Segoe UI', Inter, sans-serif" font-size="17" font-weight="400">
-      predictive P0–P4 streaming, Z: Drive preservation &amp; 30-tool AI Muse MCP hub.
+
+    <!-- Finder Application Rows -->
+    <rect x="20" y="168" width="544" height="44" rx="12" fill="#131926" fill-opacity="0.72" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <rect x="34" y="182" width="16" height="16" rx="4" fill="#0A84FF" fill-opacity="0.22" stroke="#0A84FF" stroke-opacity="0.5"/>
+    <text x="60" y="194" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600">Assets\world.pak</text>
+    <text x="206" y="194" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11.5">Hybrid Directory Junction</text>
+    <text x="414" y="194" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12">48.0 MiB</text>
+    <rect x="478" y="179" width="74" height="22" rx="11" fill="#30D158" fill-opacity="0.16" stroke="#30D158" stroke-opacity="0.35"/>
+    <text x="515" y="194" text-anchor="middle" fill="#6EE7B7" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="10.5" font-weight="600">✓ Verified</text>
+
+    <rect x="20" y="220" width="544" height="44" rx="12" fill="#131926" fill-opacity="0.72" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <rect x="34" y="234" width="16" height="16" rx="4" fill="#30D158" fill-opacity="0.20" stroke="#30D158" stroke-opacity="0.45"/>
+    <text x="60" y="246" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600">AppRunner.exe + AppCore.dll</text>
+    <text x="274" y="246" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11.5">Pinned PE32+ Runtime</text>
+    <text x="414" y="246" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12">8.56 KiB</text>
+    <rect x="478" y="231" width="74" height="22" rx="11" fill="#0A84FF" fill-opacity="0.18" stroke="#0A84FF" stroke-opacity="0.4"/>
+    <text x="515" y="246" text-anchor="middle" fill="#93C5FD" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="10.5" font-weight="600">P0 Yield</text>
+
+    <!-- Bottom Grant / Update Pill -->
+    <rect x="20" y="272" width="544" height="32" rx="11" fill="#131926" fill-opacity="0.58" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <text x="38" y="292" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11.5" font-weight="500">
+      HyperInstall Write-Back Complete  ·  Ed25519 Manifest Verified
     </text>
-  </g>
-
-  <!-- Bottom 4 Animated Telemetry Metric Pills -->
-  <g transform="translate(56, 286)">
-    <!-- Pill 1 -->
-    <rect x="0" y="0" width="166" height="74" rx="16" fill="#0B1222" fill-opacity="0.78" stroke="#38BDF8" stroke-opacity="0.35"/>
-    <text x="16" y="24" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">SPARSE CACHE FOOTPRINT</text>
-    <text x="16" y="50" fill="#30D158" font-family="'JetBrains Mono', Consolas, monospace" font-size="20" font-weight="700">192 KiB</text>
-    <text x="108" y="50" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">/ 24 MiB</text>
-
-    <!-- Pill 2 -->
-    <rect x="180" y="0" width="166" height="74" rx="16" fill="#0B1222" fill-opacity="0.78" stroke="#38BDF8" stroke-opacity="0.35"/>
-    <text x="196" y="24" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">COLD START SPEEDUP</text>
-    <text x="196" y="50" fill="#38BDF8" font-family="'JetBrains Mono', Consolas, monospace" font-size="20" font-weight="700">9.2x Fast</text>
-    <text x="196" y="64" fill="#64748B" font-family="'Segoe UI', sans-serif" font-size="10.5">vs Default rclone (30 Mbps)</text>
-
-    <!-- Pill 3 -->
-    <rect x="360" y="0" width="166" height="74" rx="16" fill="#0B1222" fill-opacity="0.78" stroke="#BF5AF2" stroke-opacity="0.35"/>
-    <text x="376" y="24" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">HYBRID LOCAL RUNTIME</text>
-    <text x="376" y="50" fill="#E879F9" font-family="'JetBrains Mono', Consolas, monospace" font-size="20" font-weight="700">8.56 KiB</text>
-    <text x="476" y="50" fill="#64748B" font-family="'JetBrains Mono', Consolas, monospace" font-size="12">/ 48 MiB</text>
-
-    <!-- Pill 4 -->
-    <rect x="540" y="0" width="166" height="74" rx="16" fill="#0B1222" fill-opacity="0.78" stroke="#30D158" stroke-opacity="0.35"/>
-    <text x="556" y="24" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">EGRESS SAVINGS</text>
-    <text x="556" y="50" fill="#FBBF24" font-family="'JetBrains Mono', Consolas, monospace" font-size="20" font-weight="700">7.2x Less</text>
-    <text x="556" y="64" fill="#64748B" font-family="'Segoe UI', sans-serif" font-size="10.5">1.83x vs 13.17x Amp</text>
-  </g>
-
-  <!-- Right Side Interactive Core Ring + Fiber Data Stream -->
-  <g transform="translate(995, 208)">
-    <!-- Ambient Radar Rings -->
-    <circle cx="0" cy="0" r="142" fill="none" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="10 8">
-      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="36s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="0" cy="0" r="110" fill="none" stroke="#BF5AF2" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="28 16 8 16">
-      <animateTransform attributeName="transform" type="rotate" from="360 0 0" to="0 0 0" dur="22s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="0" cy="0" r="78" fill="#0B1328" fill-opacity="0.88" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="2"/>
-    <circle cx="0" cy="0" r="70" fill="none" stroke="#30D158" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 6">
-      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="14s" repeatCount="indefinite"/>
-    </circle>
-
-    <!-- Pulsing Core Hexagon -->
-    <polygon points="0,-42 36,-21 36,21 0,42 -36,21 -36,-21" fill="#0A84FF" fill-opacity="0.22" stroke="#7DD3FC" stroke-width="2" filter="url(#glowSoft)">
-      <animate attributeName="fill-opacity" values="0.18;0.42;0.18" dur="3s" repeatCount="indefinite"/>
-    </polygon>
-    <text x="0" y="-4" text-anchor="middle" fill="#FFFFFF" font-family="'SF Pro Display', 'Segoe UI', sans-serif" font-size="24" font-weight="800">H:\</text>
-    <text x="0" y="18" text-anchor="middle" fill="#38BDF8" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">SPARSE SSD</text>
-
-    <!-- Orbiting Satellites -->
-    <g>
-      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="12s" repeatCount="indefinite"/>
-      <circle cx="110" cy="0" r="6" fill="#38BDF8" filter="url(#glowSoft)"/>
-      <circle cx="-110" cy="0" r="5" fill="#30D158" filter="url(#glowSoft)"/>
-    </g>
-
-    <!-- Orbital Node Tags -->
-    <g transform="translate(-190, -96)">
-      <rect x="0" y="0" width="96" height="26" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.5"/>
-      <text x="48" y="17" text-anchor="middle" fill="#E0F2FE" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600">Cloud Pool</text>
-    </g>
-    <g transform="translate(88, -96)">
-      <rect x="0" y="0" width="104" height="26" rx="8" fill="#0F172A" stroke="#BF5AF2" stroke-opacity="0.5"/>
-      <text x="52" y="17" text-anchor="middle" fill="#F3E8FF" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600">WinFsp VFS</text>
-    </g>
-    <g transform="translate(-190, 72)">
-      <rect x="0" y="0" width="96" height="26" rx="8" fill="#0F172A" stroke="#30D158" stroke-opacity="0.5"/>
-      <text x="48" y="17" text-anchor="middle" fill="#DCFCE7" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600">Z:\ Intact</text>
-    </g>
-    <g transform="translate(88, 72)">
-      <rect x="0" y="0" width="104" height="26" rx="8" fill="#0F172A" stroke="#FBBF24" stroke-opacity="0.5"/>
-      <text x="52" y="17" text-anchor="middle" fill="#FEF3C7" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600">HyperInstall</text>
-    </g>
-
-    <!-- Fiber Paths with Flowing Photons -->
-    <path id="f1" d="M -94,-83 Q -54,-58 -40,-28" fill="none" stroke="url(#fiberCyan)" stroke-width="1.5" stroke-opacity="0.6"/>
-    <circle r="3" fill="#38BDF8" filter="url(#glowSoft)">
-      <animateMotion dur="2.1s" repeatCount="indefinite" path="M -94,-83 Q -54,-58 -40,-28"/>
-    </circle>
-    <path id="f2" d="M 88,-83 Q 56,-58 40,-28" fill="none" stroke="#BF5AF2" stroke-width="1.5" stroke-opacity="0.6"/>
-    <circle r="3" fill="#E879F9" filter="url(#glowSoft)">
-      <animateMotion dur="2.4s" repeatCount="indefinite" path="M 40,-28 Q 56,-58 88,-83"/>
-    </circle>
-    <path id="f3" d="M -94,85 Q -54,58 -40,28" fill="none" stroke="#30D158" stroke-width="1.5" stroke-opacity="0.6"/>
-    <circle r="3" fill="#30D158" filter="url(#glowSoft)">
-      <animateMotion dur="2.6s" repeatCount="indefinite" path="M -94,85 Q -54,58 -40,28"/>
-    </circle>
-    <path id="f4" d="M 40,28 Q 56,58 88,85" fill="none" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.6"/>
-    <circle r="3" fill="#FBBF24" filter="url(#glowSoft)">
-      <animateMotion dur="1.9s" repeatCount="indefinite" path="M 40,28 Q 56,58 88,85"/>
-    </circle>
+    <text x="546" y="292" text-anchor="end" fill="#64D2FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="600">
+      H:\ Ready
+    </text>
   </g>
 </svg>

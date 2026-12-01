@@ -1,117 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="100%" height="100%" role="img" aria-label="DriveBank HyperDisk X Live Architecture Flow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="100%" height="100%" role="img" aria-label="DriveBank HyperDisk X System Architecture">
   <defs>
-    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#050812"/>
-      <stop offset="100%" stop-color="#0B1325"/>
+    <linearGradient id="bgA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#03050A"/>
+      <stop offset="100%" stop-color="#080B12"/>
     </linearGradient>
-    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.88"/>
+    <linearGradient id="cardA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#171B26"/>
+      <stop offset="100%" stop-color="#0D1017"/>
     </linearGradient>
-    <filter id="glowA" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3.5" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>
 
-  <rect width="1200" height="390" rx="22" fill="url(#archBg)" stroke="#38BDF8" stroke-opacity="0.22"/>
-  <text x="36" y="40" fill="#F8FAFC" font-family="'Segoe UI', Inter, sans-serif" font-size="18" font-weight="700">
-    HyperDisk X · End-to-End Virtualization &amp; Streaming Pipeline
+  <rect width="1200" height="350" rx="20" fill="url(#bgA)" stroke="#FFFFFF" stroke-opacity="0.10"/>
+  <text x="36" y="42" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" font-size="19" font-weight="700" letter-spacing="-0.3">
+    DriveBank HyperDisk X  ·  End-to-End Virtualization Pipeline
   </text>
-  <text x="36" y="62" fill="#94A3B8" font-family="'Segoe UI', Inter, sans-serif" font-size="12.5">
-    Encrypted Google OAuth stays on FastAPI backend · Scoped dbk_hd_* token in Windows DPAPI · Unprivileged Hybrid Junctions
+  <text x="36" y="64" fill="#8E96A8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="13">
+    Google OAuth tokens remain encrypted on backend · Workstation mounts with expiring dbk_hd_* token + WinFsp
   </text>
 
-  <!-- Step 1: Pooled Cloud -->
-  <g transform="translate(36, 95)">
-    <rect width="200" height="190" rx="18" fill="url(#boxGrad)" stroke="#38BDF8" stroke-opacity="0.45"/>
-    <text x="16" y="28" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">01 · CLOUD STORAGE POOL</text>
-    <rect x="16" y="44" width="168" height="36" rx="10" fill="#0B1222" stroke="#38BDF8" stroke-opacity="0.25"/>
-    <text x="28" y="66" fill="#E2E8F0" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Google Drive Account A</text>
-    <rect x="16" y="88" width="168" height="36" rx="10" fill="#0B1222" stroke="#38BDF8" stroke-opacity="0.25"/>
-    <text x="28" y="110" fill="#E2E8F0" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Google Drive Account B</text>
-    <rect x="16" y="132" width="168" height="42" rx="10" fill="#0B1222" stroke="#30D158" stroke-opacity="0.35"/>
-    <text x="28" y="151" fill="#86EFAC" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600">AES-256-GCM Tokens</text>
-    <text x="28" y="166" fill="#64748B" font-family="'Segoe UI', sans-serif" font-size="10">HKDF-SHA256 Backend Vault</text>
-  </g>
+  <!-- Connectors with calm precision light pulses -->
+  <line x1="238" y1="184" x2="274" y2="184" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <line x1="490" y1="184" x2="526" y2="184" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <line x1="742" y1="184" x2="778" y2="184" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <line x1="994" y1="184" x2="1030" y2="184" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
 
-  <!-- Step 2: FastAPI Broker -->
-  <g transform="translate(270, 95)">
-    <rect width="215" height="190" rx="18" fill="url(#boxGrad)" stroke="#BF5AF2" stroke-opacity="0.45"/>
-    <text x="16" y="28" fill="#E879F9" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">02 · REVISION-AWARE API</text>
-    <rect x="16" y="44" width="183" height="42" rx="10" fill="#0B1222" stroke="#BF5AF2" stroke-opacity="0.28"/>
-    <text x="26" y="62" fill="#F3E8FF" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600">/api/v1/hyperdisk/*</text>
-    <text x="26" y="77" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">206 Ranges · ETag · Manifests</text>
-    <rect x="16" y="94" width="183" height="40" rx="10" fill="#0B1222" stroke="#BF5AF2" stroke-opacity="0.28"/>
-    <text x="26" y="111" fill="#F3E8FF" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600">/webdav/HyperDisk/*</text>
-    <text x="26" y="126" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">PROPFIND MOVE COPY If-Range</text>
-    <rect x="16" y="142" width="183" height="32" rx="10" fill="#0B1222" stroke="#FBBF24" stroke-opacity="0.35"/>
-    <text x="26" y="162" fill="#FDE68A" font-family="'JetBrains Mono', monospace" font-size="10.5">dbk_hd_* + Device-Id Gate</text>
-  </g>
-
-  <!-- Step 3: Worker Thread Loopback + Mount Supervisor -->
-  <g transform="translate(520, 95)">
-    <rect width="215" height="190" rx="18" fill="url(#boxGrad)" stroke="#38BDF8" stroke-opacity="0.5"/>
-    <text x="16" y="28" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">03 · WORKER &amp; SUPERVISOR</text>
-    <rect x="16" y="44" width="183" height="42" rx="10" fill="#0B1222" stroke="#38BDF8" stroke-opacity="0.3"/>
-    <text x="26" y="62" fill="#E0F2FE" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Worker Loopback Bridge</text>
-    <text x="26" y="77" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">OS Thread · Zero Deadlock · P0</text>
-    <rect x="16" y="94" width="183" height="40" rx="10" fill="#0B1222" stroke="#38BDF8" stroke-opacity="0.3"/>
-    <text x="26" y="111" fill="#E0F2FE" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="600">rclone VFS + WinFsp</text>
-    <text x="26" y="126" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">--buffer-size 0 · 0777 Perms</text>
-    <rect x="16" y="142" width="183" height="32" rx="10" fill="#0B1222" stroke="#30D158" stroke-opacity="0.35"/>
-    <text x="26" y="162" fill="#86EFAC" font-family="'JetBrains Mono', monospace" font-size="10.5">Auto-Reconnect &amp; Sleep Safe</text>
-  </g>
-
-  <!-- Step 4: NTFS Sparse Cache & Predictive Engine -->
-  <g transform="translate(770, 95)">
-    <rect width="205" height="190" rx="18" fill="url(#boxGrad)" stroke="#30D158" stroke-opacity="0.5"/>
-    <text x="16" y="28" fill="#30D158" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">04 · SPARSE &amp; PREDICTIVE</text>
-    <rect x="16" y="44" width="173" height="42" rx="10" fill="#0B1222" stroke="#30D158" stroke-opacity="0.3"/>
-    <text x="26" y="62" fill="#DCFCE7" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="600">NTFS Sparse Cache</text>
-    <text x="26" y="77" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">GetCompressedFileSizeW</text>
-    <rect x="16" y="94" width="173" height="40" rx="10" fill="#0B1222" stroke="#30D158" stroke-opacity="0.3"/>
-    <text x="26" y="111" fill="#DCFCE7" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Startup + Markov P1–P4</text>
-    <text x="26" y="126" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">Optimize &amp; Prepare Pinning</text>
-    <rect x="16" y="142" width="173" height="32" rx="10" fill="#0B1222" stroke="#F43F5E" stroke-opacity="0.35"/>
-    <text x="26" y="162" fill="#FECDD3" font-family="'JetBrains Mono', monospace" font-size="10.5">DiskSafetyGuard NTFS</text>
-  </g>
-
-  <!-- Step 5: Local Apps & Hardware Execution -->
-  <g transform="translate(1008, 95)">
-    <rect width="156" height="190" rx="18" fill="url(#boxGrad)" stroke="#FBBF24" stroke-opacity="0.55"/>
-    <text x="14" y="28" fill="#FBBF24" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">05 · LOCAL EXEC</text>
-    <rect x="14" y="46" width="128" height="44" rx="10" fill="#0B1222" stroke="#FBBF24" stroke-opacity="0.35"/>
-    <text x="78" y="65" text-anchor="middle" fill="#FEF3C7" font-family="'Segoe UI', sans-serif" font-size="12.5" font-weight="700">H:\Applications</text>
-    <text x="78" y="81" text-anchor="middle" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="10">HyperInstall + PE32+</text>
-    <rect x="14" y="100" width="128" height="36" rx="10" fill="#0B1222" stroke="#38BDF8" stroke-opacity="0.3"/>
-    <text x="78" y="122" text-anchor="middle" fill="#E0F2FE" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Hybrid Junctions</text>
-    <rect x="14" y="144" width="128" height="30" rx="10" fill="#0B1222" stroke="#30D158" stroke-opacity="0.3"/>
-    <text x="78" y="163" text-anchor="middle" fill="#86EFAC" font-family="'JetBrains Mono', monospace" font-size="10.5">CPU · GPU · RAM</text>
-  </g>
-
-  <!-- Connecting Optical Pipelines & Animated Packets -->
-  <line x1="236" y1="190" x2="270" y2="190" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 4"/>
-  <line x1="485" y1="190" x2="520" y2="190" stroke="#BF5AF2" stroke-width="2.5" stroke-dasharray="5 4"/>
-  <line x1="735" y1="190" x2="770" y2="190" stroke="#30D158" stroke-width="2.5" stroke-dasharray="5 4"/>
-  <line x1="975" y1="190" x2="1008" y2="190" stroke="#FBBF24" stroke-width="2.5" stroke-dasharray="5 4"/>
-
-  <circle cy="190" r="5" fill="#7DD3FC" filter="url(#glowA)">
-    <animate attributeName="cx" values="236;1008" dur="3.6s" repeatCount="indefinite"/>
+  <circle cy="184" r="3.5" fill="#0A84FF">
+    <animate attributeName="cx" values="238;1030" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite"/>
   </circle>
-  <circle cy="190" r="4" fill="#30D158" filter="url(#glowA)">
-    <animate attributeName="cx" values="1008;236" dur="4.2s" repeatCount="indefinite"/>
+  <circle cy="184" r="3" fill="#30D158">
+    <animate attributeName="cx" values="1030;238" dur="4.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0.9;0.9;0" dur="4.8s" repeatCount="indefinite"/>
   </circle>
 
-  <!-- Bottom Guarantee Bar -->
-  <g transform="translate(36, 310)">
-    <rect width="1128" height="54" rx="14" fill="#0B1222" fill-opacity="0.85" stroke="#334155"/>
-    <text x="20" y="24" fill="#38BDF8" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700">ZERO CLOUD-ONLY EXECUTION LIES:</text>
-    <text x="265" y="24" fill="#E2E8F0" font-family="'Segoe UI', sans-serif" font-size="12">
-      Cloud provides durable storage Pool (Z: + H:); local NVMe SSD stores hot sparse blocks; computation executes 100% locally.
-    </text>
-    <text x="20" y="43" fill="#94A3B8" font-family="'Segoe UI', sans-serif" font-size="11">
-      Write-Back Drain Guard prevents unclean unmount or dirty eviction · Existing DriveBank Z: Virtual Drive &amp; 30-Tool AI Muse MCP remain 100% independent.
-    </text>
+  <!-- Node 1 -->
+  <g transform="translate(36, 94)">
+    <rect width="202" height="180" rx="16" fill="url(#cardA)" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="18" y="30" fill="#64D2FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">01  CLOUD POOL</text>
+    <rect x="16" y="46" width="170" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="68" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Google Drive Accounts</text>
+    <rect x="16" y="90" width="170" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="112" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Shared Drives + Sandbox</text>
+    <text x="18" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11">AES-256-GCM OAuth Vault</text>
   </g>
+
+  <!-- Node 2 -->
+  <g transform="translate(274, 94)">
+    <rect width="216" height="180" rx="16" fill="url(#cardA)" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="18" y="30" fill="#64D2FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">02  FASTAPI BROKER</text>
+    <rect x="16" y="46" width="184" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="68" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">WebDAV + MOVE / COPY</text>
+    <rect x="16" y="90" width="184" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="112" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">206 Range + ETag API</text>
+    <text x="18" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11">dbk_hd_* + X-HyperDisk-Device-Id</text>
+  </g>
+
+  <!-- Node 3 -->
+  <g transform="translate(526, 94)">
+    <rect width="216" height="180" rx="16" fill="url(#cardA)" stroke="#0A84FF" stroke-opacity="0.35"/>
+    <text x="18" y="30" fill="#0A84FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">03  WORKER &amp; VFS</text>
+    <rect x="16" y="46" width="184" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="68" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">Worker Loopback Proxy</text>
+    <rect x="16" y="90" width="184" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="112" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">WinFsp + rclone (H:\)</text>
+    <text x="18" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11">Auto-Reconnect · Z:\ Preserved</text>
+  </g>
+
+  <!-- Node 4 -->
+  <g transform="translate(778, 94)">
+    <rect width="216" height="180" rx="16" fill="url(#cardA)" stroke="#30D158" stroke-opacity="0.30"/>
+    <text x="18" y="30" fill="#30D158" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">04  CACHE &amp; PREDICTOR</text>
+    <rect x="16" y="46" width="184" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="68" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">NTFS Sparse Allocation</text>
+    <rect x="16" y="90" width="184" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="28" y="112" fill="#F1F5F9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500">P0-P4 Startup &amp; Markov</text>
+    <text x="18" y="156" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11">DiskSafetyGuard · Dirty-Safe LRU</text>
+  </g>
+
+  <!-- Node 5 -->
+  <g transform="translate(1030, 94)">
+    <rect width="134" height="180" rx="16" fill="url(#cardA)" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="16" y="30" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">05  LOCAL PC</text>
+    <rect x="14" y="46" width="106" height="36" rx="10" fill="#0A84FF" fill-opacity="0.16" stroke="#0A84FF" stroke-opacity="0.4"/>
+    <text x="67" y="68" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600">H:\Applications</text>
+    <rect x="14" y="90" width="106" height="36" rx="10" fill="#0A0D14" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="67" y="112" text-anchor="middle" fill="#E5E7EB" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12" font-weight="500">CPU / GPU</text>
+    <text x="67" y="156" text-anchor="middle" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="11">Hybrid Junctions</text>
+  </g>
+
+  <!-- Footer Note -->
+  <rect x="36" y="294" width="1128" height="34" rx="10" fill="#0D1017" stroke="#FFFFFF" stroke-opacity="0.07"/>
+  <text x="54" y="315" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="12">
+    All application execution uses local CPU, GPU, and RAM. Cloud storage acts purely as pooled durable backing with sparse NVMe/SSD caching.
+  </text>
 </svg>

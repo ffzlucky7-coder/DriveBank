@@ -6,11 +6,11 @@
 
 <br /><br />
 
-[![Release v3.1.0](https://img.shields.io/badge/RELEASE-V3.1.0%20HYPERDISK%20X-0A84FF?style=for-the-badge&logo=github&logoColor=white&labelColor=050812)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0)
-[![License Apache-2.0](https://img.shields.io/badge/LICENSE-APACHE%202.0-30D158?style=for-the-badge&logo=apache&logoColor=white&labelColor=050812)](LICENSE)
-[![Windows x64](https://img.shields.io/badge/WINDOWS%2010%20%2F%2011-WINFSP%20H%3A%20%2B%20Z%3A-38BDF8?style=for-the-badge&logo=windows&logoColor=white&labelColor=050812)](https://github.com/lucky-kuntal/DriveBank/releases/latest)
-[![AI Muse MCP](https://img.shields.io/badge/AI%20%26%20MUSE%20MCP-30%20TOOLS-BF5AF2?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=050812)](docs/agent-connectors.md)
-[![Ed25519 Signed](https://img.shields.io/badge/UPDATES-ED25519%20%2B%20SHA--256-FBBF24?style=for-the-badge&logo=letsencrypt&logoColor=white&labelColor=050812)](releases/release-manifest.json)
+[![Release v3.1.0](https://img.shields.io/badge/RELEASE-V3.1.0%20HYPERDISK%20X-0A84FF?style=for-the-badge&logo=github&logoColor=white&labelColor=060912)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.0)
+[![License Apache-2.0](https://img.shields.io/badge/LICENSE-APACHE%202.0-30D158?style=for-the-badge&logo=apache&logoColor=white&labelColor=060912)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/WINDOWS%2010%20%2F%2011-WINFSP%20H%3A%20%2B%20Z%3A-1C1C1E?style=for-the-badge&logo=windows&logoColor=64D2FF&labelColor=060912)](https://github.com/lucky-kuntal/DriveBank/releases/latest)
+[![AI Muse MCP](https://img.shields.io/badge/AI%20%26%20MUSE%20MCP-30%20TOOLS-1C1C1E?style=for-the-badge&logo=anthropic&logoColor=white&labelColor=060912)](docs/agent-connectors.md)
+[![Ed25519 Signed](https://img.shields.io/badge/UPDATES-ED25519%20%2B%20SHA--256-1C1C1E?style=for-the-badge&logo=letsencrypt&logoColor=30D158&labelColor=060912)](releases/release-manifest.json)
 
 <br />
 
