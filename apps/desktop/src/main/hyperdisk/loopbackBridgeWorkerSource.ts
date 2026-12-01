@@ -10,6 +10,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const https = require("node:https");
 const path = require("node:path");
+const zlib = require("node:zlib");
 const { pipeline } = require("node:stream/promises");
 const { parentPort, workerData } = require("node:worker_threads");
 
@@ -129,7 +130,7 @@ async function proxyRemoteWebDav(req, res, target) {
   for (const [k, v] of Object.entries(req.headers)) {
     if (v === undefined) continue;
     const lower = k.toLowerCase();
-    if (lower === "host" || lower === "authorization" || lower === "connection") continue;
+    if (lower === "host" || lower === "authorization" || lower === "connection" || lower === "accept-encoding") continue;
     if (lower === "destination" && typeof v === "string") {
       try {
         const destParsed = new URL(v, "http://127.0.0.1");
@@ -142,6 +143,7 @@ async function proxyRemoteWebDav(req, res, target) {
       headers[k] = v;
     }
   }
+  headers["accept-encoding"] = "identity";
   headers["authorization"] = "Bearer " + target.hyperdiskToken;
   headers["x-hyperdisk-device-id"] = target.deviceId;
   headers["host"] = remoteBase.host;
@@ -174,7 +176,16 @@ async function proxyRemoteWebDav(req, res, target) {
           const chunks = [];
           upRes.on("data", (c) => chunks.push(c));
           upRes.on("end", () => {
-            const xml = Buffer.concat(chunks).toString("utf8");
+            let rawBuf = Buffer.concat(chunks);
+            const enc = String(upRes.headers["content-encoding"] || "").toLowerCase();
+            try {
+              if (enc.includes("gzip")) rawBuf = zlib.gunzipSync(rawBuf);
+              else if (enc.includes("deflate")) rawBuf = zlib.inflateSync(rawBuf);
+              else if (enc.includes("br")) rawBuf = zlib.brotliDecompressSync(rawBuf);
+            } catch {
+              // fallback to raw buffer if encoding header mislabeled plaintext XML
+            }
+            const xml = rawBuf.toString("utf8");
             const rewritten = xml.replace(/<D:href>([^<]+)<\/D:href>/g, (_m, hrefVal) => {
               let nextHref = hrefVal;
               if (nextHref.startsWith(prefixHref)) {
@@ -186,6 +197,7 @@ async function proxyRemoteWebDav(req, res, target) {
               return "<D:href>" + nextHref + "</D:href>";
             });
             delete outHeaders["content-length"];
+            delete outHeaders["content-encoding"];
             outHeaders["content-length"] = String(Buffer.byteLength(rewritten, "utf8"));
             res.writeHead(statusCode, outHeaders);
             res.end(rewritten);

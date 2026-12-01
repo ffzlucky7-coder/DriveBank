@@ -1,7 +1,7 @@
 {
   "name": "@drivebank/desktop",
   "productName": "DriveBank",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "license": "Apache-2.0",
   "private": true,
   "description": "DriveBank V3 (Liquid Glass Edition) — All your drives. One intelligent workspace.",
@@ -18,8 +18,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@drivebank/sdk": "3.1.1",
-    "@drivebank/shared": "3.1.1",
+    "@drivebank/sdk": "3.1.2",
+    "@drivebank/shared": "3.1.2",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
@@ -91,13 +91,13 @@
       "createStartMenuShortcut": true,
       "shortcutName": "DriveBank",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "DriveBank-Setup-v3.1.1-x64.exe"
+      "artifactName": "DriveBank-Setup-v3.1.2-x64.exe"
     },
     "portable": {
-      "artifactName": "DriveBank-Portable-v3.1.1-x64.exe"
+      "artifactName": "DriveBank-Portable-v3.1.2-x64.exe"
     },
     "msi": {
-      "artifactName": "DriveBank-v3.1.1-x64.msi",
+      "artifactName": "DriveBank-v3.1.2-x64.msi",
       "perMachine": false,
       "oneClick": false
     }

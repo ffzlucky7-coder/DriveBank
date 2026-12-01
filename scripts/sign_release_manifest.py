@@ -106,7 +106,7 @@ def verify_manifest_dict(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sign or verify DriveBank V3 release manifest.")
     parser.add_argument("--releases-dir", default="releases", help="Directory containing release binaries")
-    parser.add_argument("--version", default="3.1.1", help="Semantic version")
+    parser.add_argument("--version", default="3.1.2", help="Semantic version")
     parser.add_argument("--channel", default="stable", choices=["stable", "beta"])
     parser.add_argument(
         "--repo-slug",

@@ -1,6 +1,6 @@
 {
   "name": "@drivebank/sdk",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -18,7 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@drivebank/shared": "3.1.1"
+    "@drivebank/shared": "3.1.2"
   },
   "devDependencies": {
     "tsup": "^8.3.5",

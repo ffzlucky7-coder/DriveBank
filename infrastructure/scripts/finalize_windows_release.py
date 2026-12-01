@@ -64,7 +64,7 @@ def main() -> None:
 
     manifest = {
         "product": "DriveBank",
-        "version": "3.1.1",
+        "version": "3.1.2",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "code_signed": False,
         "smartscreen_disclosure": (

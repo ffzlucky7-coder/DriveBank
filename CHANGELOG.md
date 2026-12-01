@@ -5,6 +5,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ---
 
+## [3.1.2] — 2026-12-01 — Marquee Drag-Select Explorer & Proxy-Safe WebDAV Hardening
+
+### Added & Fixed
+- **Finder-Style Click-and-Hold Drag Selection (Marquee / Rubber-Band)**: Left-click and drag across empty space or rows in **Explorer** (`List` virtualized view & `Grid` view) to smoothly draw a translucent Liquid Glass selection rectangle selecting multiple **files and folders** at once (with `Ctrl/Cmd` additive drag support, folder checkboxes, `Ctrl+A` selecting both files and folders, and bulk `Trash (N)` / `Delete` key support).
+- **Proxy-Safe WebDAV Loopback Hardening**: Enforced `Accept-Encoding: identity` and transparent `gzip`/`deflate`/`br` XML decompression in `loopbackBridgeWorkerSource.ts`, plus added `/api/v1/hyperdisk/files/*/range` to `Caddyfile` compression exclusions so reverse proxies never trigger `gzip: invalid header` / WinFsp I/O errors on `H:\`.
+
+---
+
 ## [3.1.1] — 2026-12-01 — Recycle Bin Cascade Fix, 1-Click HyperDisk Mount & Animated Liquid Glass README
 
 ### Fixed & Improved

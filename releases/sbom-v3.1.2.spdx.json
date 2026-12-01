@@ -2,19 +2,19 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "DriveBank-v3.1.1-SBOM",
-  "documentNamespace": "https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.1/sbom.spdx.json",
+  "name": "DriveBank-v3.1.2-SBOM",
+  "documentNamespace": "https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.2/sbom.spdx.json",
   "creationInfo": {
-    "created": "2026-12-01T05:58:41Z",
+    "created": "2026-12-01T07:00:56Z",
     "creators": [
-      "Tool: DriveBank-SBOM-Generator-3.1.1"
+      "Tool: DriveBank-SBOM-Generator-3.1.2"
     ]
   },
   "packages": [
     {
       "SPDXID": "SPDXRef-Package-DriveBank",
       "name": "DriveBank",
-      "versionInfo": "3.1.1",
+      "versionInfo": "3.1.2",
       "downloadLocation": "https://github.com/lucky-kuntal/DriveBank",
       "filesAnalyzed": false,
       "licenseConcluded": "Apache-2.0",

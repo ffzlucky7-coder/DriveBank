@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.1">
-  <img src="assets/branding/drivebank-hero-v311.webp" alt="DriveBank V3.1.1 HyperDisk X — Animated Apple Liquid Glass Showcase" width="100%" />
+<a href="https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.2">
+  <img src="assets/branding/drivebank-hero-v311.webp" alt="DriveBank V3.1.2 HyperDisk X — Animated Apple Liquid Glass Showcase" width="100%" />
 </a>
 
 <br /><br />
 
-[![Release v3.1.1](https://img.shields.io/badge/RELEASE-V3.1.1%20HYPERDISK%20X-0A84FF?style=flat-square&logo=github&logoColor=white&labelColor=090D16)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.1)
+[![Release v3.1.2](https://img.shields.io/badge/RELEASE-V3.1.2%20HYPERDISK%20X-0A84FF?style=flat-square&logo=github&logoColor=white&labelColor=090D16)](https://github.com/lucky-kuntal/DriveBank/releases/tag/v3.1.2)
 [![License Apache-2.0](https://img.shields.io/badge/LICENSE-APACHE%202.0-111827?style=flat-square&logo=apache&logoColor=white&labelColor=090D16)](LICENSE)
 [![Windows x64](https://img.shields.io/badge/WINDOWS%2010%20%2F%2011-WINFSP%20H%3A%20%2B%20Z%3A-111827?style=flat-square&logo=windows&logoColor=64D2FF&labelColor=090D16)](https://github.com/lucky-kuntal/DriveBank/releases/latest)
 [![AI Muse MCP](https://img.shields.io/badge/AI%20%26%20MUSE%20MCP-30%20TOOLS-111827?style=flat-square&logo=anthropic&logoColor=white&labelColor=090D16)](docs/agent-connectors.md)
@@ -14,7 +14,7 @@
 
 <br />
 
-[**Download v3.1.1 (Windows x64)**](#-download-drivebank-v311-for-windows-10--11-x64) &nbsp;&middot;&nbsp;
+[**Download v3.1.2 (Windows x64)**](#-download-drivebank-v312-for-windows-10--11-x64) &nbsp;&middot;&nbsp;
 [**HyperDisk X Engine**](#-hyperdisk-x-architecture--live-flow) &nbsp;&middot;&nbsp;
 [**Verified Benchmarks**](#-verified-performance--sparse-storage-benchmarks) &nbsp;&middot;&nbsp;
 [**1-Command Self-Host**](#-1-command-self-hosting-docker-compose) &nbsp;&middot;&nbsp;
@@ -27,23 +27,23 @@
 
 </div>
 
-## ⚡ **Download DriveBank V3.1.1 for Windows 10 & 11 (x64)**
+## ⚡ **Download DriveBank V3.1.2 for Windows 10 & 11 (x64)**
 
-Install the native **Apple Liquid Glass** desktop platform featuring **HyperDisk X (`H:`)**, preserved **`DriveBank (Z:)`** virtual drive, 1-click **Windows DPAPI** workstation credentialing, bidirectional folder sync, and **Ed25519 + SHA-256** cryptographically verified auto-updates:
+Install the native **Apple Liquid Glass** desktop platform featuring **HyperDisk X (`H:`)**, preserved **`DriveBank (Z:)`** virtual drive, Finder-style marquee drag selection (`List` & `Grid` for files and folders), 1-click **Windows DPAPI** workstation credentialing, bidirectional folder sync, and **Ed25519 + SHA-256** cryptographically verified auto-updates:
 
 | Installer / Artifact | Direct GitHub Download | Size | Full SHA-256 Digest (`SHA256SUMS.txt`) |
 | :--- | :--- | ---: | :--- |
-| **Windows Setup (`.exe`)** *(Recommended)* | [**`DriveBank-Setup-v3.1.1-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-Setup-v3.1.1-x64.exe) | 79.5 MiB | `9cd1b3e87da0b55e324c8a08a86cc76014d63a4ce7767bcaa85fda6a9a215859` |
-| **Windows MSI Package (`.msi`)** | [**`DriveBank-v3.1.1-x64.msi`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-v3.1.1-x64.msi) | 89.3 MiB | `e1ae52ee18f894d33291f53d8449a66f477bc463d1bd26db29382693b338dc44` |
-| **Standalone Portable (`.exe`)** | [**`DriveBank-Portable-v3.1.1-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/DriveBank-Portable-v3.1.1-x64.exe) | 79.1 MiB | `5582c40b42420614dc4700b22e962a205c6b84fea77825d386985d0eaad07289` |
-| **Signed Manifest & SBOM (`SPDX 2.3`)** | [**`release-manifest.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/release-manifest.json) &middot; [**`sbom-v3.1.1.spdx.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/sbom-v3.1.1.spdx.json) &middot; [**`SHA256SUMS.txt`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.1/SHA256SUMS.txt) | 15.1 KiB | `e631cdc37a79887efb4bf8480d682437d57d37268646bf804e9b8791b1a673fd` |
+| **Windows Setup (`.exe`)** *(Recommended)* | [**`DriveBank-Setup-v3.1.2-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.2/DriveBank-Setup-v3.1.2-x64.exe) | 79.5 MiB | `aa7d63238151ce13acbff257566b336d1cd6bbabfb775cf49a98c1152c7026ed` |
+| **Windows MSI Package (`.msi`)** | [**`DriveBank-v3.1.2-x64.msi`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.2/DriveBank-v3.1.2-x64.msi) | 89.3 MiB | `4f0dd06579c7b511e9796437551e16b2f5d4b8376e2277554f25fbecde3740ca` |
+| **Standalone Portable (`.exe`)** | [**`DriveBank-Portable-v3.1.2-x64.exe`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.2/DriveBank-Portable-v3.1.2-x64.exe) | 79.1 MiB | `d9373f66a96e7a0987ccda2d828858d7c008bfbcdc68e40796e3f26386e4c779` |
+| **Signed Manifest & SBOM (`SPDX 2.3`)** | [**`release-manifest.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.2/release-manifest.json) &middot; [**`sbom-v3.1.2.spdx.json`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.2/sbom-v3.1.2.spdx.json) &middot; [**`SHA256SUMS.txt`**](https://github.com/lucky-kuntal/DriveBank/releases/download/v3.1.2/SHA256SUMS.txt) | 15.1 KiB | `da3dd8760df859af6ee65f567ae9395eb8b012c08d6509d28b3c1a555cf55e4e` |
 
 > [!IMPORTANT]
-> **SmartScreen & Server Compatibility**: Community open-source installers without a paid OV/EV Authenticode certificate may show an initial Windows Defender SmartScreen prompt (*"Windows protected your PC"*). Verify the SHA-256 digest (`Get-FileHash .\DriveBank-Setup-v3.1.1-x64.exe -Algorithm SHA256`), then choose **More info &rarr; Run anyway**. Install [**WinFsp**](https://winfsp.dev/) before mounting `H:` / `Z:`, and ensure your self-hosted backend runs **DriveBank v3.1.0+** (`docker compose up -d --build` with Alembic migrations `0006` + `0007`) for HyperDisk X endpoints.
+> **SmartScreen & Server Compatibility**: Community open-source installers without a paid OV/EV Authenticode certificate may show an initial Windows Defender SmartScreen prompt (*"Windows protected your PC"*). Verify the SHA-256 digest (`Get-FileHash .\DriveBank-Setup-v3.1.2-x64.exe -Algorithm SHA256`), then choose **More info &rarr; Run anyway**. Install [**WinFsp**](https://winfsp.dev/) before mounting `H:` / `Z:`, and ensure your self-hosted backend runs **DriveBank v3.1.2+** (`docker compose up -d --build` with Alembic migrations `0006` + `0007` and `Caddyfile` `/webdav/*` exemption) for HyperDisk X endpoints.
 
 ---
 
-## 🔥 **What Makes DriveBank V3.1.1 Different**
+## 🔥 **What Makes DriveBank V3.1.2 Different**
 
 <table>
   <tr>
@@ -215,7 +215,7 @@ chmod +x scripts/install.sh
 ./scripts/install.sh
 ```
 
-**Upgrading an Existing `3.0.0` Server to `3.1.1`:**
+**Upgrading an Existing Server to `3.1.2`:**
 ```bash
 cd /opt/drivebank
 git pull origin main

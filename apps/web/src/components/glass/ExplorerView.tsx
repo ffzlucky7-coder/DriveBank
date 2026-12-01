@@ -152,7 +152,9 @@ export function ExplorerView({
   } | null>(null);
 
   const [selectedFileIds, setSelectedFileIds] = useState<Set<string>>(new Set());
+  const [selectedFolderIds, setSelectedFolderIds] = useState<Set<string>>(new Set());
   const [selectedFolder, setSelectedFolder] = useState<VirtualFolderDTO | null>(null);
+  const [marqueeBox, setMarqueeBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const [previewFile, setPreviewFile] = useState<{ file: VirtualFileDTO; text?: string } | null>(null);
   const [clipboardItem, setClipboardItem] = useState<{ mode: "copy" | "cut"; file: VirtualFileDTO } | null>(null);
 
@@ -187,6 +189,8 @@ export function ExplorerView({
   >(null);
 
   const listViewportRef = useRef<HTMLDivElement | null>(null);
+  const gridViewportRef = useRef<HTMLDivElement | null>(null);
+  const suppressNextClickRef = useRef(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dirInputRef = useRef<HTMLInputElement | null>(null);
@@ -216,6 +220,7 @@ export function ExplorerView({
       setSpecialMode("folder");
       setSearchResults(null);
       setSelectedFileIds(new Set());
+      setSelectedFolderIds(new Set());
       setSelectedFolder(null);
       setCurrentPath(nextPath);
       setHistory((prev) => {
@@ -234,6 +239,7 @@ export function ExplorerView({
       setSpecialMode(mode);
       setSearchResults(null);
       setSelectedFileIds(new Set());
+      setSelectedFolderIds(new Set());
       const effScope = scopeOverride ?? sharedScope;
       try {
         const res = await client.getExplorerSpecialView(mode, 100, effScope);
@@ -517,27 +523,65 @@ export function ExplorerView({
     }
   };
 
-  const handleTrashFiles = useCallback(
-    async (ids: string[]) => {
-      if (!ids.length) return;
+  const handleTrashSelection = useCallback(
+    async (fileIds: string[], folderIds: string[]) => {
+      if (!fileIds.length && !folderIds.length) return;
+      let trashedSummaryParts: string[] = [];
       try {
-        await client.bulkFileOperation({
-          action: "trash",
-          file_ids: ids,
-          confirm_destructive: true,
-        });
+        if (fileIds.length > 0) {
+          await client.bulkFileOperation({
+            action: "trash",
+            file_ids: fileIds,
+            confirm_destructive: true,
+          });
+          trashedSummaryParts.push(`${fileIds.length} file(s)`);
+        }
+
+        let deletedFolders = 0;
+        let skippedProtected = 0;
+        for (const fid of folderIds) {
+          const sf = displayedFolders.find((f) => f.id === fid);
+          if (!sf) continue;
+          const norm = sf.virtual_path.replace(/\/+$/, "");
+          const isDriveRoot = sf.namespace === "all_drives" && norm.split("/").filter(Boolean).length <= 3;
+          if (sf.is_system_root || isDriveRoot) {
+            skippedProtected += 1;
+            continue;
+          }
+          await client.deleteFolder(sf.id);
+          deletedFolders += 1;
+        }
+        if (deletedFolders > 0) {
+          trashedSummaryParts.push(`${deletedFolders} folder(s)`);
+        }
+
         setSelectedFileIds(new Set());
-        if (previewFile && ids.includes(previewFile.file.id)) {
+        setSelectedFolderIds(new Set());
+        setSelectedFolder(null);
+        if (previewFile && fileIds.includes(previewFile.file.id)) {
           setPreviewFile(null);
         }
         await onRefresh();
         if (specialMode !== "folder") await loadSpecialView(specialMode);
-        onBanner("success", `Moved ${ids.length} item(s) to Recycle Bin.`);
+
+        if (trashedSummaryParts.length > 0) {
+          const skipMsg = skippedProtected > 0 ? ` (${skippedProtected} system root skipped)` : "";
+          onBanner("success", `Moved ${trashedSummaryParts.join(" and ")} to Recycle Bin.${skipMsg}`);
+        } else if (skippedProtected > 0) {
+          onBanner("info", "System root and account mount folders cannot be trashed here.");
+        }
       } catch (err) {
         onBanner("error", err instanceof Error ? err.message : "Move to Recycle Bin failed");
       }
     },
-    [client, loadSpecialView, onBanner, onRefresh, previewFile, specialMode]
+    [client, displayedFolders, loadSpecialView, onBanner, onRefresh, previewFile, specialMode]
+  );
+
+  const handleTrashFiles = useCallback(
+    async (ids: string[]) => {
+      await handleTrashSelection(ids, []);
+    },
+    [handleTrashSelection]
   );
 
   const handleDeleteFolder = useCallback(
@@ -647,7 +691,9 @@ export function ExplorerView({
       } else if (e.key === "Escape") {
         setContextMenu(null);
         setSelectedFileIds(new Set());
+        setSelectedFolderIds(new Set());
         setSelectedFolder(null);
+        setMarqueeBox(null);
         setRenameTarget(null);
         setMoveTarget(null);
         setEditTarget(null);
@@ -655,10 +701,10 @@ export function ExplorerView({
         setPermanentDeleteTarget(null);
         setNewFolderModal(false);
         setGrantDialogFolder(null);
-      } else if (e.key === "Delete" && selectedFileIds.size > 0) {
+      } else if (e.key === "Delete" && (selectedFileIds.size > 0 || selectedFolderIds.size > 0)) {
         e.preventDefault();
-        void handleTrashFiles(Array.from(selectedFileIds));
-      } else if (e.key === "F2" && selectedFileIds.size === 1) {
+        void handleTrashSelection(Array.from(selectedFileIds), Array.from(selectedFolderIds));
+      } else if (e.key === "F2" && selectedFileIds.size === 1 && selectedFolderIds.size === 0) {
         e.preventDefault();
         const onlyId = Array.from(selectedFileIds)[0];
         const vf = displayedFiles.find((f) => f.id === onlyId);
@@ -668,6 +714,8 @@ export function ExplorerView({
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
         e.preventDefault();
         setSelectedFileIds(new Set(displayedFiles.map((f) => f.id)));
+        setSelectedFolderIds(new Set(displayedFolders.map((f) => f.id)));
+        setSelectedFolder(null);
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c" && selectedFileIds.size === 1) {
         const onlyId = Array.from(selectedFileIds)[0];
         const vf = displayedFiles.find((f) => f.id === onlyId);
@@ -689,7 +737,16 @@ export function ExplorerView({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [clipboardItem, displayedFiles, handlePasteClipboard, handleTrashFiles, onBanner, selectedFileIds]);
+  }, [
+    clipboardItem,
+    displayedFiles,
+    displayedFolders,
+    handlePasteClipboard,
+    handleTrashSelection,
+    onBanner,
+    selectedFileIds,
+    selectedFolderIds,
+  ]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -724,6 +781,116 @@ export function ExplorerView({
     Math.ceil((scrollTop + viewportHeight) / VIRTUAL_ROW_HEIGHT) + OVERSCAN_ROWS
   );
   const visibleSlice = combinedItems.slice(startIdx, endIdx);
+
+  const startMarqueeSelection = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>, mode: "list" | "grid") => {
+      if (e.button !== 0) return;
+      const targetEl = e.target as HTMLElement | null;
+      if (!targetEl) return;
+      if (targetEl.closest("button, a, input, select, textarea, label, [data-no-marquee='true']")) {
+        return;
+      }
+      if (mode === "grid" && targetEl.closest("[draggable='true']")) {
+        return;
+      }
+      const container = mode === "list" ? listViewportRef.current : gridViewportRef.current;
+      if (!container) return;
+
+      const startClientX = e.clientX;
+      const startClientY = e.clientY;
+      const additive = e.ctrlKey || e.metaKey;
+      const baseFiles = additive ? new Set(selectedFileIds) : new Set<string>();
+      const baseFolders = additive ? new Set(selectedFolderIds) : new Set<string>();
+      const containerRect = container.getBoundingClientRect();
+      const startContentX = startClientX - containerRect.left + container.scrollLeft;
+      const startContentY = startClientY - containerRect.top + container.scrollTop;
+      let didDrag = false;
+
+      const updateSelectionForBox = (curClientX: number, curClientY: number) => {
+        const rect = container.getBoundingClientRect();
+        const curContentX = curClientX - rect.left + container.scrollLeft;
+        const curContentY = curClientY - rect.top + container.scrollTop;
+        const left = Math.max(0, Math.min(startContentX, curContentX));
+        const top = Math.max(0, Math.min(startContentY, curContentY));
+        const right = Math.min(container.scrollWidth, Math.max(startContentX, curContentX));
+        const bottom = Math.min(container.scrollHeight, Math.max(startContentY, curContentY));
+        setMarqueeBox({
+          left,
+          top,
+          width: Math.max(1, right - left),
+          height: Math.max(1, bottom - top),
+        });
+
+        const nextFiles = new Set(baseFiles);
+        const nextFolders = new Set(baseFolders);
+
+        if (mode === "list") {
+          // Virtualized rows occupy deterministic offsets inside the scrolled list container
+          const padTop = 6;
+          for (let i = 0; i < combinedItems.length; i += 1) {
+            const itemTop = padTop + i * VIRTUAL_ROW_HEIGHT + 2;
+            const itemBottom = itemTop + (VIRTUAL_ROW_HEIGHT - 4);
+            if (bottom >= itemTop && top <= itemBottom) {
+              const entry = combinedItems[i];
+              if (entry.kind === "file") nextFiles.add(entry.file.id);
+              else nextFolders.add(entry.folder.id);
+            }
+          }
+        } else {
+          const vMinX = Math.min(startClientX, curClientX);
+          const vMaxX = Math.max(startClientX, curClientX);
+          const vMinY = Math.min(startClientY, curClientY);
+          const vMaxY = Math.max(startClientY, curClientY);
+          const cards = container.querySelectorAll<HTMLElement>("[data-marquee-id]");
+          cards.forEach((card) => {
+            const r = card.getBoundingClientRect();
+            const hits = vMaxX >= r.left && vMinX <= r.right && vMaxY >= r.top && vMinY <= r.bottom;
+            if (!hits) return;
+            const kind = card.dataset.marqueeKind;
+            const id = card.dataset.marqueeId;
+            if (!id) return;
+            if (kind === "file") nextFiles.add(id);
+            else if (kind === "folder") nextFolders.add(id);
+          });
+        }
+
+        setSelectedFileIds(nextFiles);
+        setSelectedFolderIds(nextFolders);
+        setSelectedFolder(null);
+      };
+
+      const onMove = (mv: MouseEvent) => {
+        const dx = mv.clientX - startClientX;
+        const dy = mv.clientY - startClientY;
+        if (!didDrag && Math.hypot(dx, dy) < 6) return;
+        if (!didDrag) {
+          didDrag = true;
+          mv.preventDefault();
+        }
+        // Subtle auto-scroll when dragging close to viewport top/bottom edges
+        const rect = container.getBoundingClientRect();
+        if (mv.clientY > rect.bottom - 24) container.scrollTop += 16;
+        else if (mv.clientY < rect.top + 24) container.scrollTop = Math.max(0, container.scrollTop - 16);
+        updateSelectionForBox(mv.clientX, mv.clientY);
+      };
+
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        setMarqueeBox(null);
+        if (didDrag) {
+          suppressNextClickRef.current = true;
+          window.setTimeout(() => {
+            suppressNextClickRef.current = false;
+          }, 0);
+        }
+      };
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    },
+    [combinedItems, selectedFileIds, selectedFolderIds]
+  );
 
   // Miller Column ancestor folders
   const columnLevels = useMemo(() => {
@@ -1284,14 +1451,14 @@ export function ExplorerView({
               New Folder
             </CapsuleButton>
 
-            {selectedFileIds.size > 0 && (
+            {(selectedFileIds.size > 0 || selectedFolderIds.size > 0) && (
               <CapsuleButton
                 type="button"
                 variant="destructive"
-                onClick={() => void handleTrashFiles(Array.from(selectedFileIds))}
+                onClick={() => void handleTrashSelection(Array.from(selectedFileIds), Array.from(selectedFolderIds))}
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Trash ({selectedFileIds.size})
+                Trash ({selectedFileIds.size + selectedFolderIds.size})
               </CapsuleButton>
             )}
 
@@ -1382,7 +1549,30 @@ export function ExplorerView({
 
         {/* VIEWPORT 1: MACOS LIQUID GLASS GRID VIEW */}
         {viewMode === "grid" && (
-          <div className="flex-1 overflow-y-auto p-5">
+          <div
+            ref={gridViewportRef}
+            onMouseDown={(e) => startMarqueeSelection(e, "grid")}
+            onClick={(e) => {
+              if (suppressNextClickRef.current) return;
+              if (e.target === e.currentTarget && !e.ctrlKey && !e.metaKey) {
+                setSelectedFileIds(new Set());
+                setSelectedFolderIds(new Set());
+                setSelectedFolder(null);
+              }
+            }}
+            className="relative flex-1 overflow-y-auto p-5"
+          >
+            {marqueeBox && (
+              <div
+                style={{
+                  left: `${marqueeBox.left}px`,
+                  top: `${marqueeBox.top}px`,
+                  width: `${marqueeBox.width}px`,
+                  height: `${marqueeBox.height}px`,
+                }}
+                className="pointer-events-none absolute z-30 rounded-[6px] border border-[#0A84FF]/85 bg-[#0A84FF]/[0.14] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28)]"
+              />
+            )}
             {displayedFolders.length === 0 && displayedFiles.length === 0 ? (
               <EmptyFolderState currentPath={currentPath} onOpenUpload={() => fileInputRef.current?.click()} />
             ) : (
@@ -1397,14 +1587,27 @@ export function ExplorerView({
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {displayedFolders.map((sf) => {
                         const isPhysical = sf.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(sf.google_account_id);
-                        const isSelected = selectedFolder?.id === sf.id;
+                        const isSelected = selectedFolderIds.has(sf.id) || selectedFolder?.id === sf.id;
                         return (
                           <motion.div
                             key={sf.id}
+                            data-marquee-kind="folder"
+                            data-marquee-id={sf.id}
                             whileHover={{ y: -2 }}
                             whileTap={{ scale: 0.985 }}
                             transition={AppleSprings.tap}
-                            onClick={() => {
+                            onClick={(e) => {
+                              if (suppressNextClickRef.current) return;
+                              if (e.ctrlKey || e.metaKey) {
+                                const next = new Set(selectedFolderIds);
+                                if (next.has(sf.id)) next.delete(sf.id);
+                                else next.add(sf.id);
+                                setSelectedFolderIds(next);
+                                setSelectedFolder(sf);
+                                return;
+                              }
+                              setSelectedFileIds(new Set());
+                              setSelectedFolderIds(new Set([sf.id]));
                               setSelectedFolder(sf);
                               setPreviewFile(null);
                             }}
@@ -1523,17 +1726,21 @@ export function ExplorerView({
                         return (
                           <div
                             key={vf.id}
+                            data-marquee-kind="file"
+                            data-marquee-id={vf.id}
                             draggable={vf.write_authorized}
                             onDragStart={(e) => {
                               e.dataTransfer.setData("application/x-drivebank-file-id", vf.id);
                             }}
                             onClick={(e) => {
+                              if (suppressNextClickRef.current) return;
                               if (e.ctrlKey || e.metaKey) {
                                 const next = new Set(selectedFileIds);
                                 if (next.has(vf.id)) next.delete(vf.id);
                                 else next.add(vf.id);
                                 setSelectedFileIds(next);
                               } else {
+                                setSelectedFolderIds(new Set());
                                 setSelectedFileIds(new Set([vf.id]));
                                 void handleInspectFile(vf);
                               }
@@ -1672,9 +1879,29 @@ export function ExplorerView({
 
             <div
               ref={listViewportRef}
+              onMouseDown={(e) => startMarqueeSelection(e, "list")}
+              onClick={(e) => {
+                if (suppressNextClickRef.current) return;
+                if (e.target === e.currentTarget && !e.ctrlKey && !e.metaKey) {
+                  setSelectedFileIds(new Set());
+                  setSelectedFolderIds(new Set());
+                  setSelectedFolder(null);
+                }
+              }}
               onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
               className="relative flex-1 overflow-y-auto px-2 py-1.5"
             >
+              {marqueeBox && (
+                <div
+                  style={{
+                    left: `${marqueeBox.left}px`,
+                    top: `${marqueeBox.top}px`,
+                    width: `${marqueeBox.width}px`,
+                    height: `${marqueeBox.height}px`,
+                  }}
+                  className="pointer-events-none absolute z-30 rounded-[6px] border border-[#0A84FF]/85 bg-[#0A84FF]/[0.14] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.28)]"
+                />
+              )}
               {combinedItems.length === 0 ? (
                 <EmptyFolderState currentPath={currentPath} onOpenUpload={() => fileInputRef.current?.click()} />
               ) : (
@@ -1687,7 +1914,7 @@ export function ExplorerView({
                     if (entry.kind === "folder") {
                       const sf = entry.folder;
                       const isPhysical = sf.destination_type === "PHYSICAL_PROVIDER_FOLDER" || Boolean(sf.google_account_id);
-                      const isSel = selectedFolder?.id === sf.id;
+                      const isSel = selectedFolderIds.has(sf.id) || selectedFolder?.id === sf.id;
                       const originText = sf.is_shared_with_me
                         ? sf.shared_by_label
                           ? `Shared by ${sf.shared_by_label}`
@@ -1707,8 +1934,21 @@ export function ExplorerView({
                       return (
                         <div
                           key={`folder-${sf.id}`}
+                          data-marquee-kind="folder"
+                          data-marquee-id={sf.id}
                           style={{ top: `${rowTop}px`, height: `${rowHeight}px` }}
-                          onClick={() => {
+                          onClick={(e) => {
+                            if (suppressNextClickRef.current) return;
+                            if (e.ctrlKey || e.metaKey) {
+                              const next = new Set(selectedFolderIds);
+                              if (next.has(sf.id)) next.delete(sf.id);
+                              else next.add(sf.id);
+                              setSelectedFolderIds(next);
+                              setSelectedFolder(sf);
+                              return;
+                            }
+                            setSelectedFileIds(new Set());
+                            setSelectedFolderIds(new Set([sf.id]));
                             setSelectedFolder(sf);
                             setPreviewFile(null);
                           }}
@@ -1745,15 +1985,17 @@ export function ExplorerView({
                           )}
 
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden="true">
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full transition ${
-                                  isSel
-                                    ? "bg-[#0A84FF]"
-                                    : "bg-black/15 opacity-0 group-hover:opacity-100 dark:bg-white/25"
-                                }`}
-                              />
-                            </span>
+                            <GlassCheckbox
+                              checked={isSel}
+                              ariaLabel={`Select folder ${sf.name}`}
+                              onChange={(checked) => {
+                                const next = new Set(selectedFolderIds);
+                                if (checked) next.add(sf.id);
+                                else next.delete(sf.id);
+                                setSelectedFolderIds(next);
+                                if (checked) setSelectedFolder(sf);
+                              }}
+                            />
                             <AppleFolderEmblem
                               size="md"
                               selected={isSel}
@@ -1885,7 +2127,22 @@ export function ExplorerView({
                     return (
                       <div
                         key={`file-${vf.id}`}
+                        data-marquee-kind="file"
+                        data-marquee-id={vf.id}
                         style={{ top: `${rowTop}px`, height: `${rowHeight}px` }}
+                        onClick={(e) => {
+                          if (suppressNextClickRef.current) return;
+                          if (e.ctrlKey || e.metaKey) {
+                            const next = new Set(selectedFileIds);
+                            if (next.has(vf.id)) next.delete(vf.id);
+                            else next.add(vf.id);
+                            setSelectedFileIds(next);
+                          } else {
+                            setSelectedFolderIds(new Set());
+                            setSelectedFileIds(new Set([vf.id]));
+                            void handleInspectFile(vf);
+                          }
+                        }}
                         onDoubleClick={() => {
                           if (editable) {
                             void handleOpenEditor(vf);

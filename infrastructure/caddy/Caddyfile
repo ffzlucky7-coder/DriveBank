@@ -1,6 +1,6 @@
 {$DRIVEBANK_DOMAIN:localhost} {
     @compressible {
-        not path /api/v1/files/*/download /api/v1/files/upload-sessions/* /api/v1/events/* /webdav /webdav/*
+        not path /api/v1/files/*/download /api/v1/hyperdisk/files/*/range /api/v1/files/upload-sessions/* /api/v1/events/* /webdav /webdav/*
     }
     encode @compressible zstd gzip
 
